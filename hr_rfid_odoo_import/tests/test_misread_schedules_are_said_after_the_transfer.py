@@ -20,6 +20,9 @@ class TestMisreadSchedulesAreSaidAfterTheTransfer(TransactionCase):
         read_english(cls.env)
 
     def _said_after_the_transfer(self, number, sw_version, schedule_number):
+        # The event is written in the language of the company.
+        self.env["res.lang"]._activate_lang("en_US")
+        self.env.company.partner_id.lang = "en_US"
         module = self.env["hr.rfid.webstack"].create(
             {
                 "name": "Schedules",

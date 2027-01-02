@@ -1,7 +1,7 @@
 # HR RFID Access Control
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Version](https://img.shields.io/badge/Version-19.0.2.2.1-green.svg)](https://apps.odoo.com)
+[![Version](https://img.shields.io/badge/Version-20.0.2.38.40-green.svg)](https://apps.odoo.com)
 
 The main RFID Access Control module for Odoo, providing comprehensive hardware integration and access management capabilities.
 
@@ -51,7 +51,7 @@ HR RFID is the core module of the Polimex RFID Suite, offering enterprise-grade 
 
 ## 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - Python 3.8+
 - PostgreSQL 12+
 - Compatible RFID hardware
@@ -174,13 +174,20 @@ says so.
 1. **Issue New Card**
    - Go to RFID → Cards → Create
    - Enter card number (or scan)
-   - Assign to employee/partner
+   - Assign to employee/partner. Any contact may hold a card, also one with a
+     VAT number: people who work for themselves have one too
    - Select access groups
 
 2. **Bulk Import**
    - RFID → Cards → Import
    - Use Excel template provided
    - Map columns and import
+
+### Switches on a Form
+
+A switch on a form (an active card, the anti-passback of a controller, a module
+behind NAT) is kept when you press **Save**, like every other field. What has to
+happen at once has a button: opening a door, arming, the emergency and the siren.
 
 ### Other Hours on Public Holidays
 

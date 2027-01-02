@@ -12,6 +12,8 @@ from datetime import date, datetime, timedelta
 from odoo import Command
 from odoo.tests.common import TransactionCase, tagged
 
+from odoo.addons.hr_attendance_multi_rfid.tests.common import set_core_extra_hours_aside
+
 MONDAY = date(2026, 11, 9)
 
 
@@ -20,6 +22,7 @@ class TestANightShiftIsOneDay(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        set_core_extra_hours_aside(cls.env)
         cls.calendar = cls._calendar(
             "Weeknights",
             [(day, "afternoon", 22, 24) for day in range(5)]
@@ -30,6 +33,7 @@ class TestANightShiftIsOneDay(TransactionCase):
                 "name": "Night Guard",
                 "tz": "Europe/Sofia",
                 "resource_calendar_id": cls.calendar.id,
+                "date_version": date(2026, 1, 1),
             }
         )
 
@@ -38,17 +42,14 @@ class TestANightShiftIsOneDay(TransactionCase):
         return cls.env["resource.calendar"].create(
             {
                 "name": name,
-                "tz": "Europe/Sofia",
                 "attendance_ids": [
                     Command.clear(),
                     *(
                         Command.create(
                             {
-                                "name": "%s %s" % (day, period),
                                 "dayofweek": str(day),
                                 "hour_from": start,
                                 "hour_to": stop,
-                                "day_period": period,
                             }
                         )
                         for day, period, start, stop in rows
@@ -146,20 +147,13 @@ class TestANightShiftIsOneDay(TransactionCase):
                     *(
                         Command.create(
                             {
-                                "name": "%s %s" % (day, start),
                                 "dayofweek": str(day),
                                 "hour_from": start,
                                 "hour_to": stop,
-                                "day_period": period,
                             }
                         )
                         for day in range(7)
-                        for period, start, stop in (
-                            ("morning", 0, 2),
-                            ("lunch", 2, 2.5),
-                            ("morning", 2.5, 6),
-                            ("afternoon", 22, 24),
-                        )
+                        for start, stop in ((0, 2), (2.5, 6), (22, 24))
                     ),
                 ]
             }

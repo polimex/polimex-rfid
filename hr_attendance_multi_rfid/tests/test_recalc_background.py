@@ -17,7 +17,7 @@ from odoo.tests.common import TransactionCase, tagged
 from odoo.addons.hr_attendance_multi_rfid.models import attendance_recalc_run
 from odoo.addons.hr_rfid.tests.common import read_english
 
-from .common import in_sofia, one_door, passage
+from .common import in_sofia, one_door, passage, set_core_extra_hours_aside
 
 _logger = logging.getLogger(__name__)
 
@@ -68,6 +68,7 @@ class TestAttendanceRebuildInBackground(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        set_core_extra_hours_aside(cls.env)
         cls.company = cls.env.ref('base.main_company')
         # Several tests read what the operator was TOLD, and the message is
         # written in the requesting account's language - so on a database
@@ -1047,6 +1048,7 @@ class TestOldRebuildsAreClearedAway(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        set_core_extra_hours_aside(cls.env)
         cls.Run = cls.env['hr.attendance.recalc.run']
         cls.employee = cls.env['hr.employee'].create(
             {'name': 'Rebuild History Employee'})
@@ -1167,6 +1169,7 @@ class TestTransferredAttendanceIsNeverRebuilt(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        set_core_extra_hours_aside(cls.env)
         cls.employee = cls.env['hr.employee'].create(
             {'name': 'Person Who Came With The Transfer'})
         cls.start_date = fields.Date.today() - timedelta(days=10)
@@ -1302,6 +1305,7 @@ class TestAnOperatorsWordSurvivesTheRebuild(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        set_core_extra_hours_aside(cls.env)
         cls.env.ref(
             'hr_attendance_multi_rfid.hr_attendance_multi_rfid_recalc_cron'
         ).active = True

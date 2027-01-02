@@ -31,7 +31,7 @@ RFID Portal Access extends Odoo's portal functionality to provide self-service R
 
 ## 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - hr_rfid module
 - portal module (Odoo standard)
 - website module (Odoo standard)

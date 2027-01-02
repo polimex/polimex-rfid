@@ -1,0 +1,205 @@
+id,name,model_id,group_id/id,operation,domain
+access_hr_manager_department_acc_grs,access.hr.manager.department.acc.grs,hr.department.acc.grs,hr_rfid.hr_rfid_group_manager,crud,
+access_hr_manager_department_add_def_acc_grs,access.hr.manager.department.add.def.acc.grs,hr.department.add.def.acc.grs,hr_rfid.hr_rfid_group_manager,crud,
+access_hr_manager_department_def_acc_gr,access.hr.manager.department.def.acc.gr,hr.department.def.acc.gr,hr_rfid.hr_rfid_group_manager,crud,
+access_hr_manager_department_mass_wiz,access.hr.manager.department.mass.wiz,hr.department.mass.wiz,hr_rfid.hr_rfid_group_manager,crud,
+access_hr_rfid_rfid_data_access_group,access.hr.rfid.rfid.data.access.group,hr.rfid.access.group,hr_rfid.hr_rfid_view_rfid_data,r,
+access_hr_rfid_officer_access_group,access.hr.rfid.officer.access.group,hr.rfid.access.group,hr_rfid.hr_rfid_group_officer,ru,
+access_hr_rfid_manager_access_group,access.hr.rfid.manager.access.group,hr.rfid.access.group,hr_rfid.hr_rfid_group_manager,crud,
+ir_rule_hr_rfid_access_group_multi_company,HR RFID Access Group: Multi Company,hr.rfid.access.group,,crud,"[('company_id', 'in', company_ids)]"
+access_hr_rfid_rfid_data_card,access.hr.rfid.rfid.data.card,hr.rfid.card,hr_rfid.hr_rfid_view_rfid_data,r,
+access_hr_rfid_viewer_card,access.hr.rfid.viewer.card,hr.rfid.card,hr_rfid.hr_rfid_group_viewer,r,
+access_hr_rfid_officer_card,access.hr.rfid.officer.card,hr.rfid.card,hr_rfid.hr_rfid_group_officer,crud,
+ir_rule_hr_rfid_card_multi_company,HR RFID Card: Multi Company,hr.rfid.card,,crud,"[('company_id', 'in', company_ids)]"
+hr_rfid_group_officer_department_cards_rule,Only show own department's cards,hr.rfid.card,,crud,"[('employee_id.department_id', 'in', user.employee_ids.department_id.ids or [0])] if user.has_group('hr_rfid.hr_rfid_view_own_department') else []"
+hr_rfid_view_own_department_employees_rule,Only show own department's employees,hr.employee,,crud,"[('department_id', 'in', user.employee_ids.department_id.ids or [0])] if user.has_group('hr_rfid.hr_view_own_department') else []"
+hr_rfid_view_own_department_department_rule,Only show own department,hr.department,,crud,"[('id', 'in', user.employee_ids.department_id.ids or [0])] if user.has_group('hr_rfid.hr_view_own_department') else []"
+hr_rfid_group_view_own_department_events_rule,Only show department's user events,hr.rfid.event.user,,crud,"[('employee_id.department_id', 'in', user.employee_ids.department_id.ids or [0])] if user.has_group('hr_rfid.hr_rfid_view_own_department') else []"
+hr_rfid_group_view_own_department_scans_rule,Only show department's barcode scans,hr.rfid.barcode.scan,,crud,"[('employee_id', '!=', False), ('employee_id.department_id', 'in', user.employee_ids.department_id.ids or [0])] if user.has_group('hr_rfid.hr_rfid_view_own_department') else []"
+access_hr_rfid_officer_access_group_c_rel,access.hr.rfid.officer.access.group.c.rel,hr.rfid.access.group.contact.rel,hr_rfid.hr_rfid_group_officer,crud,
+access_hr_rfid_viewer_access_group_door_rel,access.hr.rfid.viewer.access.group.door.rel,hr.rfid.access.group.door.rel,hr_rfid.hr_rfid_group_viewer,r,
+access_hr_rfid_manager_access_group_door_rel,access.hr.rfid.manager.access.group.door.rel,hr.rfid.access.group.door.rel,hr_rfid.hr_rfid_group_manager,crud,
+ir_rule_hr_rfid_access_group_door_rel_multi_company,HR RFID Access Group-Door Relations: Multi Company,hr.rfid.access.group.door.rel,,r,"['|', ('access_group_id.company_id', 'in', company_ids), '|', '|', ('door_id.company_id', 'in', company_ids + [False]), ('door_id.webstack_id.shared_company_ids', 'in', company_ids), ('door_id.reader_ids.barcode_webstack_id.shared_company_ids', 'in', company_ids)]"
+ir_rule_hr_rfid_access_group_door_rel_multi_company_write,HR RFID Access Group-Door Relations: Multi Company (change),hr.rfid.access.group.door.rel,,cud,"['|', ('access_group_id.company_id', 'in', company_ids), ('door_id.company_id', 'in', company_ids + [False])]"
+access_hr_rfid_officer_access_group_e_rel,access.hr.rfid.officer.access.group.e.rel,hr.rfid.access.group.employee.rel,hr_rfid.hr_rfid_group_officer,crud,
+access_hr_rfid_manager_access_group_wizard,access.hr.rfid.manager.access.group.wizard,hr.rfid.access.group.wizard,hr_rfid.hr_rfid_group_manager,crud,
+access_hr_rfid_viewer_card_door_rel,access.hr.rfid.viewer.card.door.rel,hr.rfid.card.door.rel,hr_rfid.hr_rfid_group_viewer,r,
+access_hr_rfid_officer_card_door_rel,access.hr.rfid.officer.card.door.rel,hr.rfid.card.door.rel,hr_rfid.hr_rfid_group_officer,crud,
+ir_rule_hr_rfid_card_door_rel_multi_company,HR RFID Card-Door Relations: Multi Company,hr.rfid.card.door.rel,,r,"['|', ('card_id.company_id', 'in', company_ids), '|', '|', ('door_id.company_id', 'in', company_ids + [False]), ('door_id.webstack_id.shared_company_ids', 'in', company_ids), ('door_id.reader_ids.barcode_webstack_id.shared_company_ids', 'in', company_ids)]"
+ir_rule_hr_rfid_card_door_rel_multi_company_write,HR RFID Card-Door Relations: Multi Company (change),hr.rfid.card.door.rel,,cud,"['|', ('card_id.company_id', 'in', company_ids), ('door_id.company_id', 'in', company_ids + [False])]"
+access_hr_rfid_officer_card_type,access.hr.rfid.officer.card.type,hr.rfid.card.type,hr_rfid.hr_rfid_group_officer,ru,
+access_hr_rfid_officer_command,access.hr.rfid.officer.command,hr.rfid.command,hr_rfid.hr_rfid_group_officer,r,
+access_hr_rfid_manager_command,access.hr.rfid.manager.command,hr.rfid.command,hr_rfid.hr_rfid_group_manager,crud,
+ir_rule_hr_rfid_command_multi_company,HR RFID Commands: Multi Company,hr.rfid.command,,crud,"[('webstack_id.company_id', 'in', company_ids)]"
+access_hr_rfid_viewer_ctrl,access.hr.rfid.viewer.ctrl,hr.rfid.ctrl,hr_rfid.hr_rfid_group_viewer,r,
+access_hr_rfid_officer_ctrl,access.hr.rfid.officer.ctrl,hr.rfid.ctrl,hr_rfid.hr_rfid_group_officer,ru,
+access_hr_rfid_manager_ctrl,access.hr.rfid.manager.ctrl,hr.rfid.ctrl,hr_rfid.hr_rfid_group_manager,crud,
+ir_rule_hr_rfid_controllers_multi_company,HR RFID Controllers: Multi Company,hr.rfid.ctrl,,r,"['|', ('webstack_id.company_id', 'in', company_ids), ('webstack_id.shared_company_ids', 'in', company_ids)]"
+ir_rule_hr_rfid_controllers_multi_company_write,HR RFID Controllers: Multi Company (change),hr.rfid.ctrl,,cud,"[('webstack_id.company_id', 'in', company_ids)]"
+access_hr_rfid_ctrl_output_ts,access_hr_rfid_ctrl_output_ts,hr.rfid.ctrl.output.ts,hr_rfid.hr_rfid_group_manager,crud,
+access_hr_rfid_viewer_ctrl_output_ts,access.hr.rfid.viewer.ctrl.output.ts,hr.rfid.ctrl.output.ts,hr_rfid.hr_rfid_group_viewer,r,
+ir_rule_hr_rfid_output_ts_multi_company,HR RFID Output Schedules: Multi Company,hr.rfid.ctrl.output.ts,,r,"['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]"
+ir_rule_hr_rfid_output_ts_multi_company_write,HR RFID Output Schedules: Multi Company (change),hr.rfid.ctrl.output.ts,,cud,"[('controller_id.webstack_id.company_id', 'in', company_ids)]"
+access_hr_rfid_viewer_ctrl_alarm,access.hr.rfid.viewer.ctrl.alarm,hr.rfid.ctrl.alarm,hr_rfid.hr_rfid_group_viewer,r,
+access_hr_rfid_officer_ctrl_alarm,access.hr.rfid.officer.ctrl.alarm,hr.rfid.ctrl.alarm,hr_rfid.hr_rfid_group_officer,ru,
+ir_rule_hr_rfid_alarm_line_multi_company,HR RFID Alarm Lines: Multi Company,hr.rfid.ctrl.alarm,,r,"['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]"
+ir_rule_hr_rfid_alarm_line_multi_company_write,HR RFID Alarm Lines: Multi Company (change),hr.rfid.ctrl.alarm,,cud,"[('controller_id.webstack_id.company_id', 'in', company_ids)]"
+access_hr_rfid_viewer_ctrl_alarm_group,access.hr.rfid.viewer.ctrl.alarm.group,hr.rfid.ctrl.alarm.group,hr_rfid.hr_rfid_group_viewer,r,
+access_hr_rfid_manager_ctrl_alarm_group,access.hr.rfid.manager.ctrl.alarm.group,hr.rfid.ctrl.alarm.group,hr_rfid.hr_rfid_group_manager,crud,
+ir_rule_hr_rfid_alarm_groups_multi_company,HR RFID Alarm Groups: Multi Company,hr.rfid.ctrl.alarm.group,,crud,"[('company_id', 'in', company_ids)]"
+access_hr_rfid_viewer_ctrl_emergency_group,access.hr.rfid.viewer.ctrl.emergency.group,hr.rfid.ctrl.emergency.group,hr_rfid.hr_rfid_group_viewer,ru,
+access_hr_rfid_manager_ctrl_emergency_group,access.hr.rfid.manager.ctrl.emergency.group,hr.rfid.ctrl.emergency.group,hr_rfid.hr_rfid_group_manager,crud,
+ir_rule_hr_rfid_emergency_groups_multi_company,HR RFID Emergency Groups: Multi Company,hr.rfid.ctrl.emergency.group,,crud,"[('company_id', 'in', company_ids)]"
+access_hr_rfid_manager_ctrl_io_table_row,access.hr.rfid.manager.ctrl.io.table.row,hr.rfid.ctrl.io.table.row,hr_rfid.hr_rfid_group_manager,ru,
+access_hr_rfid_manager_ctrl_io_table_wiz,access.hr.rfid.manager.ctrl.io.table.wiz,hr.rfid.ctrl.io.table.wiz,hr_rfid.hr_rfid_group_manager,cru,
+access_hr_rfid_officer_ctrl_th,access.hr.rfid.officer.ctrl.th,hr.rfid.ctrl.th,hr_rfid.hr_rfid_group_viewer,ru,
+ir_rule_hr_rfid_th_multi_company,HR RFID Temperature and Humidity: Multi Company,hr.rfid.ctrl.th,,r,"['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]"
+ir_rule_hr_rfid_th_multi_company_write,HR RFID Temperature and Humidity: Multi Company (change),hr.rfid.ctrl.th,,cud,"[('controller_id.webstack_id.company_id', 'in', company_ids)]"
+access_hr_rfid_viewer_ctrl_th_log,access.hr.rfid.viewer.ctrl.th.log,hr.rfid.ctrl.th.log,hr_rfid.hr_rfid_group_viewer,r,
+access_hr_rfid_manager_ctrl_th_log,access.hr.rfid.manager.ctrl.th.log,hr.rfid.ctrl.th.log,hr_rfid.hr_rfid_group_manager,crud,
+ir_rule_hr_rfid_th_log_multi_company,HR RFID Temperature and Humidity Log: Multi Company,hr.rfid.ctrl.th.log,,r,"['|', ('th_id.controller_id.webstack_id.company_id', 'in', company_ids), ('th_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids)]"
+ir_rule_hr_rfid_th_log_multi_company_write,HR RFID Temperature and Humidity Log: Multi Company (change),hr.rfid.ctrl.th.log,,cud,"[('th_id.controller_id.webstack_id.company_id', 'in', company_ids)]"
+access_hr_rfid_viewer_ctrl_ts_line,access.hr.rfid.viewer.ctrl.ts.line,hr.rfid.ctrl.ts.line,hr_rfid.hr_rfid_group_viewer,r,
+access_hr_rfid_manager_ctrl_ts_line,access.hr.rfid.manager.ctrl.ts.line,hr.rfid.ctrl.ts.line,hr_rfid.hr_rfid_group_manager,crud,
+access_hr_rfid_manager_ctrl_ts_week_wiz,access.hr.rfid.manager.ctrl.ts.week.wiz,hr.rfid.ctrl.ts.week.wiz,hr_rfid.hr_rfid_group_manager,crud,
+access_hr_rfid_manager_ctrl_input_mask,access_hr_rfid_ctrl_input_mask,hr.rfid.ctrl.input.mask,hr_rfid.hr_rfid_group_manager,ru,
+access_hr_rfid_office_ctrl_input_mask,access_hr_rfid_ctrl_input_mask,hr.rfid.ctrl.input.mask,hr_rfid.hr_rfid_group_viewer,r,
+ir_rule_hr_rfid_input_mask_multi_company,HR RFID Inputs: Multi Company,hr.rfid.ctrl.input.mask,,r,"['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]"
+ir_rule_hr_rfid_input_mask_multi_company_write,HR RFID Inputs: Multi Company (change),hr.rfid.ctrl.input.mask,,cud,"[('controller_id.webstack_id.company_id', 'in', company_ids)]"
+access_hr_rfid_viewer_door,access.hr.rfid.viewer.door,hr.rfid.door,hr_rfid.hr_rfid_group_viewer,ru,
+ir_rule_hr_rfid_door_multi_company,HR RFID Doors: Multi Company,hr.rfid.door,,r,"['|', '|', ('company_id', 'in', company_ids + [False]), ('webstack_id.shared_company_ids', 'in', company_ids), ('reader_ids.barcode_webstack_id.shared_company_ids', 'in', company_ids)]"
+ir_rule_hr_rfid_door_multi_company_write,HR RFID Doors: Multi Company (change),hr.rfid.door,,cud,"[('company_id', 'in', company_ids + [False])]"
+access_hr_rfid_viewer_door_open_close_wiz,access.hr.rfid.viewer.door.open.close.wiz,hr.rfid.door.open.close.wiz,hr_rfid.hr_rfid_view_door_open_close,crud,
+access_hr_rfid_manager_event_sys_wiz,access.hr.rfid.manager.event.sys.wiz,hr.rfid.event.sys.wiz,hr_rfid.hr_rfid_group_officer,crud,
+access_hr_rfid_viewer_event_system,access.hr.rfid.viewer.event.system,hr.rfid.event.system,hr_rfid.hr_rfid_group_viewer,r,
+access_hr_rfid_manager_event_system,access.hr.rfid.manager.event.system,hr.rfid.event.system,hr_rfid.hr_rfid_group_manager,cru,
+access_hr_rfid_erp_manager_event_system,access.hr.rfid.erp.manager.event.system,hr.rfid.event.system,base.group_erp_manager,crud,
+ir_rule_hr_rfid_event_system_multi_company,HR RFID System Events: Multi Company,hr.rfid.event.system,,r,"[
+                '|', '|', '|', '|', '|',
+                '&', '&', ('controller_id', '=', False), ('webstack_id', '=', False),
+                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
+                '&', ('controller_id', '=', False),
+                '|', ('webstack_id.company_id', 'in', company_ids + [False]),
+                '&', ('webstack_id.shared_company_ids', 'in', company_ids),
+                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
+                ('controller_id.webstack_id.company_id', '=', False),
+                ('controller_id.webstack_id.company_id', 'in', company_ids),
+                ('controller_id.webstack_id.shared_company_ids', 'in', company_ids),
+                ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids)
+            ]"
+ir_rule_hr_rfid_event_system_multi_company_write,HR RFID System Events: Multi Company (change),hr.rfid.event.system,,cud,"[
+                '|', '|', '|', '|',
+                '&', '&', ('controller_id', '=', False), ('webstack_id', '=', False),
+                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
+                '&', ('controller_id', '=', False),
+                ('webstack_id.company_id', 'in', company_ids + [False]),
+                ('controller_id.webstack_id.company_id', '=', False),
+                ('controller_id.webstack_id.company_id', 'in', company_ids),
+                ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids)
+            ]"
+access_hr_rfid_rfid_data_event_user,access.hr.rfid.rfid.data.event.user,hr.rfid.event.user,hr_rfid.hr_rfid_view_rfid_data,r,
+access_hr_rfid_viewer_event_user,access.hr.rfid.viewer.event.user,hr.rfid.event.user,hr_rfid.hr_rfid_group_viewer,r,
+access_hr_rfid_manager_event_user,access.hr.rfid.manager.event.user,hr.rfid.event.user,hr_rfid.hr_rfid_group_manager,cru,
+access_hr_rfid_erp_manager_event_user,access.hr.rfid.erp.manager.event.user,hr.rfid.event.user,base.group_erp_manager,crud,
+ir_rule_hr_rfid_event_user_multi_company,HR RFID User Events: Multi Company,hr.rfid.event.user,,r,"[
+                '|', '|',
+                '|', ('employee_id.company_id', 'in', company_ids),
+                ('employee_id.company_id', '=', False),
+                ('contact_id.company_id', 'in', company_ids),
+                '&', ('employee_id', '=', False),
+                '&', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
+                '|', '|', '|', '|', '|', '|',
+                ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
+                ('reader_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids),
+                ('reader_id', '=', False),
+                '&', ('reader_id.controller_id', '=', False), ('reader_id.barcode_webstack_id', '=', False),
+                ('reader_id.controller_id.webstack_id.company_id', '=', False),
+                ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
+                ('reader_id.barcode_webstack_id.company_id', '=', False)
+            ]"
+ir_rule_hr_rfid_event_user_multi_company_write,HR RFID User Events: Multi Company (change),hr.rfid.event.user,,cud,"[
+                '|', '|',
+                ('employee_id.company_id', 'in', company_ids),
+                ('contact_id.company_id', 'in', company_ids),
+                '&', ('employee_id', '=', False),
+                '&', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
+                '|', '|', '|', '|', '|',
+                ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
+                ('reader_id', '=', False),
+                '&', ('reader_id.controller_id', '=', False), ('reader_id.barcode_webstack_id', '=', False),
+                ('reader_id.controller_id.webstack_id.company_id', '=', False),
+                ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
+                ('reader_id.barcode_webstack_id.company_id', '=', False)
+            ]"
+access_hr_rfid_viewer_reader,access.hr.rfid.viewer.reader,hr.rfid.reader,hr_rfid.hr_rfid_group_viewer,r,
+access_hr_rfid_officer_reader,access.hr.rfid.officer.reader,hr.rfid.reader,hr_rfid.hr_rfid_group_officer,ru,
+ir_rule_hr_rfid_reader_multi_company,HR RFID Readers: Multi Company,hr.rfid.reader,,r,"[
+                '|', '|', '|', '|', '|', '|',
+                '&', ('controller_id', '=', False), ('barcode_webstack_id', '=', False),
+                ('webstack_id.company_id', '=', False),
+                ('webstack_id.company_id', 'in', company_ids),
+                ('webstack_id.shared_company_ids', 'in', company_ids),
+                ('barcode_webstack_id.company_id', '=', False),
+                ('barcode_webstack_id.company_id', 'in', company_ids),
+                ('barcode_webstack_id.shared_company_ids', 'in', company_ids)
+            ]"
+ir_rule_hr_rfid_reader_multi_company_write,HR RFID Readers: Multi Company (change),hr.rfid.reader,,cud,"[
+                '|', '|', '|', '|',
+                '&', ('controller_id', '=', False), ('barcode_webstack_id', '=', False),
+                ('webstack_id.company_id', '=', False),
+                ('webstack_id.company_id', 'in', company_ids),
+                ('barcode_webstack_id.company_id', '=', False),
+                ('barcode_webstack_id.company_id', 'in', company_ids)
+            ]"
+access_hr_rfid_officer_time_schedule,access.hr.rfid.officer.time.schedule,hr.rfid.time.schedule,hr_rfid.hr_rfid_group_officer,r,
+access_hr_rfid_manager_time_schedule,access.hr.rfid.manager.time.schedule,hr.rfid.time.schedule,hr_rfid.hr_rfid_group_manager,ru,
+ir_rule_hr_rfid_time_schedule_multi_company,HR RFID Time Schedule: Multi Company,hr.rfid.time.schedule,,crud,"[('company_id', 'in', company_ids)]"
+access_hr_rfid_officer_webstack,access.hr.rfid.officer.webstack,hr.rfid.webstack,hr_rfid.hr_rfid_group_officer,ru,
+access_hr_rfid_manager_webstack,access.hr.rfid.manager.webstack,hr.rfid.webstack,hr_rfid.hr_rfid_group_manager,crud,
+ir_rule_hr_rfid_webstack_multi_company,HR RFID Webstack: Multi Company,hr.rfid.webstack,,crud,"[('company_id', 'in', company_ids)]"
+access_hr_rfid_webstack_discovery,access.hr.rfid.webstack.discovery,hr.rfid.webstack.discovery,hr_rfid.hr_rfid_group_manager,crud,
+access_hr_rfid_webstack_discovery_row,access.hr.rfid.webstack.discovery.row,hr.rfid.webstack.discovery.row,hr_rfid.hr_rfid_group_manager,crud,
+access_hr_rfid_webstack_manual_create,access.hr.rfid.webstack.manual.create,hr.rfid.webstack.manual.create,hr_rfid.hr_rfid_group_manager,crud,
+access_hr_rfid_webstack_replace_wiz,access_hr_rfid_webstack_replace_wiz,hr.rfid.webstack.replace.wiz,hr_rfid.hr_rfid_group_manager,crud,
+access_hr_rfid_officer_workcode,access.hr.rfid.officer.workcode,hr.rfid.workcode,hr_rfid.hr_rfid_group_officer,ru,
+access_hr_rfid_manager_workcode,access.hr.rfid.manager.workcode,hr.rfid.workcode,hr_rfid.hr_rfid_group_manager,crud,
+ir_rule_hr_rfid_workcode_multi_company,HR RFID Work code: Multi Company,hr.rfid.workcode,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_hr_rfid_officer_zone,access.hr.rfid.officer.zone,hr.rfid.zone,hr_rfid.hr_rfid_group_officer,r,
+access_hr_rfid_manager_zone,access.hr.rfid.manager.zone,hr.rfid.zone,hr_rfid.hr_rfid_group_manager,crud,
+ir_rule_hr_rfid_zone_multi_company,HR RFID Zone: Multi Company,hr.rfid.zone,,crud,"[('company_id', 'in', company_ids)]"
+access_hr_rfid_zone_doors_wiz,access.hr.rfid.zone.doors.wiz,hr.rfid.zone.doors.wiz,hr_rfid.hr_rfid_group_manager,crud,
+access_hr_rfid_notification_officer,access_hr_rfid_notification,hr.rfid.notification,hr_rfid.hr_rfid_group_officer,r,
+access_hr_rfid_notification_manager,access_hr_rfid_notification,hr.rfid.notification,hr_rfid.hr_rfid_group_manager,crud,
+access_res_partner_mass_wiz_officer,access_res_partner_mass_wiz_officer,res.partner.mass.wiz,hr_rfid.hr_rfid_group_officer,crud,
+access_hr_rfid_ws_dedup_manager,access.hr.rfid.ws.dedup.manager,hr.rfid.ws.dedup,hr_rfid.hr_rfid_group_manager,r,
+access_hr_rfid_rfid_data_access_group_tree,access.hr.rfid.rfid.data.access.group.tree,hr.rfid.access.group.tree,hr_rfid.hr_rfid_view_rfid_data,r,
+access_hr_rfid_officer_access_group_tree,access.hr.rfid.officer.access.group.tree,hr.rfid.access.group.tree,hr_rfid.hr_rfid_group_officer,r,
+ir_rule_hr_rfid_access_group_tree_multi_company,HR RFID Access Group Inheritance: Multi Company,hr.rfid.access.group.tree,,crud,"[('company_id', 'in', company_ids)]"
+access_hr_rfid_viewer_screen,access.hr.rfid.viewer.screen,hr.rfid.screen,hr_rfid.hr_rfid_group_viewer,r,
+access_hr_rfid_manager_screen,access.hr.rfid.manager.screen,hr.rfid.screen,hr_rfid.hr_rfid_group_manager,ru,
+ir_rule_hr_rfid_screen_multi_company,HR RFID Screens: Multi Company,hr.rfid.screen,,crud,"['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]"
+access_hr_rfid_viewer_screen_message,access.hr.rfid.viewer.screen.message,hr.rfid.screen.message,hr_rfid.hr_rfid_group_viewer,r,
+ir_rule_hr_rfid_screen_message_multi_company,HR RFID Screen Messages: Multi Company,hr.rfid.screen.message,,crud,"['|', ('screen_id.webstack_id.company_id', '=', False), ('screen_id.webstack_id.company_id', 'in', company_ids)]"
+access_hr_rfid_viewer_barcode_scan,access.hr.rfid.viewer.barcode.scan,hr.rfid.barcode.scan,hr_rfid.hr_rfid_group_viewer,r,
+access_hr_rfid_erp_manager_barcode_scan,access.hr.rfid.erp.manager.barcode.scan,hr.rfid.barcode.scan,base.group_erp_manager,rd,
+ir_rule_hr_rfid_barcode_scan_multi_company,HR RFID Barcode Scans: Multi Company,hr.rfid.barcode.scan,,r,"[
+                '|', '|', '|',
+                ('card_id.company_id', 'in', company_ids),
+                ('employee_id.company_id', 'in', company_ids),
+                ('contact_id.company_id', 'in', company_ids),
+                '&', '&', '&',
+                '|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids),
+                ('card_id', '=', False),
+                ('employee_id', '=', False),
+                '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False)
+            ]"
+ir_rule_hr_rfid_barcode_scan_multi_company_write,HR RFID Barcode Scans: Multi Company (change),hr.rfid.barcode.scan,,cud,"['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]"
+access_hr_rfid_manager_barcode_exchange,access.hr.rfid.manager.barcode.exchange,hr.rfid.barcode.exchange,hr_rfid.hr_rfid_group_manager,r,
+access_hr_rfid_erp_manager_barcode_exchange,access.hr.rfid.erp.manager.barcode.exchange,hr.rfid.barcode.exchange,base.group_erp_manager,rd,
+ir_rule_hr_rfid_barcode_exchange_multi_company,HR RFID Barcode Exchanges: Multi Company,hr.rfid.barcode.exchange,,crud,"['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]"
+access_hr_rfid_viewer_barcode_validator,access.hr.rfid.viewer.barcode.validator,hr.rfid.barcode.validator,hr_rfid.hr_rfid_group_viewer,r,
+access_hr_rfid_manager_barcode_validator,access.hr.rfid.manager.barcode.validator,hr.rfid.barcode.validator,hr_rfid.hr_rfid_group_manager,crud,
+access_hr_rfid_erp_manager_barcode_validator,access.hr.rfid.erp.manager.barcode.validator,hr.rfid.barcode.validator,base.group_erp_manager,crud,
+ir_rule_hr_rfid_barcode_validator_multi_company,HR RFID Barcode Validators: Multi Company,hr.rfid.barcode.validator,,r,"[('company_id', 'in', company_ids + [False])]"
+ir_rule_hr_rfid_barcode_validator_multi_company_write,HR RFID Barcode Validators: Multi Company (change),hr.rfid.barcode.validator,,cud,"[('company_id', 'in', company_ids + ([False] if user.has_group('base.group_system') else []))]"
+access_hr_rfid_erp_manager_barcode_auth_fail,access.hr.rfid.erp.manager.barcode.auth.fail,hr.rfid.barcode.auth.fail,base.group_erp_manager,r,

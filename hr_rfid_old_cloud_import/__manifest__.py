@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'RFID Polimex Old Cloud Import',
-    'version': '19.0.1.3.4',
+    'version': '20.0.1.3.4',
     'category': 'HR',
     'summary': 'Import access control data from my.polimex.online and schoolsafety.online',
     'author': 'Polimex',
@@ -16,10 +16,9 @@
     },
 
     'data': [
-        'security/ir.model.access.csv',
-        'security/ir_rule.xml',
         'views/welcome_wizard.xml',
         'views/import_wizard.xml',
+        'security/ir.access.csv',
     ],
 
     'assets': {

@@ -1,7 +1,7 @@
 # Bulgaria - Attendance Overtime Rates & Public Holidays
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Version](https://img.shields.io/badge/Version-19.0.1.0.0-green.svg)](https://apps.odoo.com)
+[![Version](https://img.shields.io/badge/Version-20.0.1.0.7-green.svg)](https://apps.odoo.com)
 
 Bulgarian localisation seed for the attendance cost layer: statutory overtime coefficients, the night-shift supplement, and official public holidays.
 
@@ -18,7 +18,7 @@ Bulgarian localisation seed for the attendance cost layer: statutory overtime co
 
 ## 📋 Requirements
 
-- Odoo 19.0+
+- Odoo 20.0
 - `hr_attendance`
 - `hr_holidays`
 - `hr_attendance_late` (provides the `hr.legal.rate` table the seed targets)

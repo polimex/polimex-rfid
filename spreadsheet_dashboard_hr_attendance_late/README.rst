@@ -28,6 +28,14 @@ Configuration
 None. The dashboard is published on install and is visible to members of the
 *Attendance / Officer* group.
 
+Usage
+=====
+
+#. Open the *Dashboards* application and choose *Working Time* in the
+   *Human Resources* section.
+#. Choose the period at the top of the board; the cards and the charts follow it.
+#. Choose a department or a company to see only its people.
+
 Technical
 =========
 

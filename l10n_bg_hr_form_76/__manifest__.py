@@ -1,7 +1,7 @@
 # noinspection PyStatementEffect
 {
     'name': 'Attendance Form 76 Bulgaria',
-    'version': '19.0.1.0.19',
+    'version': '20.0.1.0.19',
     'category': 'Human Resources',
     'summary': 'Form 76 for Bulgaria',
     'author': 'Polimex Dev Team',
@@ -12,7 +12,6 @@
     'depends': ['hr_attendance_late', 'hr_holidays'],
 
     'data': [
-        'security/ir.model.access.csv',
         'data/hr_leave_type.xml',
         'data/paper_format.xml',
         'views/hr_leave_type_views.xml',
@@ -20,6 +19,8 @@
         'reports/hr_holidays_request.xml',
         'reports/report_form_76_bg.xml',
         'wizards/report_form_76_wizard.xml',
+
+        'security/ir.access.csv',
     ],
 
     'demo': [

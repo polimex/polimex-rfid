@@ -7,3 +7,4 @@ from . import test_a_vote_is_seen_by_its_company
 from . import test_the_voting_screen_has_its_look
 from . import test_hoot
 from . import test_who_runs_the_voting
+from . import test_the_protocol_of_a_voting

@@ -34,7 +34,7 @@ class TestALostRaceIsRetried(RFIDHttpCase):
         before = system_events.search_count([("webstack_id", "=", webstack.id)])
         with (
             patch.object(webstack_class, "parse_heartbeat", lose_once),
-            patch("odoo.service.model.time.sleep"),
+            patch("odoo.http.retrying.time.sleep"),
         ):
             response = self.url_open(
                 self.app_url,

@@ -104,10 +104,10 @@ msgstr "Departamentos"
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__display_name
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_employee__display_name
-#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_leave_type__display_name
+#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_work_entry_type__display_name
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_report_l10n_bg_hr_form_76_report_form_76__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: l10n_bg_hr_form_76
 #: model:ir.model,name:l10n_bg_hr_form_76.model_hr_employee
@@ -130,7 +130,7 @@ msgid "Form 76"
 msgstr "Formulario 76"
 
 #. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_leave_type__form76_code
+#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_work_entry_type__form76_code
 msgid "Form 76 Code"
 msgstr "Código del Formulario 76"
 
@@ -140,7 +140,7 @@ msgid "Form 76 Description"
 msgstr "Descripción del Formulario 76"
 
 #. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_leave_type__form76_description
+#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_work_entry_type__form76_description
 msgid "Form 76 Note"
 msgstr "Nota del Formulario 76"
 
@@ -150,7 +150,7 @@ msgid "Form 76 Report"
 msgstr "Informe Formulario 76"
 
 #. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_leave_type__form76_code_from_catalog
+#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_work_entry_type__form76_code_from_catalog
 msgid "Form76 Code From Catalog"
 msgstr "Código del Formulario 76 del catálogo"
 
@@ -168,7 +168,7 @@ msgstr "Generar informe para este/estos departamento/s"
 #. module: l10n_bg_hr_form_76
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_attendance_form76_wizard__id
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_employee__id
-#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_leave_type__id
+#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_work_entry_type__id
 #: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_report_l10n_bg_hr_form_76_report_form_76__id
 msgid "ID"
 msgstr "ID"
@@ -199,7 +199,7 @@ msgid "Last Updated on"
 msgstr "Última actualización el"
 
 #. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_leave_type__form76_law_reason
+#: model:ir.model.fields,field_description:l10n_bg_hr_form_76.field_hr_work_entry_type__form76_law_reason
 msgid "Legal Grounds"
 msgstr "Fundamento legal"
 
@@ -291,7 +291,7 @@ msgid "Set Hours To"
 msgstr "Establecer horas en"
 
 #. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_leave_type__form76_code_from_catalog
+#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_work_entry_type__form76_code_from_catalog
 msgid ""
 "The Bulgarian time-off catalog holds this type's Form 76 letter, so the "
 "sheet prints that one."
@@ -300,7 +300,7 @@ msgstr ""
 " tipo, por lo que la hoja de asistencia imprime esa."
 
 #. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_leave_type__form76_law_reason
+#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_work_entry_type__form76_law_reason
 msgid ""
 "The article of the Bulgarian Labour Code, or of another act, that gives this"
 " time off. Printed on the time-off request."
@@ -324,7 +324,7 @@ msgstr ""
 "cumplimentado."
 
 #. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_leave_type__form76_code
+#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_work_entry_type__form76_code
 msgid ""
 "The letter Form 76 marks the days of this time off with, in Cyrillic: О - "
 "annual leave, М - maternity leave, Б - sick leave, Д - public duties, А - "
@@ -348,12 +348,12 @@ msgid "The year is not valid %d"
 msgstr "El año no es válido %d"
 
 #. module: l10n_bg_hr_form_76
-#: model:ir.model,name:l10n_bg_hr_form_76.model_hr_leave_type
-msgid "Time Off Type"
-msgstr "Tipo de ausencia"
+#: model:ir.model,name:l10n_bg_hr_form_76.model_hr_work_entry_type
+msgid "Time Type"
+msgstr "Tipo de tiempo"
 
 #. module: l10n_bg_hr_form_76
-#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_leave_type__form76_description
+#: model:ir.model.fields,help:l10n_bg_hr_form_76.field_hr_work_entry_type__form76_description
 msgid ""
 "When this type of time off is used, for your own reference. It is not "
 "printed."
@@ -416,6 +416,7 @@ msgid "Длъжност"
 msgstr "Длъжност"
 
 #. module: l10n_bg_hr_form_76
+#: model:hr.work.entry.type,name:l10n_bg_hr_form_76.holiday_status_f76_4
 #: model:hr.leave.type,name:l10n_bg_hr_form_76.holiday_status_f76_4
 msgid "Дни компенсация"
 msgstr "Дни компенсация"
@@ -456,11 +457,13 @@ msgid "Неотработени човекочасове"
 msgstr "Неотработени човекочасове"
 
 #. module: l10n_bg_hr_form_76
+#: model:hr.work.entry.type,name:l10n_bg_hr_form_76.holiday_status_f76_3
 #: model:hr.leave.type,name:l10n_bg_hr_form_76.holiday_status_f76_3
 msgid "Неплатен отпуск"
 msgstr "Неплатен отпуск"
 
 #. module: l10n_bg_hr_form_76
+#: model:hr.work.entry.type,name:l10n_bg_hr_form_76.holiday_status_f76_11
 #: model:hr.leave.type,name:l10n_bg_hr_form_76.holiday_status_f76_11
 msgid "Неплатен отпуск на учащи се"
 msgstr "Неплатен отпуск на учащи се"
@@ -482,6 +485,7 @@ msgid "Отдел:"
 msgstr "Отдел:"
 
 #. module: l10n_bg_hr_form_76
+#: model:hr.work.entry.type,name:l10n_bg_hr_form_76.holiday_status_f76_9
 #: model:hr.leave.type,name:l10n_bg_hr_form_76.holiday_status_f76_9
 msgid ""
 "Отпуск за бременност, раждане и отглеждане на дете до 2 годишната му възраст"
@@ -489,16 +493,19 @@ msgstr ""
 "Отпуск за бременност, раждане и отглеждане на дете до 2 годишната му възраст"
 
 #. module: l10n_bg_hr_form_76
+#: model:hr.work.entry.type,name:l10n_bg_hr_form_76.holiday_status_f76_5
 #: model:hr.leave.type,name:l10n_bg_hr_form_76.holiday_status_f76_5
 msgid "Отпуск за изпълнение на граждански и обществени задължения"
 msgstr "Отпуск за изпълнение на граждански и обществени задължения"
 
 #. module: l10n_bg_hr_form_76
+#: model:hr.work.entry.type,name:l10n_bg_hr_form_76.holiday_status_f76_12
 #: model:hr.leave.type,name:l10n_bg_hr_form_76.holiday_status_f76_12
 msgid "Отпуск за приемен изпит в учебно заведение"
 msgstr "Отпуск за приемен изпит в учебно заведение"
 
 #. module: l10n_bg_hr_form_76
+#: model:hr.work.entry.type,name:l10n_bg_hr_form_76.holiday_status_f76_8
 #: model:hr.leave.type,name:l10n_bg_hr_form_76.holiday_status_f76_8
 msgid "Отпуск на синдикални дейци"
 msgstr "Отпуск на синдикални дейци"
@@ -509,6 +516,7 @@ msgid "Отпуск по болест"
 msgstr "Отпуск по болест"
 
 #. module: l10n_bg_hr_form_76
+#: model:hr.work.entry.type,name:l10n_bg_hr_form_76.holiday_status_f76_7
 #: model:hr.leave.type,name:l10n_bg_hr_form_76.holiday_status_f76_7
 msgid "Отпуск по време на активна служба в доброволния резерв"
 msgstr "Отпуск по време на активна служба в доброволния резерв"
@@ -519,11 +527,13 @@ msgid "Отпуск по майчинство"
 msgstr "Отпуск по майчинство"
 
 #. module: l10n_bg_hr_form_76
+#: model:hr.work.entry.type,name:l10n_bg_hr_form_76.holiday_status_f76_2
 #: model:hr.leave.type,name:l10n_bg_hr_form_76.holiday_status_f76_2
 msgid "Отпуск при временна неработоспособност"
 msgstr "Отпуск при временна неработоспособност"
 
 #. module: l10n_bg_hr_form_76
+#: model:hr.work.entry.type,name:l10n_bg_hr_form_76.holiday_status_f76_10
 #: model:hr.leave.type,name:l10n_bg_hr_form_76.holiday_status_f76_10
 msgid "Отпуски за обучение"
 msgstr "Отпуски за обучение"
@@ -534,6 +544,7 @@ msgid "Отработени човекочасове"
 msgstr "Отработени човекочасове"
 
 #. module: l10n_bg_hr_form_76
+#: model:hr.work.entry.type,name:l10n_bg_hr_form_76.holiday_status_f76_1
 #: model:hr.leave.type,name:l10n_bg_hr_form_76.holiday_status_f76_1
 msgid "Платен годишен отпуск"
 msgstr "Платен годишен отпуск"
@@ -585,6 +596,7 @@ msgid "Самоотлъчка"
 msgstr "Самоотлъчка"
 
 #. module: l10n_bg_hr_form_76
+#: model:hr.work.entry.type,name:l10n_bg_hr_form_76.holiday_status_f76_6
 #: model:hr.leave.type,name:l10n_bg_hr_form_76.holiday_status_f76_6
 msgid "Служебни и творчески отпуски"
 msgstr "Служебни и творчески отпуски"
@@ -693,12 +705,12 @@ msgstr "работни дни)."
 msgid "работни дни, считано от"
 msgstr "работни дни, считано от"
 
-#. module: base
+#. module: l10n_bg_hr_form_76
 #: model:ir.module.module,shortdesc:base.module_l10n_bg_hr_form_76
 msgid "Attendance Form 76 Bulgaria"
 msgstr "Formulario 76 de asistencia para Bulgaria"
 
-#. module: base
+#. module: l10n_bg_hr_form_76
 #: model:ir.module.module,summary:base.module_l10n_bg_hr_form_76
 msgid "Form 76 for Bulgaria"
 msgstr "Formulario 76 para Bulgaria"

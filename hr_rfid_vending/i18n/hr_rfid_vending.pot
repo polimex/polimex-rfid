@@ -33,7 +33,7 @@ msgstr ""
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                                Tip: Fixed type sets the balance to the amount every cron run (good for a fixed daily allowance). Top-up type adds the amount until Max balance is reached (good for an \"up to N\" credit)."
 msgstr ""
 
@@ -405,10 +405,6 @@ msgstr ""
 
 #. module: hr_rfid_vending
 #: model:ir.model,name:hr_rfid_vending.model_res_company
-msgid "Companies"
-msgstr ""
-
-#. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__company_id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__company_id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__company_id
@@ -780,6 +776,7 @@ msgstr ""
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__message_has_error
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr ""
 
@@ -933,7 +930,7 @@ msgstr ""
 msgid "Live total spent by employees through the vending controllers during the digest window."
 msgstr ""
 
-#. module: base
+#. module: hr_rfid_vending
 #: model:ir.module.module,summary:base.module_hr_rfid_vending
 msgid "Manage EXECUTIVE based vending machines"
 msgstr ""
@@ -1015,6 +1012,11 @@ msgstr ""
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_res_company__refill_nextcall
 msgid "Next planned execution date for this refill."
+msgstr ""
+
+#. module: hr_rfid_vending
+#: model:res.groups.privilege,placeholder:hr_rfid_vending.res_groups_privilege_vending
+msgid "No"
 msgstr ""
 
 #. module: hr_rfid_vending
@@ -1275,7 +1277,7 @@ msgstr ""
 msgid "Purchase Complete"
 msgstr ""
 
-#. module: base
+#. module: hr_rfid_vending
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_vending
 msgid "RFID Vending Control"
 msgstr ""
@@ -1425,6 +1427,11 @@ msgstr ""
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_ctrl_vending_row__row_num
 msgid "Row index inside the vending machine grid (1-based). Each row holds 4 item slots; the global item number is (row_num - 1) * 4 + slot."
+msgstr ""
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__message_has_sms_error
+msgid "SMS Delivery error"
 msgstr ""
 
 #. module: hr_rfid_vending
@@ -2032,16 +2039,6 @@ msgstr ""
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_ctrl_vending_prices_wiz
 msgid "Vending settings:"
-msgstr ""
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__website_message_ids
-msgid "Website Messages"
-msgstr ""
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__website_message_ids
-msgid "Website communication history"
 msgstr ""
 
 #. module: hr_rfid_vending

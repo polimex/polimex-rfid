@@ -187,9 +187,9 @@ class TestCameraSelfTest(SavesCase):
         инвертирания Hikvision офсет. Канонът от heartbeat-а: офсетът се
         сваля, стенното време се закотвя в зоната на камерата."""
         from datetime import datetime, timezone as dt_tz
-        import pytz as _pytz
+        from zoneinfo import ZoneInfo
         sofia_wall = datetime.now(dt_tz.utc).astimezone(
-            _pytz.timezone('Europe/Sofia')).replace(microsecond=0)
+            ZoneInfo('Europe/Sofia')).replace(microsecond=0)
         lying_iso = sofia_wall.strftime('%Y-%m-%dT%H:%M:%S') + '+02:00'
         report, _mocks = self._run(time_config={
             'status': 'success', 'timeMode': 'ALL',
@@ -199,6 +199,16 @@ class TestCameraSelfTest(SavesCase):
                          'докладът вярва на лъжливия офсет')
         self.assertIn('offset the camera claims is ignored', report,
                       'докладът не обяснява защо офсетът не се ползва')
+
+    def test_the_clock_of_a_camera_without_a_time_zone_is_compared_in_utc(self):
+        from datetime import datetime
+        from datetime import timezone as dt_tz
+        self.camera.tz = False
+        report, _mocks = self._run(time_config={
+            'status': 'success', 'timeMode': 'ALL', 'timeZone': 'CST-0:00:00',
+            'localTime': datetime.now(dt_tz.utc).strftime('%Y-%m-%dT%H:%M:%S')})
+        self.assertIn('difference from the server clock', report)
+        self.assertNotIn('clock is off', report)
 
     def test_a_different_device_at_the_address_is_called_out(self):
         """Отговаря ЧУЖД сериен номер -> проблем, не мълчалива подмяна."""

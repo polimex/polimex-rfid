@@ -70,7 +70,7 @@ class TestLeavesComeAcrossQuietly(TransactionCase):
         self.assertEqual(len(leave), 1, str(results))
         self.assertEqual(leave.state, 'validate',
                          "Одобреното пристига одобрено, не чака наново")
-        self.assertEqual(leave.holiday_status_id.name, 'Migrated PTO')
+        self.assertEqual(leave.work_entry_type_id.name, 'Migrated PTO')
         self.assertEqual(
             self.env['hr.rfid.command'].search_count([]), commands_before,
             "Нула команди към желязото - историята не пипа контролери")
@@ -117,27 +117,20 @@ class TestLeavesComeAcrossQuietly(TransactionCase):
         """Стандартният тип от модула не става втори 'Paid Time Off' -
         урокът от видовете карти."""
         from ..models.importers.leave_importer import LeaveImporter
-        shipped = self.env['hr.leave.type'].search([], limit=1)
-        if not shipped:
-            self.skipTest('няма доставени типове')
+        shipped = self.env.ref('hr_work_entry.generic_work_entry_type_legal_leave')
         data = {'hr.leave.type': [{'id': 12, 'name': shipped.name,
                                    'active': True}],
                 'hr.leave.allocation': [], 'hr.leave': []}
         imp = self._importer(data)
-        # Източникът "доставя" типа със същия external id като целта.
-        src_imd = self.env['ir.model.data'].search(
-            [('model', '=', 'hr.leave.type'), ('res_id', '=', shipped.id)],
-            limit=1)
-        if not src_imd:
-            self.skipTest('доставените типове нямат external id тук')
+        # Източникът доставя типа под името, което той има до 19.
         imp._data['ir.model.data'] = [{
-            'id': 900, 'module': src_imd.module, 'name': src_imd.name,
+            'id': 900, 'module': 'hr_holidays', 'name': 'leave_type_paid_time_off',
             'model': 'hr.leave.type', 'res_id': 12}]
-        before = self.env['hr.leave.type'].search_count([])
+        before = self.env['hr.work.entry.type'].search_count([])
 
         LeaveImporter(imp).run(None)
 
-        self.assertEqual(self.env['hr.leave.type'].search_count([]), before,
+        self.assertEqual(self.env['hr.work.entry.type'].search_count([]), before,
                          "Доставеният тип се разпознава, не се създава втори")
 
     def test_an_absence_of_a_shipped_type_arrives_with_its_balance(self):
@@ -147,7 +140,7 @@ class TestLeavesComeAcrossQuietly(TransactionCase):
         absence and every balance of it was left out of the transfer.
         """
         from ..models.importers.leave_importer import LeaveImporter
-        kind = self.env.ref('hr_holidays.leave_type_paid_time_off')
+        kind = self.env.ref('hr_work_entry.generic_work_entry_type_legal_leave')
         kind.write({'name': 'Renamed here', 'active': True})
         data = self._data_of_a_shipped_type()
 
@@ -161,9 +154,9 @@ class TestLeavesComeAcrossQuietly(TransactionCase):
         allocation = self.env['hr.leave.allocation'].search(ours)
         self.assertEqual(len(leave), 1)
         self.assertEqual(len(allocation), 1)
-        self.assertEqual(leave.holiday_status_id, kind)
+        self.assertEqual(leave.work_entry_type_id, kind)
         self.assertEqual(leave.state, 'validate')
-        self.assertEqual(allocation.holiday_status_id, kind)
+        self.assertEqual(allocation.work_entry_type_id, kind)
         self.assertEqual(allocation.number_of_days, 20.0)
         self.assertEqual(kind.name, 'Renamed here', "Odoo's own type is not touched")
         self.assertEqual(
@@ -180,15 +173,15 @@ class TestLeavesComeAcrossQuietly(TransactionCase):
         readable = data.pop('ir.model.data')
         LeaveImporter(self._importer(data)).run(None)
         ours = [('employee_id', '=', self.employee.id)]
-        copy = self.env['hr.leave.allocation'].search(ours).holiday_status_id
+        copy = self.env['hr.leave.allocation'].search(ours).work_entry_type_id
         self.assertTrue(copy)
         self.assertNotEqual(
-            copy, self.env.ref('hr_holidays.leave_type_paid_time_off'))
+            copy, self.env.ref('hr_work_entry.generic_work_entry_type_legal_leave'))
 
         data.update({'ir.model.data': readable, 'hr.leave': [absence]})
         LeaveImporter(self._importer(data)).run(None)
 
-        self.assertEqual(self.env['hr.leave'].search(ours).holiday_status_id, copy)
+        self.assertEqual(self.env['hr.leave'].search(ours).work_entry_type_id, copy)
 
     def _data_of_a_shipped_type(self):
         data = self._leave_data()
@@ -231,7 +224,7 @@ class TestLeavesComeAcrossQuietly(TransactionCase):
         self.assertEqual(len(leaves), 1, row)
         self.assertEqual(leaves.state, 'validate')
         self.assertTrue(
-            leaves.holiday_status_id.requires_allocation,
+            leaves.work_entry_type_id.requires_allocation,
             'Видът отпуск е сменен, за да мине отпускът')
         self.assertEqual(row['imported_count'], 1, row)
         self.assertIn('1 absence(s) approved on the other system', row['error'],
@@ -280,7 +273,7 @@ class TestLeavesComeAcrossQuietly(TransactionCase):
         """ОТРИЦАТЕЛЕН: никой друг не получава отпуск над баланса."""
         from odoo.exceptions import ValidationError
         self._run_leaves(self._over_the_balance('validate'))
-        leave_type = self.env['hr.leave.type'].search(
+        leave_type = self.env['hr.work.entry.type'].search(
             [('name', '=', 'Migrated PTO')], limit=1)
 
         with self.assertRaises(ValidationError):
@@ -289,7 +282,7 @@ class TestLeavesComeAcrossQuietly(TransactionCase):
                 leave_skip_date_check=True,
             ).create({
                 'employee_id': self.employee.id,
-                'holiday_status_id': leave_type.id,
+                'work_entry_type_id': leave_type.id,
                 'request_date_from': '2026-08-03',
                 'request_date_to': '2026-08-05',
             })

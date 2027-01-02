@@ -31,7 +31,7 @@ from odoo.tests.common import tagged
 from .common import RFIDAppCase
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_card', 'rfid_barcode')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_card', 'rfid_barcode')
 class TestBarcodeNumber(RFIDAppCase):
 
     def _make_card(self, number, card_input_type):
@@ -119,3 +119,18 @@ class TestBarcodeNumber(RFIDAppCase):
                 w34,
                 f"hex_to_w34(w34_to_hex({w34!r})) must be identity",
             )
+
+    def test_the_badge_is_printed_with_the_photo_and_the_code(self):
+        """From the card, and from the page of the person who has it."""
+        card = self._make_card('0012345678', 'w34')
+        card.card_type = self.env.ref('hr_rfid.hr_rfid_card_type_barcode')
+        self.test_partner.image_1920 = self.env.company.logo
+        for report, records in (
+                ('hr_rfid.hr_rfid_card_report_template_foldable_badge', card),
+                ('hr_rfid.res_partner_report_template_foldable_badge', self.test_partner),
+        ):
+            with self.subTest(report=report):
+                html = self.env['ir.actions.report']._render_qweb_html(report, records.ids)[0].decode()
+                self.assertEqual(html.count('value=%s' % card.barcode_number), 1)
+                self.assertIn(self.test_partner.name, html)
+                self.assertIn('src="data:image/', html)

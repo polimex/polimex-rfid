@@ -16,18 +16,15 @@ class TestNightOvertime(TransactionCase):
         calendar = self.env["resource.calendar"].create(
             {
                 "name": "Second shift",
-                "tz": "UTC",
                 "attendance_ids": [
                     (5, 0, 0),
                     (
                         0,
                         0,
                         {
-                            "name": "Monday",
                             "dayofweek": "0",
                             "hour_from": 13,
                             "hour_to": 21,
-                            "day_period": "afternoon",
                         },
                     ),
                 ],
@@ -103,8 +100,6 @@ class TestNightOvertime(TransactionCase):
 
     def test_night_begins_at_ten_of_the_measured_day(self):
         """A summer day keeps its own clock whenever it is calculated."""
-        calendar = self.person.resource_calendar_id
-        calendar.tz = "Europe/Sofia"
         self.person.tz = "Europe/Sofia"
         for monday, utc_hour in ((date(2026, 7, 6), 11), (date(2026, 11, 9), 12)):
             with self.subTest(day=monday):

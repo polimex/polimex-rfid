@@ -6,11 +6,9 @@ from functools import partial
 
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.http.retrying import MAX_TRIES_ON_CONCURRENCY_FAILURE
 from odoo.modules.registry import Registry
-from odoo.service.model import (
-    MAX_TRIES_ON_CONCURRENCY_FAILURE,
-    PG_CONCURRENCY_EXCEPTIONS_TO_RETRY,
-)
+from odoo.sql_db import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 
 from .cctv_camera import PLATE_SYNC_BATCH, WAITING_IS_TOLD_AFTER
 
@@ -171,10 +169,10 @@ class CctvCameraCommand(models.Model):
         records = super().create(vals_list)
         if self.env.context.get('no_hardware_commands'):
             # Defence in depth. queue_send registers a postcommit hook, and a
-            # postcommit hook SURVIVES a savepoint rollback: rollback() calls
-            # cr.clear() (sql_db.py:137-140) and clear() only drops precommit
-            # callbacks (sql_db.py:188-193). Guarding just the callers would
-            # still let a rolled-back import phase fire at the hardware.
+            # postcommit hook SURVIVES a savepoint rollback: it only drops the
+            # precommit callbacks (_FlushingSavepoint.rollback, sql_db.py).
+            # Guarding just the callers would still let a rolled-back import
+            # phase fire at the hardware.
             return records
         if not self.env.context.get(SENT_BY_THE_CALLER):
             records.queue_send()
@@ -192,6 +190,8 @@ class CctvCameraCommand(models.Model):
         dbname = self.env.cr.dbname
         _context = self.env.context
 
+        # The cursor of a request is closed before this runs: it uses only what
+        # was taken above and a cursor of its own.
         @self.env.cr.postcommit.add
         def send_commands_with_new_cursor():
             db_registry = Registry(dbname)
@@ -225,12 +225,12 @@ class CctvCameraCommand(models.Model):
         very long list holds the others.
         """
         now = fields.Datetime.now()
-        cameras = self.env['cctv.camera'].union(*[
+        cameras = self.env['cctv.camera'].union(
             camera for [camera] in self._read_group([
                 ('waiting_since', '!=', False), ('retry_on', '<=', now),
                 ('camera_id.active', '=', True),
             ], ['camera_id'])
-        ]).filtered(lambda camera: not camera.plates_next_try or camera.plates_next_try <= now)
+        ).filtered(lambda camera: not camera.plates_next_try or camera.plates_next_try <= now)
         last_turn = dict(self._read_group(
             [('camera_id', 'in', cameras.ids), ('command_type', 'in', PLATE_COMMANDS),
              ('execution_time', '!=', False)],

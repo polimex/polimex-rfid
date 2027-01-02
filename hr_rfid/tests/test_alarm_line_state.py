@@ -5,7 +5,7 @@ from odoo.tests import tagged
 from odoo.addons.hr_rfid.tests.controller import RFIDController
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_alarm')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_alarm')
 class TestAlarmLineStateParse(RFIDController):
     """Regression guard for the _get_alarm_line_state error path.
 

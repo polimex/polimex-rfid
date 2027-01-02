@@ -2,8 +2,8 @@
 id: spreadsheet_dashboard_hr_rfid
 title: Access Control Dashboard
 module: spreadsheet_dashboard_hr_rfid
-module_version: 19.0.1.0.6
-odoo_version: '19.0'
+module_version: 20.0.1.0.6
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Ready-made Dashboards KPI board for RFID access control
-last_updated: '2027-01-01'
-source_digest: sha256:3983c499d1457b7a9bf26ab002dda0946c0696c6891c08d01a011ac9788f3f32
+last_updated: '2027-01-02'
+source_digest: sha256:b6105af7a97bed84aaa60cafae2c14afaab08d7d07e60b647de9bdcde13a1a06
 depends:
 - spreadsheet_dashboard
 - hr_rfid
@@ -60,7 +60,7 @@ chunking:
 ---
 
 
-# Access Control Dashboard - `spreadsheet_dashboard_hr_rfid` v19.0.1.0.6
+# Access Control Dashboard - `spreadsheet_dashboard_hr_rfid` v20.0.1.0.6
 
 Ready-made Dashboards KPI board for RFID access control
 
@@ -72,7 +72,7 @@ Ready-made Dashboards KPI board for RFID access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `spreadsheet_dashboard_hr_rfid`
-- **Version**: `19.0.1.0.6`
+- **Version**: `20.0.1.0.6`
 - **Category**: Human Resources/Dashboard
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -111,6 +111,16 @@ Configuration
 
 None. The dashboard is published on install and is visible to members of the
 *RFID Access Control / Officer* group.
+
+Usage
+=====
+
+#. Open the *Dashboards* application. The *Human Resources* section has two
+   boards: *Access Control* (who passes and who is refused) and *Security and
+   Devices* (forced and held doors, fire and duress, faults of the devices).
+#. A board opens on the last 30 days. Choose another period at the top; the
+   cards and the charts follow it.
+#. Choose a company, and a door or a controller, to see only its events.
 
 Technical
 =========
@@ -215,6 +225,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `spreadsheet_dashboard_hr_rfid`
-- Source digest: `sha256:3983c499d1457b7a9bf26ab002dda0946c0696c6891c08d01a011ac9788f3f32`
-- Generated at: `2027-01-01T17:34:30+00:00`
+- Source digest: `sha256:b6105af7a97bed84aaa60cafae2c14afaab08d7d07e60b647de9bdcde13a1a06`
+- Generated at: `2027-01-02T00:09:35+00:00`
 - Generator: `polimex_module_knowledge`

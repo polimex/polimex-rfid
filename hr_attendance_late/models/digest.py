@@ -102,25 +102,39 @@ class Digest(models.Model):
             ])
             record.kpi_hr_rfid_att_extra_value = extra_time
             # No-show: core absence detection writes 1-second 'technical'
-            # attendances for scheduled employees who never checked in. Count
-            # distinct employees with such a record in the window.
-            no_show_groups = self.env['hr.attendance']._read_group(
+            # attendances for scheduled employees who never checked in. Odoo 20
+            # deletes the mark again unless a rule for missing hours made
+            # something of it, but the day measured from it stays: nothing
+            # worked, nobody came. The hours such a rule adds to a day somebody
+            # left early are 'technical' too and are no missed day.
+            marked = self.env['hr.attendance']._read_group(
                 domain=[
                     ('in_mode', '=', 'technical'),
+                    ('source_attendance_id', '=', False),
                     ('check_in', '>=', start),
                     ('check_in', '<', end),
                     ('employee_id.company_id', '=', company.id),
                 ],
                 groupby=['employee_id'],
             )
-            record.kpi_hr_rfid_att_no_show_value = len(no_show_groups)
+            measured = self.env['hr.attendance.extra'].search([
+                ('theoretical_work_time', '>', 0),
+                ('actual_work_time', '=', 0),
+                ('first_in', '=', 0),
+                ('last_out', '=', 0),
+                ('for_date', '>=', start),
+                ('for_date', '<', end),
+                ('employee_id.company_id', '=', company.id),
+            ])
+            # A forgotten badge the company counts for nothing measures the same
+            # as an absence, but the person was there.
+            absent = measured.filtered(lambda day: not day.attendance_count)
+            record.kpi_hr_rfid_att_no_show_value = len(
+                {employee.id for (employee,) in marked} | set(absent.employee_id.ids))
 
-    def _compute_kpis_actions(self, company, user):
-        res = super(Digest, self)._compute_kpis_actions(company, user)
-        res['kpi_hr_rfid_att_early_come_value'] = 'hr_attendance.hr_attendance_action&menu_id=%s' % self.env.ref('hr_attendance_late.menu_hr_attendance_extra').id
-        res['kpi_hr_rfid_att_late'] = 'hr_attendance.hr_attendance_action&menu_id=%s' % self.env.ref('hr_attendance_late.menu_hr_attendance_extra').id
-        res['kpi_hr_rfid_att_leave'] = 'hr_attendance.hr_attendance_action&menu_id=%s' % self.env.ref('hr_attendance_late.menu_hr_attendance_extra').id
-        res['kpi_hr_rfid_att_overtime'] = 'hr_attendance.hr_attendance_action&menu_id=%s' % self.env.ref('hr_attendance_late.menu_hr_attendance_extra').id
-        res['kpi_hr_rfid_att_extra_value'] = 'hr_attendance.hr_attendance_action&menu_id=%s' % self.env.ref('hr_attendance_late.menu_hr_attendance_extra').id
-        res['kpi_hr_rfid_att_no_show_value'] = 'hr_attendance.hr_attendance_action&menu_id=%s' % self.env.ref('hr_attendance_late.menu_hr_attendance_extra').id
+    def _get_kpi_custom_settings(self, company, user):
+        res = super()._get_kpi_custom_settings(company, user)
+        menu_id = self.env.ref('hr_attendance_late.menu_hr_attendance_extra').id
+        for name in ('early_come', 'late', 'leave', 'overtime', 'extra', 'no_show'):
+            res['kpi_action'][f'kpi_hr_rfid_att_{name}'] = f'hr_attendance.hr_attendance_action?menu_id={menu_id}'
         return res

@@ -61,8 +61,8 @@
                                 <field name="partner_id"
                                        readonly="extend_sale_id"
                                        options="{'no_open': True}"
-                                       domain="[('is_company', '=', False), ('type', '=', 'contact')]"
-                                       context="{'default_company_type': 'person', 'default_parent_id': parent_id}"
+                                       domain="[('type', '=', 'contact'), ('child_ids', 'not any', [('type', '=', 'contact')])]"
+                                       context="{'default_parent_id': parent_id}"
                                        placeholder="Will be generated"/>
                                 <field name="email" placeholder="If you want to send pdf"/>
                                 <field name="mobile" placeholder="If you want to send mobile link"/>
@@ -78,14 +78,14 @@
                         </group>
                         <footer>
                             <button name="write_card" type="object"
-                                    string="Register" class="oe_highlight" icon="fa-check" data-hotkey="r"/>
+                                    string="Register" class="oe_highlight" icon="check" data-hotkey="r"/>
                             <button name="print_card" type="object"
-                                    string="Print" icon="fa-print"
+                                    string="Print" icon="print"
                                     invisible="not generate_barcode_card or not service_id.mail_template_id" data-hotkey="p"/>
                             <button name="email_card" type="object"
-                                    string="E-mail" icon="fa-envelope-o"
+                                    string="E-mail" icon="mail"
                                     invisible="not generate_barcode_card or not email" data-hotkey="e"/>
-                            <button string="Cancel" special="cancel" icon="fa-times"/>
+                            <button string="Cancel" special="cancel" icon="close"/>
                         </footer>
                     </sheet>
                 </form>

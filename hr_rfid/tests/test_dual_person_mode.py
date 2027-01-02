@@ -21,7 +21,7 @@ from odoo.addons.hr_rfid.tests.controller import RFIDController
 DUAL_PERSON_BIT = 0x08
 
 
-@tagged("standard", "at_install", "rfid", "rfid_dual_person")
+@tagged("standard", "post_install", "-at_install", "rfid", "rfid_dual_person")
 class TestDualPersonMode(RFIDController, HttpCase):
     _registry_readonly_enabled = False
 

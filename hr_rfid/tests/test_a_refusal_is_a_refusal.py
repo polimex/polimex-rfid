@@ -108,6 +108,25 @@ class TestARefusalIsARefusal(TransactionCase):
                     expected,
                 )
 
+    def test_every_number_of_the_digest_opens_its_list(self):
+        digest = self.env["digest.digest"].create({"name": "All of ours"})
+        menu = self.env.ref("hr_rfid.hr_rfid_root_menu")
+        kpis = {
+            f"kpi_hr_rfid_{kind}": "hr_rfid.hr_rfid_event_user_action"
+            for kind in ("denied", "granted", "system", "command")
+        }
+        kpis["kpi_hr_rfid_card"] = "hr_rfid.hr_rfid_card_action"
+        digest.write(dict.fromkeys(kpis, True))
+
+        shown = {
+            kpi["kpi_name"]: kpi["kpi_action"]
+            for kpi in digest._compute_kpis(self.env.company, self.officer)
+        }
+
+        for name, action in kpis.items():
+            self.assertEqual(shown[name], f"{action}?menu_id={menu.id}")
+            self.env.ref(action)
+
     def test_the_company_of_an_event(self):
         """Of the person; else the one that owns the door."""
         ours, theirs = (

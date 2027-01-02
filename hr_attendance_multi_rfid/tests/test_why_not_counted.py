@@ -20,7 +20,7 @@ from odoo.tests.common import TransactionCase, tagged
 
 from odoo.addons.hr_rfid.tests.hardware import run_post_migration
 
-from .common import one_door, passage
+from .common import one_door, passage, set_core_extra_hours_aside
 
 
 class AZoneThatCountsAttendance(TransactionCase):
@@ -29,6 +29,7 @@ class AZoneThatCountsAttendance(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        set_core_extra_hours_aside(cls.env)
         cls.company = cls.env.company
         # One door with an entry and an exit reader, in a zone that counts
         # towards attendance. Same shape as test_recalc_background.

@@ -15,12 +15,12 @@
                                 Access Control Badge
                             </h5>
                                 <div class="text-center o_card_barcode_foldable_badge_font_small">
-                                    <span itemprop="startDate" t-esc="card.activate_on" class="font-weight-bold" t-options="{&quot;widget&quot;: &quot;datetime&quot;, &quot;date_only&quot;: True}"/>
-                                    <span itemprop="startDateTime" t-esc="card.activate_on" class="font-weight-bold" t-options="{&quot;widget&quot;: &quot;datetime&quot;, &quot;time_only&quot;: True, &quot;hide_seconds&quot;: True}"/>
-                                    <span class="fa fa-arrow-right o_card_barcode_foldable_badge_font_faded"/>
-                                    <span t-if="card.deactivate_on" itemprop="endDate" t-esc="card.deactivate_on" class="font-weight-bold" t-options="{&quot;widget&quot;: &quot;datetime&quot;, &quot;date_only&quot;: True}"/>
+                                    <span itemprop="startDate" t-out="card.activate_on" class="font-weight-bold" t-options="{&quot;widget&quot;: &quot;datetime&quot;, &quot;date_only&quot;: True}"/>
+                                    <span itemprop="startDateTime" t-out="card.activate_on" class="font-weight-bold" t-options="{&quot;widget&quot;: &quot;datetime&quot;, &quot;time_only&quot;: True, &quot;hide_seconds&quot;: True}"/>
+                                    <span class="oi o_card_barcode_foldable_badge_font_faded" data-icon="arrow_forward"/>
+                                    <span t-if="card.deactivate_on" itemprop="endDate" t-out="card.deactivate_on" class="font-weight-bold" t-options="{&quot;widget&quot;: &quot;datetime&quot;, &quot;date_only&quot;: True}"/>
                                     <span t-else="">Unlimited</span>
-                                    <span itemprop="endDateTime" t-esc="card.deactivate_on" class="font-weight-bold" t-options="{&quot;widget&quot;: &quot;datetime&quot;, &quot;time_only&quot;: True, &quot;hide_seconds&quot;: True}"/>
+                                    <span itemprop="endDateTime" t-out="card.deactivate_on" class="font-weight-bold" t-options="{&quot;widget&quot;: &quot;datetime&quot;, &quot;time_only&quot;: True, &quot;hide_seconds&quot;: True}"/>
                                     <br/>
                                     <img t-if="partner.image_1920" t-att-src="image_data_uri(partner.avatar_1920)" style="max-height:85pt;max-width:90%" alt="Image"/>
                                 </div>
@@ -99,12 +99,12 @@
             </t>
         </template>
         <template id="card_barcode_report_template_formatted_address">
-            <span class="fa fa-map-marker"/>
+            <span class="oi" data-icon="location_on"/>
             <t t-if="partner.contact_address.strip()">
                 <t t-set="address_bits" t-value="partner.contact_address.split('\n')"/>
                 <t t-if="address_bits">
                     <t t-set="partner_name" t-value="address_bits[0]"/>
-                    <span t-esc="partner_name"/>
+                    <span t-out="partner_name"/>
                 </t>
                 <t t-if="len(address_bits) &gt; 1">
                     <br/>
@@ -112,10 +112,10 @@
                 <t t-set="remaining_bits" t-value="address_bits[1:]"/>
                 <t t-foreach="remaining_bits" t-as="address_bit">
                     <t t-if="address_bit and address_bit.strip()">
-                        <span t-esc="address_bit"/>
+                        <span t-out="address_bit"/>
                     </t>
                 </t>
             </t>
-            <t t-else="" t-esc="partner.name"/>
+            <t t-else="" t-out="partner.name"/>
         </template>
 </odoo>

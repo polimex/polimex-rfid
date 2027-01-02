@@ -7,7 +7,6 @@ with a wiring problem is at the site of the controller or of the module.
 Filtered through the door, those numbers were 0 for every site.
 """
 
-import base64
 import json
 
 from odoo import fields
@@ -63,9 +62,7 @@ class TestTheSiteFilter(TransactionCase):
     def _parts(self, board):
         """(name, model, domain, field of the Site filter) of every number and
         chart on the board."""
-        doc = json.loads(
-            base64.b64decode(self.env.ref(BOARD % board).spreadsheet_binary_data)
-        )
+        doc = json.loads(self.env.ref(BOARD % board).spreadsheet_binary_data.content)
         site_filter = next(
             f["id"]
             for f in doc["globalFilters"]
@@ -227,7 +224,7 @@ class TestTheSiteFilter(TransactionCase):
     def test_every_filter_of_the_boards_asks_for_a_field_that_is_there(self):
         for board in ("access_control", "security_devices"):
             doc = json.loads(
-                base64.b64decode(self.env.ref(BOARD % board).spreadsheet_binary_data)
+                self.env.ref(BOARD % board).spreadsheet_binary_data.content
             )
             check_filters_can_be_used(self, doc, self.officer)
 

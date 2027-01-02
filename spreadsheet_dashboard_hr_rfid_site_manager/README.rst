@@ -25,6 +25,14 @@ None. The module installs automatically when both ``spreadsheet_dashboard_hr_rfi
 and ``hr_rfid_site_manager`` are present. Assign doors to sites in Site Manager
 and the filter is ready.
 
+Usage
+=====
+
+#. Open the *Dashboards* application and choose *Access Control* or *Security
+   and Devices* in the *Human Resources* section.
+#. Choose a site in the *Site* filter at the top; the cards and the charts show
+   the events of that site only.
+
 Technical
 =========
 

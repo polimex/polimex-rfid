@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_hr_rfid_old_cloud_welcome_wiz,access_hr_rfid_old_cloud_welcome_wiz,hr.rfid.old.cloud.welcome.wiz,hr_rfid.hr_rfid_group_manager,crud,
+old_cloud_welcome_wiz_own_rule,Old cloud import: the window of the user who opened it,hr.rfid.old.cloud.welcome.wiz,,crud,"[('create_uid', '=', user.id)]"
+access_hr_rfid_old_cloud_import_wiz,access_hr_rfid_old_cloud_import_wiz,hr.rfid.old.cloud.import.wiz,hr_rfid.hr_rfid_group_manager,crud,
+old_cloud_import_wiz_own_rule,Old cloud import: the import of the user who opened it,hr.rfid.old.cloud.import.wiz,,crud,"[('create_uid', '=', user.id)]"
+access_hr_rfid_old_cloud_import_users,access_hr_rfid_old_cloud_import_users,hr.rfid.old.cloud.import.users,hr_rfid.hr_rfid_group_manager,crud,
+old_cloud_import_users_own_rule,Old cloud import: the people listed for the user who opened it,hr.rfid.old.cloud.import.users,,crud,"[('create_uid', '=', user.id)]"

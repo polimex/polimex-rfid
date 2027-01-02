@@ -7,6 +7,7 @@ new, one more period, the printed card, the e-mail, the cancellation. The list
 of all cards stays closed to them.
 """
 
+from odoo import Command
 from odoo.exceptions import AccessError
 from odoo.tests.common import new_test_user, tagged
 
@@ -63,16 +64,53 @@ class TestACashierWorksWithTheServicesRoleOnly(_AtTheTill):
                 partner_id=manager.partner_id.id, email="cashier@example.com"
             ).write_card()
 
-    def test_a_company_is_not_changed_from_the_till(self):
-        """NEGATIVE: the till sells to people."""
-        company = self.env["res.partner"].create(
-            {"name": "A supplier", "is_company": True, "email": "office@example.com"}
+    def test_who_works_for_themselves_gets_a_new_phone(self):
+        """A customer with a VAT number, and with no people of their own."""
+        own_boss = self.env["res.partner"].create(
+            {"name": "Own Boss", "vat": "BE0477472701", "phone": "+32 470 11 11 11"}
         )
 
-        with self.assertRaises(AccessError):
-            self._wizard(
-                partner_id=company.id, email="cashier@example.com"
-            ).write_card()
+        self._wizard(partner_id=own_boss.id, mobile="+32 470 22 22 22").write_card()
+
+        self.assertEqual(own_boss.phone, "+32 470 22 22 22")
+
+    def test_who_works_for_themselves_is_a_customer(self):
+        """A VAT number alone does not make a person a company."""
+        own_boss, firm = self.env["res.partner"].create(
+            [
+                {"name": "Own Boss", "vat": "BE0477472701"},
+                {"name": "A Firm", "child_ids": [Command.create({"name": "Its Man"})]},
+            ]
+        )
+
+        customers = self.env["res.partner"].search(
+            self.env["rfid.service.sale.wiz"]._fields["partner_id"].domain
+        )
+
+        self.assertIn(own_boss, customers)
+        self.assertIn(firm.child_ids, customers)
+        self.assertNotIn(firm, customers)
+
+    def test_a_firm_is_not_changed_from_the_till(self):
+        """NEGATIVE: it has people of its own, with a tax number or without."""
+        for vat in (False, "BE0477472701"):
+            firm = self.env["res.partner"].create(
+                {
+                    "name": "A Firm",
+                    "vat": vat,
+                    "email": "office@example.com",
+                    "child_ids": [Command.create({"name": "Its Man"})],
+                }
+            )
+            with self.subTest(vat=vat), self.assertRaises(AccessError):
+                self._wizard(
+                    partner_id=firm.id, email="cashier@example.com"
+                ).write_card()
+
+    def test_a_longer_number_is_cut_to_ten_digits(self):
+        self.assertEqual(
+            self._wizard(card_number="554433221199").card_number, "5544332211"
+        )
 
     def test_prints_and_emails_from_the_till(self):
         action = self._wizard(

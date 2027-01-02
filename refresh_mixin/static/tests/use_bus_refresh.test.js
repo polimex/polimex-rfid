@@ -1081,3 +1081,33 @@ test("a list from the cache whose search failed is still read again", async () =
     sendNotice("polimex.hr.rfid.card.record_changed", {record_ids: [5]});
     await expect.waitForSteps(["server answered", "load"]);
 });
+
+test("a list from the cache that lost the connection is read when it is back", async () => {
+    expect.errors(1);
+    const sendNotice = mockBusService();
+    const model = new CachedModel();
+    let isLost = false;
+    const loadCached = model.load;
+    model.load = async function () {
+        if (isLost) {
+            isLost = false;
+            expect.step("lost");
+            throw new ConnectionLostError("/web/dataset/call_kw");
+        }
+        await loadCached.call(this);
+    };
+    freezeTime();
+    await mountWithCleanup(HostComponent, {
+        props: {resModel: "hr.rfid.card", model},
+    });
+
+    await model.load();
+    expect.verifySteps(["load"]);
+    isLost = true;
+    sendNotice("polimex.hr.rfid.card.record_changed", {record_ids: [5]});
+    await animationFrame();
+    expect.verifySteps(["lost"]);
+    await advanceTime(2000);
+    expect.verifySteps(["server answered", "load"]);
+    expect.verifyErrors([/couldn't be established/]);
+});

@@ -340,6 +340,9 @@ class HrRfidZone(models.Model):
         }
 
     def _add_and_fix(self, z):
+        # Whoever is inside is inside, also when the person at the screen does
+        # not see them: a module may be shared with another company.
+        self, z = self.sudo(), z.sudo()
         employees_in_zone = self.env['hr.employee']
         for e in self.env['hr.employee'].search([('hr_rfid_card_ids', '!=', False)]):
             # _logger.info('Processing employee %s' % e.name)
@@ -396,11 +399,13 @@ class HrRfidZone(models.Model):
         for z in self:
             old_door_ids = z.door_ids
             follow = apb_changed or (z.anti_pass_back and doors_changed)
-            # Who is inside is worked out again below, for this zone only.
-            z_vals = dict(vals, employee_ids=[(5, 0, 0)], contact_ids=[(5, 0, 0)]) if follow else vals
-            res.append(super(HrRfidZone, z).write(z_vals))
+            res.append(super(HrRfidZone, z).write(vals))
             if not follow:
                 continue
+            # Who is inside is worked out again below, for this zone only. As
+            # the superuser: core leaves in the list whoever the person at the
+            # screen does not see, and they would stay inside for ever.
+            super(HrRfidZone, z.sudo()).write({'employee_ids': [(5, 0, 0)], 'contact_ids': [(5, 0, 0)]})
 
             if z.anti_pass_back:
                 z.door_ids.filtered('anti_passback_offered').apb_mode = True

@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import {expect, test} from "@odoo/hoot";
+import {describe, expect, test} from "@odoo/hoot";
 import {animationFrame} from "@odoo/hoot-mock";
 import {defineMailModels} from "@mail/../tests/mail_test_helpers";
 import {
@@ -10,6 +10,8 @@ import {
     onRpc,
 } from "@web/../tests/web_test_helpers";
 import {OnboardingBanner} from "@hr_rfid/components/onboarding/onboarding";
+
+describe.current.tags("desktop", "hr_rfid");
 
 class OnboardingOnboarding extends models.Model {
     _name = "onboarding.onboarding";

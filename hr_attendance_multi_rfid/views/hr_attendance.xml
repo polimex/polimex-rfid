@@ -42,13 +42,10 @@
                 <filter string="Forgotten Badge" name="forgotten_badge"
                         domain="[('forgotten_badge', '=', True)]"/>
             </xpath>
-            <xpath expr="//group" position="inside">
-                <filter string="Departments" name="department" context="{'group_by': 'department_id'}"/>
-            </xpath>
             <xpath expr="//group" position="after">
                 <searchpanel>
-                    <field name="in_zone_id" icon="fa-info-circle" color="#875A7B"/>
-                    <field name="department_id" icon="fa-info-circle" color="#875A7B"/>
+                    <field name="in_zone_id" icon="info" icon_class="oi-filled" color="#875A7B"/>
+                    <field name="department_id" icon="info" icon_class="oi-filled" color="#875A7B"/>
                 </searchpanel>
             </xpath>
         </field>
@@ -61,6 +58,9 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='out_mode']" position="after">
                 <field name="forgotten_badge" invisible="not forgotten_badge"/>
+            </xpath>
+            <xpath expr="//field[@name='break_duration']" position="after">
+                <field name="break_by_schedule" invisible="1"/>
             </xpath>
             <!-- A door has no browser, address or position to show: where
                  device tracking is on, a badge reads as core's manual

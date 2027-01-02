@@ -13,7 +13,7 @@ from odoo.addons.hr_rfid.tests.common import RFIDAppCase
 from odoo.addons.hr_rfid.tests.ws_common import RealTimeModule
 
 
-@tagged("standard", "at_install", "rfid", "rfid_ws")
+@tagged("standard", "post_install", "-at_install", "rfid", "rfid_ws")
 class TestAnAnswerWithoutItsData(RFIDAppCase):
     def setUp(self):
         super().setUp()

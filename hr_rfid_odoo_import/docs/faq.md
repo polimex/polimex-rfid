@@ -48,9 +48,9 @@ rather than as a fault of the transfer.
 ## Attendance hours after a transfer
 
 The attendance step writes `hr.attendance` rows with SQL for speed, so the
-stored figures (`worked_hours`, `overtime_hours`, `expected_hours`) are not
-computed by the insert itself. The one figure it does write, the record's
-`date`, is core's own rule for it (`hr_attendance.py:90`: the check-in read in
+stored `worked_hours` is not computed and core's time rules (`hr.time.rule`) do not
+run: none of it is computed by the insert itself. The one figure it does write, the record's
+`date`, is core's own rule for it (`hr_attendance.py`, `_compute_date`: the check-in read in
 `employee._get_tz()`), so a stay begun after midnight in Sofia carries that
 morning's date as a record made by the doors would; rows an earlier transfer
 dated by UTC get the right date when the step below works them out. A step of its own,
@@ -62,31 +62,26 @@ right. It shows in the protocol as the line "Worked Hours".
   attendance that has already landed.
 - **Whose.** The people this source brought across (found by their external
   IDs) into the companies of THIS transfer, and every attendance of theirs
-  whose figures do not hold, whatever its date: no worked hours at all, or
-  regular hours further than `FIGURE_TOLERANCE` from worked minus extra. A new
+  that has no worked hours, whatever its date. A new
   transfer over an earlier one therefore repairs the earlier one.
-- **How.** Core's `_update_overtime` deletes and recreates every overtime line
-  in the range it is given, and a recreated line loses its approval or
-  refusal. It also needs the person's schedule, which core has only inside a
-  version (`hr.employee._get_version_periods`): before the first version it
-  counts the whole day as approved extra time (measured: 08:00-17:00 read 9
-  extra and -1 regular, for a day entered by hand too). So the rows are cured
-  three ways:
-  - regular hours that disagree, with worked hours present: only
-    `expected_hours` is recomputed, and the overtime lines are left alone;
-  - no worked hours, before the first version: `modified(['check_in',
-    'check_out'])` (the idiom core uses after its own raw updates) and nothing
-    else - no rules apply there, exactly as core's "Regenerate overtimes"
-    leaves them (`_attendances_to_regenerate_for` stops at the version);
-  - no worked hours, inside a version: the same, then core's
-    `_update_overtime()`, as `hr.attendance.create` does. It is handed one run
-    of such rows at a time, cut at every row that has its hours and at every
-    local week (MO-SU in the person's zone, as core counts weeks), so a correct
-    day between them is never in its range. A day or week holding both kinds
-    is worked out again as a whole, as core does on any edit of it.
-  - `expected_hours` is marked explicitly in all three, because core marks it
-    in the overtime run only since odoo/odoo 17577a1f9c6 (in 19.0 since
-    30.03.2026).
+- **The break.** Odoo 19 and older take the lunch of the schedule out of the
+  hours worked; Odoo 20 takes out only the `break_duration` written on the
+  attendance. So the difference between the stay and the source's
+  `worked_hours` is written there, and the day reads the hours it had.
+- **How.** Core's time rules work out again every day in the range they are
+  given: they cut the extra time from a stay into attendances of its own
+  (`source_attendance_id`, `time_rule_id`), and an output made again loses its
+  refusal. They also need the person's schedule, which core has only
+  inside a version (`hr.employee._get_version_periods`): before the first
+  version the whole day would be extra time. So the rows are cured two ways:
+  - before the first version: `modified(['check_in', 'check_out'])` (the idiom
+    core uses after its own raw updates) and nothing else;
+  - inside a version: the same, then core's `_trigger_time_rules()`, as
+    `create` does. It is handed one run of such rows at a time, cut at every
+    row that has its hours and at every local week (MO-SU in the person's
+    zone), so a correct day between them is never in its range. A day or week
+    holding both kinds is worked out again as a whole, as core does on any
+    edit of it.
 - **Time.** Where it got to (`read_cursors['attendance:figures']`) and what it
   could not do (`step_totals['attendance:figures']`) travel with the cursors.
   A pass that runs out of time stops between people and the next pass carries
@@ -95,7 +90,7 @@ right. It shows in the protocol as the line "Worked Hours".
   `import_run._process_pass` returns to any phase that did not finish instead
   of ending the run without it.
 - **When it cannot.** Each unit has its own savepoint. A unit that core's
-  overtime run refuses stays without figures, so the next transfer finds it
+  time rules refuse stays without figures, so the next transfer finds it
   again. The line turns "partial" and names the people, the first day (in the
   person's own zone) and what the system answered, with the advice to put
   those days right and run the transfer again. Only data errors (`UserError`,
@@ -104,8 +99,7 @@ right. It shows in the protocol as the line "Worked Hours".
 - **No history entries.** The step runs with the import context
   (`tracking_disable`), so the transferred attendances get no tracking message.
 - Customer case (12.10.2026): after a transfer more than half of the closed
-  attendances read 0 hours worked, and about a third had regular hours that
-  were not worked minus extra.
+  attendances read 0 hours worked.
 
 Tests: `tests/test_transferred_attendance_has_hours.py`
 (tags `rfid_odoo_import`, `rfid_import_attendance_hours`), and
@@ -235,9 +229,12 @@ Helpers (renamed from the `*_ledger` names, same behaviour):
   verifies as `OLD_COMMON_PASSWORD` get `password = NULL`. The check is slow on
   purpose, so it is resumable by a cursor of its own.
 
-- `PeopleImporter._bring_departures` writes the departure on `version_id` of
-  who is archived here too and has none of the three fields. The reasons that
-  ship with `hr` are matched by their external ID, the others are made here.
+- `PeopleImporter._bring_departures` makes the departure
+  (`hr.employee.departure`) of who is archived here too and has none, already
+  applied, so core's daily job leaves it alone. Core keeps a departure only
+  with its day and its reason; without one of them the line of the step names
+  the person. The reasons that ship with `hr` are matched by their external ID,
+  the others are made here.
 
 ### Settings that come with a record
 
@@ -381,7 +378,7 @@ attendance AND its `ir.model.data` row untouched.
 ## A stay already recorded here is kept
 
 The attendance step inserts with SQL, past core's `hr.attendance._check_validity`
-(`hr_attendance.py:206-246`), so before the insert
+(`hr_attendance.py`), so before the insert
 `AttendanceImporter._leave_out_stays_recorded_here` holds every row not yet
 carried by this transfer (its source id has no external ID) to that rule:
 

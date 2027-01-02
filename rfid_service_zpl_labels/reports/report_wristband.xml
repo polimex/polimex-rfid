@@ -123,7 +123,6 @@
         <field name="model">rfid.service.sale</field>
         <field name="report_type">qweb-text</field>
         <field name="report_name">rfid_service_zpl_labels.wristband_template_view</field>
-        <field name="report_file">rfid_service_zpl_labels.wristband_template_view</field>
         <field name="binding_model_id" ref="rfid_service_base.model_rfid_service_sale"/>
         <field name="binding_type">report</field>
         <!-- optional: force "raw" mode if you use a CUPS queue -->
@@ -137,7 +136,6 @@
         <field name="model">rfid.service.sale</field>
         <field name="report_type">qweb-text</field>
         <field name="report_name">rfid_service_zpl_labels.wristband_template_barcode_view</field>
-        <field name="report_file">rfid_service_zpl_labels.wristband_template_barcode_view</field>
         <field name="binding_model_id" ref="rfid_service_base.model_rfid_service_sale"/>
         <field name="binding_type">report</field>
         <field name="print_report_name">'wristband_code128_' + (object.name or 'by_polimex')</field>

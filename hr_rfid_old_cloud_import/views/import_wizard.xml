@@ -65,7 +65,7 @@
 <!--                                    string="Import"-->
 <!--                                    type="object"-->
 <!--                                    attrs="{'invisible': [('is_imported', '=', True)]}"-->
-<!--                                    class="oe_highlight" icon="fa-magic"-->
+<!--                                    class="oe_highlight" icon="wand_stars"-->
 <!--                                />-->
                             </list>
                         </field>

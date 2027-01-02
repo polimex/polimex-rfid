@@ -10,6 +10,12 @@ from odoo.addons.hr_rfid.tests.catalog_common import CatalogCase
 class TestEveryoneReadsTheirOwnLanguage(CatalogCase):
     module = "hr_attendace_rfid_hr_hourly_cost"
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # A system may have been installed without the language of the sources.
+        cls.env["res.lang"]._activate_lang("en_US")
+
     def test_nobody_abroad_reads_bulgarian(self):
         """An accountant in Romania read "Нощна добавка" for the night supplement."""
         self._assert_nobody_abroad_reads_bulgarian()

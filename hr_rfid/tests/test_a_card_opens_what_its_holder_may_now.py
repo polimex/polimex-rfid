@@ -15,7 +15,9 @@ from odoo.tests.common import TransactionCase, tagged
 from odoo.addons.hr_rfid.tests.hardware import one_door, run_post_migration
 
 
-@tagged("standard", "at_install", "rfid", "rfid_card", "rfid_new_holder")
+@tagged(
+    "standard", "post_install", "-at_install", "rfid", "rfid_card", "rfid_new_holder"
+)
 class TestACardOpensWhatItsHolderMayNow(TransactionCase):
     @classmethod
     def setUpClass(cls):

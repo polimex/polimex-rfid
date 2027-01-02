@@ -224,7 +224,7 @@ class PeopleAtADoor:
         set_passes_aside(cls.env)
         cls.company = cls.env.company
         # The company's days, and so "today" of the export, are Sofia days.
-        cls.company.resource_calendar_id.tz = "Europe/Sofia"
+        cls.company.tz = "Europe/Sofia"
         cls.door, cls.reader_in, cls.reader_out = one_door(cls.env, "Payroll", 4321, 7)
         Employee = cls.env["hr.employee"]
         cls.ivan = Employee.create(
@@ -256,7 +256,7 @@ class PeopleAtADoor:
         :return: (company, door, reader_in, reader_out)
         """
         company = self.env["res.company"].create({"name": "Branch employer"})
-        company.resource_calendar_id.tz = "Europe/Sofia"
+        company.tz = "Europe/Sofia"
         door, reader_in, reader_out = one_door(
             self.env["res.company"].with_company(company).env, "Branch", 4322, 8
         )
@@ -303,7 +303,7 @@ class PeopleAtADoor:
     @staticmethod
     def file_of(run):
         """The bytes of the run's file, as it was made."""
-        return base64.b64decode(run.with_context(bin_size=False).file or b"")
+        return run.file.content if run.file else b""
 
     @staticmethod
     def lines_of(run):

@@ -317,9 +317,12 @@ class TestWhoHasNoScheduleNow(RoundTheClockCase):
                 ).id,
             }
         )
-        now.resource_calendar_id = False
+        # A person without a schedule is on one without fixed hours since Odoo 20.
+        now.resource_calendar_id = self.env["resource.calendar"].create(
+            {"name": "No fixed hours", "calendar_type": "undefined", "hours_per_day": 0}
+        )
         self.env.invalidate_all()
-        self.assertFalse(self.worker.resource_calendar_id)
+        self.assertTrue(self.worker.resource_calendar_id._is_fully_flexible())
         # Sunday evening, for the shift from midnight.
         start = self._on(6, 23, 30)
         stay = self._stay(start, start + timedelta(hours=40))

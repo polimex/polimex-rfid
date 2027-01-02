@@ -26,7 +26,9 @@ from odoo.addons.hr_rfid.models.event_cleanup import unlink_correspondence_of
 from odoo.addons.hr_rfid.tests.controller import RFIDController
 
 
-@tagged("standard", "at_install", "rfid", "rfid_events", "rfid_event_files")
+@tagged(
+    "standard", "post_install", "-at_install", "rfid", "rfid_events", "rfid_event_files"
+)
 class TestCleanedEventsTakeTheirFiles(RFIDController, HttpCase):
     _registry_readonly_enabled = False
 
@@ -299,6 +301,7 @@ class TestCleanedEventsTakeTheirFiles(RFIDController, HttpCase):
 
     def test_the_clean_up_goes_on_where_it_stopped(self):
         """It takes a part at a time and asks to be called for the rest."""
+        self.env["hr.rfid.event.user"].search([]).unlink()
         events = [self._user_event(self.old - timedelta(hours=n)) for n in range(3)]
         cleanup = "odoo.addons.hr_rfid.models.event_cleanup."
         with (

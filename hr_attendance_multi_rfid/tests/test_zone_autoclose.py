@@ -17,6 +17,8 @@ from datetime import datetime, time, timedelta
 from odoo import fields
 from odoo.tests.common import TransactionCase, tagged
 
+from .common import set_core_extra_hours_aside, set_public_holidays_aside, work_rows
+
 
 @tagged('post_install', '-at_install', 'rfid_attendance_autoclose')
 class TestZoneAutoClose(TransactionCase):
@@ -30,12 +32,11 @@ class TestZoneAutoClose(TransactionCase):
         # schedule says - seven hours here.
         cls.calendar = cls.env['resource.calendar'].create({
             'name': 'Autoclose Calendar 7h', 'company_id': cls.company.id,
-            'tz': 'UTC', 'hours_per_day': 7.0,
-            'attendance_ids': [(0, 0, {
-                'name': '%s' % day, 'dayofweek': day,
-                'hour_from': 8.0, 'hour_to': 15.0, 'day_period': 'morning'})
-                for day in ('0', '1', '2', '3', '4', '5', '6')],
+            'hours_per_day': 7.0,
+            'attendance_ids': work_rows(range(7), (('morning', 8.0, 15.0),)),
         })
+        set_core_extra_hours_aside(cls.env)
+        set_public_holidays_aside(cls.env)
         cls.company.write({
             'auto_check_out': True,
             'auto_check_out_tolerance': 4.0,
@@ -262,17 +263,14 @@ class TestAStayNobodyCouldHaveHad(TransactionCase):
         cls.company = cls.env.company
         cls.calendar = cls.env['resource.calendar'].create({
             'name': 'Settle Calendar', 'company_id': cls.company.id,
-            'tz': 'UTC', 'hours_per_day': 8.0,
+            'hours_per_day': 8.0,
             # With a real unpaid break, so the tests can show that Worked
             # Hours reads UNDER the span of the record - which is why the
             # search is on the two timestamps and not on that field.
-            'attendance_ids': [(0, 0, {
-                'name': '%s %s' % (day, period), 'dayofweek': day,
-                'hour_from': start, 'hour_to': stop, 'day_period': period})
-                for day in ('0', '1', '2', '3', '4', '5', '6')
-                for period, start, stop in (('morning', 8.0, 12.0),
-                                            ('lunch', 12.0, 13.0),
-                                            ('afternoon', 13.0, 17.0))]})
+            'attendance_ids': work_rows(range(7), (
+                ('morning', 8.0, 12.0), ('lunch', 12.0, 13.0), ('afternoon', 13.0, 17.0)))})
+        set_core_extra_hours_aside(cls.env)
+        set_public_holidays_aside(cls.env)
         # Eight scheduled hours and two of tolerance: a stay is settled once
         # it runs past ten, and is credited the eight the schedule says.
         cls.company.write({
@@ -388,7 +386,7 @@ class TestAStayNobodyCouldHaveHad(TransactionCase):
         """
         empty = self.env['resource.calendar'].create({
             'name': 'Nothing Scheduled', 'company_id': self.company.id,
-            'tz': 'UTC', 'hours_per_day': 0.0, 'attendance_ids': []})
+            'hours_per_day': 0.0, 'attendance_ids': []})
         nobody = self.env['hr.employee'].create({
             'name': 'No Schedule Worker', 'company_id': self.company.id,
             'resource_calendar_id': empty.id})
@@ -425,14 +423,11 @@ class TestADayNobodyWasScheduledFor(TransactionCase):
             'forgotten_badge_policy': 'credit_schedule'})
         cls.calendar = cls.env['resource.calendar'].create({
             'name': 'Weekdays Only 8-17', 'company_id': cls.company.id,
-            'tz': 'UTC', 'hours_per_day': 8.0,
-            'attendance_ids': [(0, 0, {
-                'name': '%s %s' % (day, period), 'dayofweek': day,
-                'hour_from': start, 'hour_to': stop, 'day_period': period})
-                for day in ('0', '1', '2', '3', '4')
-                for period, start, stop in (('morning', 8.0, 12.0),
-                                            ('lunch', 12.0, 13.0),
-                                            ('afternoon', 13.0, 17.0))]})
+            'hours_per_day': 8.0,
+            'attendance_ids': work_rows(range(5), (
+                ('morning', 8.0, 12.0), ('lunch', 12.0, 13.0), ('afternoon', 13.0, 17.0)))})
+        set_core_extra_hours_aside(cls.env)
+        set_public_holidays_aside(cls.env)
         cls.employee = cls.env['hr.employee'].create({
             'name': 'Sunday Player', 'company_id': cls.company.id,
             'resource_calendar_id': cls.calendar.id})

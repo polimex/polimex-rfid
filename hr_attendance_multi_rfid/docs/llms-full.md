@@ -2,8 +2,8 @@
 id: hr_attendance_multi_rfid
 title: RFID Attendance
 module: hr_attendance_multi_rfid
-module_version: 19.0.1.6.16
-odoo_version: '19.0'
+module_version: 20.0.1.6.17
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee attendance
 last_updated: '2027-01-01'
-source_digest: sha256:6635303019564f71842ab1378167cb5964ccf856cad2aa5a385e849ae60f3e24
+source_digest: sha256:f6d379b2009b536e9a4adea3a10148a0fa7f7bc2d2bc0ff85b480c364e42fe6a
 depends:
 - hr_rfid
 - hr_attendance
@@ -73,7 +73,7 @@ chunking:
 ---
 
 
-# RFID Attendance - `hr_attendance_multi_rfid` v19.0.1.6.16
+# RFID Attendance - `hr_attendance_multi_rfid` v20.0.1.6.17
 
 Manage employee attendance
 
@@ -85,7 +85,7 @@ Manage employee attendance
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_multi_rfid`
-- **Version**: `19.0.1.6.16`
+- **Version**: `20.0.1.6.17`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -135,7 +135,7 @@ RFID Attendance bridges the gap between physical access control and time trackin
 
 ##### 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - hr_rfid module installed and configured
 - hr_attendance module (Odoo standard)
 
@@ -793,7 +793,7 @@ Python class `HrAttendanceRecalcLog` in `models/attendance_recalc_run.py:738`.  
 | `error_message` | Text | Reason |  | ✓ | Why this person's attendance was not rebuilt or which of their days could not be calculated, and what to do about it. |
 
 ### `hr.attendance` <a id='model-hr-attendance'></a>
-Python class `HrAttendance` in `models/hr_attendance.py:122`.  Model.  Inherits: `hr.attendance`.
+Python class `HrAttendance` in `models/hr_attendance.py:131`.  Model.  Inherits: `hr.attendance`.
 
 #### Fields
 
@@ -804,6 +804,7 @@ Python class `HrAttendance` in `models/hr_attendance.py:122`.  Model.  Inherits:
 | `check_out` | Datetime | Check Out |  | ✓ | Date and time when the employee checked out from work. This is automatically recorded when leaving an RFID attendance zone or can be manually set by HR managers. |
 | `in_zone_id` | Many2one → \`hr.rfid.zone\` | In Zone |  | ✓ | The RFID zone where this attendance session is taking place. Set when checking in and cleared when checking out. Used to track which area the employee is working in. |
 | `forgotten_badge` | Boolean | Forgotten Badge |  | ✓ | Set by the system when this stay outlasted what the working schedule and the tolerance allow, so somebody clearly forgot to badge. What was then recorded depends on the company's Forgotten Badge setting: the hours may have been settled (the record also reads Automatically Checked-Out), or nothing was counted for that day and the real hours have to be entered by hand. |
+| `break_by_schedule` | Float | Break By Schedule |  | - | Hours of unpaid break the person's working schedule holds between the check-in and the check-out, e.g. 1 for a lunch hour. Calculated, not saved. While somebody edits the times, a break that differs from it was entered by them and is left as it is. |
 | `in_mode` | Selection | In Mode |  | ✓ |  |
 | `out_mode` | Selection | Out Mode |  | ✓ |  |
 
@@ -811,8 +812,15 @@ Python class `HrAttendance` in `models/hr_attendance.py:122`.  Model.  Inherits:
 
 - **`_of_a_person_domain(self)`** - decorators: `@api.model`
   - The records of people, without core's own marks of missed days.
+- **`_schedule_break(self, employee, check_in, check_out)`** - decorators: `@api.model`
+  - The break the schedule of this person holds inside a stay.
+- **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
+  - calls `super() `create``
+- **`_with_the_break_of_the_schedule(self, vals)`** - decorators: `@api.model`
+  - The values of a new attendance, with its break where none was given.
+  - touches: `hr.employee`
 - **`write(self, vals)`** - decorators: -
-  - super-split (super `write`): pre=`with_context` · post=-
+  - super-split (super `write`): pre=- · post=`with_context`
   - effects: `with_context`
 - **`stay_is_not_credible(self)`** - decorators: -
   - Whether this record is a badge that never happened.
@@ -824,6 +832,10 @@ Python class `HrAttendance` in `models/hr_attendance.py:122`.  Model.  Inherits:
 - **`_cron_auto_check_out(self)`** - decorators: `@api.model`
   - Core's own check-out task, with the rule this module settles by.
   - effects: `with_context`
+- **`message_post(self, **kwargs)`** - decorators: -
+  - calls `super() `message_post``
+  - effects: `message_post`
+  - touches: `mail.message`
 - **`check_for_incomplete_attendances(self)`** - decorators: `@api.model`
   - Settle every forgotten stay - the open ones and the over-long ones.
   - effects: `log_warn`, `sql`, `sudo`, `with_context`
@@ -834,7 +846,7 @@ Python class `HrAttendance` in `models/hr_attendance.py:122`.  Model.  Inherits:
   - calls `super() `_check_validity``
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:39`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:41`.  Model.  Inherits: `hr.employee`.
 
 #### Notable methods
 
@@ -914,7 +926,7 @@ Python class `ResConfigSettings` in `models/res_config_settings.py:5`.  Transien
 | `forgotten_badge_penalty_hours` | Float | *from company_id.forgotten_badge_penalty_hours* |  | - |  |
 
 ### `resource.calendar` <a id='model-resource-calendar'></a>
-Python class `ResourceCalendar` in `models/resource_calendar.py:8`.  Model.  Inherits: `resource.calendar`.
+Python class `ResourceCalendar` in `models/resource_calendar.py:10`.  Model.  Inherits: `resource.calendar`.
 
 #### Fields
 
@@ -954,25 +966,27 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_attendance.py`
 
-- **`SETTLING_REFUSED`** *(collection)* = `(UserError, ValueError)`  - line 33
-- **`UNPAID_TIME_A_CREDITED_DAY_MAY_SPAN`** *(expression)* = `timedelta(hours=24)`  - line 38
-- **`A_SCHEDULE_REACHES_MIDNIGHT_WITHIN`** *(expression)* = `timedelta(minutes=1)`  - line 44
+- **`SETTLING_REFUSED`** *(collection)* = `(UserError, ValueError)`  - line 34
+- **`UNPAID_TIME_A_CREDITED_DAY_MAY_SPAN`** *(expression)* = `timedelta(hours=24)`  - line 39
+- **`LONGEST_BREAK`** *(expression)* = `timedelta(hours=3)`  - line 44
+- **`LONGEST_BREAK_OF_A_NIGHT`** *(expression)* = `timedelta(hours=1)`  - line 47
+- **`A_SCHEDULE_REACHES_MIDNIGHT_WITHIN`** *(expression)* = `timedelta(minutes=1)`  - line 53
 
 ### `models/hr_employee.py`
 
-- **`STILL_OPEN`** *(expression)* = `datetime.max`  - line 23
-- **`DAYS_NAMED_IN_A_MESSAGE`** *(scalar)* = `5`  - line 26
-- **`PASSAGES_READ_ON_AT_A_TIME`** *(scalar)* = `20`  - line 30
-- **`REASONS_OF_A_FOLLOWED_PASSAGE`** *(collection)* = `('already_inside', 'superseded', 'nothing_to_close', 'manual_record')`  - line 32
+- **`STILL_OPEN`** *(expression)* = `datetime.max`  - line 25
+- **`DAYS_NAMED_IN_A_MESSAGE`** *(scalar)* = `5`  - line 28
+- **`PASSAGES_READ_ON_AT_A_TIME`** *(scalar)* = `20`  - line 32
+- **`REASONS_OF_A_FOLLOWED_PASSAGE`** *(collection)* = `('already_inside', 'superseded', 'nothing_to_close', 'manual_record')`  - line 34
 
 ### `models/limits_of_days.py`
 
-- **`ONE_DAY`** *(expression)* = `timedelta(days=1)`  - line 24
-- **`DAYS_AROUND`** *(expression)* = `2 * ONE_DAY`  - line 28
+- **`ONE_DAY`** *(expression)* = `timedelta(days=1)`  - line 25
+- **`DAYS_AROUND`** *(expression)* = `2 * ONE_DAY`  - line 29
 
 ### `models/resource_calendar.py`
 
-- **`A_ROW_REACHES_MIDNIGHT_FROM`** *(scalar)* = `23.98`  - line 5
+- **`A_ROW_REACHES_MIDNIGHT_FROM`** *(scalar)* = `23.98`  - line 7
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -982,36 +996,37 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Public helpers
 
-- **`stay_outlasts(start, end, allowed, earlier=0.0)`** - `models/hr_attendance.py:47`
+- **`stay_outlasts(start, end, allowed, earlier=0.0)`** - `models/hr_attendance.py:56`
   - Whether a stay from start to end ran past what the person's day allows.
-- **`reaches_midnight(moment, midnight)`** - `models/hr_attendance.py:65`
+- **`reaches_midnight(moment, midnight)`** - `models/hr_attendance.py:74`
   - Whether a scheduled end is that midnight, as core writes one.
-- **`last_scheduled_moment(intervals)`** - `models/hr_attendance.py:74`
+- **`last_scheduled_moment(intervals)`** - `models/hr_attendance.py:83`
   - Where the scheduled work in core's intervals of a day ends.
-- **`work_goes_on_until(intervals, moment, breaks=())`** - `models/hr_attendance.py:79`
+- **`work_goes_on_until(intervals, moment, breaks=())`** - `models/hr_attendance.py:88`
   - Where the scheduled work that goes straight on from a moment ends.
-- **`work_goes_on_since(intervals, moment, breaks=())`** - `models/hr_attendance.py:102`
+- **`work_goes_on_since(intervals, moment, breaks=())`** - `models/hr_attendance.py:111`
   - Where the scheduled work that runs straight up to a moment began.
-- **`LimitsOfDays.of(self, stay_id, employee_id, check_in)`** - `models/limits_of_days.py:61`
+- **`LimitsOfDays.of(self, stay_id, employee_id, check_in)`** - `models/limits_of_days.py:62`
   - hr.attendance._max_allowed_stay_hours of this stay.
 
 ### Private helpers
 
-- **`LimitsOfDays.__init__(self, env, first, last)`** - `models/limits_of_days.py:32`
+- **`LimitsOfDays.__init__(self, env, first, last)`** - `models/limits_of_days.py:33`
   - :param first: the earliest check-in that will be asked about :param last: the latest one
   - effects: `sudo`
-- **`LimitsOfDays._ask(self, stay_id)`** - `models/limits_of_days.py:70`
+- **`LimitsOfDays._ask(self, stay_id)`** - `models/limits_of_days.py:71`
   - touches: `hr.attendance`
-- **`LimitsOfDays._name_of_the_day(self, employee_id, check_in)`** - `models/limits_of_days.py:73`
+- **`LimitsOfDays._name_of_the_day(self, employee_id, check_in)`** - `models/limits_of_days.py:74`
   - Everything the limit depends on; None when it has to be asked.
-  - touches: `resource.calendar.attendance`
-- **`LimitsOfDays._person(self, employee_id)`** - `models/limits_of_days.py:115`
+- **`LimitsOfDays._page(self, calendar, day)`** - `models/limits_of_days.py:114`
+  - Which of the days of a schedule this one is.
+- **`LimitsOfDays._person(self, employee_id)`** - `models/limits_of_days.py:122`
   - What is the same on every day of theirs.
   - touches: `hr.employee`
-- **`LimitsOfDays._certain_schedule(self, employee, day)`** - `models/limits_of_days.py:134`
+- **`LimitsOfDays._certain_schedule(self, employee, day)`** - `models/limits_of_days.py:141`
   - The schedule of that day; none when core may count another one.
   - effects: `sudo`
-- **`LimitsOfDays._is_fixed(self, calendar)`** - `models/limits_of_days.py:156`
+- **`LimitsOfDays._is_fixed(self, calendar)`** - `models/limits_of_days.py:164`
   - Hours of the clock, none of them over midnight.
 
 
@@ -1044,15 +1059,14 @@ List of `ir.ui.view` records created or extended by this module.
 - In `hr_attendance_view_filter_inherit`:
   - `//group [before]`
   - `//filter[@name='auto_check'] [after]`
-  - `//group [inside]`
   - `//group [after]`
 
 - In `hr_attendance_view_form_forgotten_badge`:
   - `//field[@name='out_mode'] [after]`
+  - `//field[@name='break_duration'] [after]`
   - `//field[@name='in_ip_address'] [attributes]`
   - `//field[@name='in_browser'] [attributes]`
   - `//field[@name='in_location']/parent::group [attributes]`
-  - `//field[@name='out_ip_address'] [attributes]`
 
 - In `rfid_hr_employee_view_search`:
   - `//filter[@name='inactive'] [after]`
@@ -1068,39 +1082,35 @@ List of `ir.ui.view` records created or extended by this module.
 Who can do what. Answer access-related questions from this section.
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `access_hr_attendance_recalc_wizard` | `model_hr_attendance_recalc_wizard` | `hr_attendance.group_hr_attendance_manager` | ✓ | ✓ | ✓ |  |
+#### `hr.attendance.recalc.wizard`
 
-| `access_hr_attendance_recalc_run_officer` | `model_hr_attendance_recalc_run` | `hr_attendance.group_hr_attendance_officer` | ✓ |  |  |  |
+- **Grant** to `hr_attendance.group_hr_attendance_manager`: create, read, update, all records (`access_hr_attendance_recalc_wizard`)
 
-| `access_hr_attendance_recalc_run_manager` | `model_hr_attendance_recalc_run` | `hr_attendance.group_hr_attendance_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.attendance.recalc.run`
 
-| `access_hr_attendance_recalc_log_officer` | `model_hr_attendance_recalc_log` | `hr_attendance.group_hr_attendance_officer` | ✓ |  |  |  |
+- **Grant** to `hr_attendance.group_hr_attendance_officer`: read, all records (`access_hr_attendance_recalc_run_officer`)
+- **Grant** to `hr_attendance.group_hr_attendance_manager`: create, read, update, delete, all records (`access_hr_attendance_recalc_run_manager`)
+- **Restriction** for everyone: create, read, update, delete, condition `[ '|', ('company_id', 'in', company_ids), ('company_id', '=', False), ]` (`ir_rule_hr_attendance_recalc_run_multi_company`)
 
-| `access_hr_attendance_recalc_log_manager` | `model_hr_attendance_recalc_log` | `hr_attendance.group_hr_attendance_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.attendance.recalc.log`
 
-| `access_resource_calendar_hr_attendance_manager` | `resource.model_resource_calendar` | `hr_attendance.group_hr_attendance_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_attendance.group_hr_attendance_officer`: read, all records (`access_hr_attendance_recalc_log_officer`)
+- **Grant** to `hr_attendance.group_hr_attendance_manager`: create, read, update, delete, all records (`access_hr_attendance_recalc_log_manager`)
+- **Restriction** for everyone: create, read, update, delete, condition `[ '|', ('company_id', 'in', company_ids), ('company_id', '=', False), ]` (`ir_rule_hr_attendance_recalc_log_multi_company`)
 
-| `access_resource_calendar_attendance_hr_attendance_manager` | `resource.model_resource_calendar_attendance` | `hr_attendance.group_hr_attendance_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `resource.calendar`
 
+- **Grant** to `hr_attendance.group_hr_attendance_manager`: create, read, update, delete, all records (`access_resource_calendar_hr_attendance_manager`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids + [False])]` (`ir_rule_hr_rfid_card_multi_company`)
 
-### Record rules (ir.rule)
+#### `resource.calendar.attendance`
 
-- **`ir_rule_hr_attendance_recalc_run_multi_company`** on `model_hr_attendance_recalc_run` - perms=`RWCD`, groups=`global`, domain=`[
-                '|', ('company_id', 'in', company_ids),
-                ('company_id', '=', False),
-                ]
-            `
-- **`ir_rule_hr_attendance_recalc_log_multi_company`** on `model_hr_attendance_recalc_log` - perms=`RWCD`, groups=`global`, domain=`[
-                '|', ('company_id', 'in', company_ids),
-                ('company_id', '=', False),
-                ]
-            `
-- **`ir_rule_hr_rfid_card_multi_company`** on `resource.model_resource_calendar` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids + [False])]`
+- **Grant** to `hr_attendance.group_hr_attendance_manager`: create, read, update, delete, all records (`access_resource_calendar_attendance_hr_attendance_manager`)
+
 
 
 ## Data & Automation <a id='data'></a>
@@ -1825,6 +1835,6 @@ Commit `805151030b` (2019-03-22): Fix create methods to use the new "model_creat
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_multi_rfid`
-- Source digest: `sha256:6635303019564f71842ab1378167cb5964ccf856cad2aa5a385e849ae60f3e24`
-- Generated at: `2027-01-01T17:34:14+00:00`
+- Source digest: `sha256:f6d379b2009b536e9a4adea3a10148a0fa7f7bc2d2bc0ff85b480c364e42fe6a`
+- Generated at: `2027-01-01T23:06:52+00:00`
 - Generator: `polimex_module_knowledge`

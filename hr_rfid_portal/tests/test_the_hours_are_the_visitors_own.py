@@ -96,16 +96,15 @@ class TestTheHoursAreTheVisitorsOwn(HttpCase):
         whatever its address in the contacts says."""
         self.visitor.partner_id.tz = False
         company = self.env.company
-        company.resource_calendar_id = self.env["resource.calendar"].create(
-            {"name": "Sofia", "company_id": company.id, "tz": "Europe/Sofia"}
-        )
+        # The working hours have no time zone in Odoo 20: the company has it.
+        company.tz = "Europe/Sofia"
         for contact_tz in (False, "Asia/Tokyo"):
             company.partner_id.tz = contact_tz
             self._assert_days(self._as_a_guest(self.card.get_portal_url()))
 
     def test_a_guest_reads_the_badge_by_the_clock_of_the_company(self):
-        """No working hours are set for the company."""
-        self.env.company.resource_calendar_id = False
+        """The company works in no time zone of its own."""
+        self.env.company.tz = False
         self.env.company.partner_id.tz = "Europe/Sofia"
         self._assert_days(self._as_a_guest(self.card.get_portal_url()))
 

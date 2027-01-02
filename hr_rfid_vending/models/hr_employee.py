@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
-from datetime import timedelta, datetime, time
-
-from pytz import timezone, utc
+from datetime import datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from odoo import SUPERUSER_ID, api, fields, models
 from odoo.exceptions import AccessError
@@ -324,8 +323,8 @@ Prevents over-funding employee vending accounts.""",
         now = fields.Datetime.now()
         if self.daily_limit_type == 'last_24':
             return now - timedelta(hours=24)
-        midnight = timezone(self._local_tz()).localize(datetime.combine(self._local_day(now), time.min))
-        return midnight.astimezone(utc).replace(tzinfo=None)
+        midnight = datetime.combine(self._local_day(now), time.min, tzinfo=ZoneInfo(self._local_tz()))
+        return midnight.astimezone(timezone.utc).replace(tzinfo=None)
 
     def _vending_credit_limit(self):
         """How far below zero the company balance may go."""

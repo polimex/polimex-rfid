@@ -130,7 +130,7 @@ class TestWhoComesAndWhatIsSaid(OldAndromedaCase, TransactionCase):
         self._the_old_system(
             (76, "0076", "dora", "Dora", None, "Old", 9, "Guests", None, None)
         )
-        chosen = self.env["res.partner"].create({"name": "Chosen", "is_company": True})
+        chosen = self.env["res.partner"].create({"name": "Chosen"})
         window = self._window(default_import_as="contact")
         window.default_company = chosen
 
@@ -444,17 +444,14 @@ class TestWhoComesAndWhatIsSaid(OldAndromedaCase, TransactionCase):
         self.old.tags[ANNA[0]] = [(710, 1, "7100000071")]
         # The import is given to them, the cards are not.
         for model in ("welcome.wiz", "import.wiz", "import.users"):
-            self.env["ir.model.access"].create(
+            self.env["ir.access"].create(
                 {
                     "name": model,
                     "model_id": self.env["ir.model"]._get_id(
                         "hr.rfid.andromeda.%s" % model
                     ),
                     "group_id": self.env.ref("base.group_system").id,
-                    "perm_read": True,
-                    "perm_write": True,
-                    "perm_create": True,
-                    "perm_unlink": True,
+                    "operation": "crud",
                 }
             )
         self.env = self.env(

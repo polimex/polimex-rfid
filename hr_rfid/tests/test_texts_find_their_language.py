@@ -23,7 +23,7 @@ ICON110_DESCRIBES_ITSELF = (
 CONTROLLER_NUMBER = 5
 
 
-@tagged("standard", "at_install", "rfid", "rfid_texts")
+@tagged("standard", "post_install", "-at_install", "rfid", "rfid_texts")
 class TestTextsFindTheirLanguage(RFIDAppCase):
     def test_a_controller_names_its_doors_without_a_warning(self):
         module = self.test_webstack_10_3_id
@@ -93,7 +93,7 @@ class TestTextsFindTheirLanguage(RFIDAppCase):
         )
 
 
-@tagged("standard", "at_install", "rfid", "rfid_catalog")
+@tagged("standard", "post_install", "-at_install", "rfid", "rfid_catalog")
 class TestTheScreensAreWrittenInEnglish(CatalogCase):
     module = "hr_rfid"
 

@@ -75,8 +75,12 @@ class TestWhatDidNotReachTheCameraGoesAgain(WaitingCase):
         command = self._commands()
         told = len(command.message_ids)
         self.assertIn(
-            "response_data",
-            command.message_ids.tracking_value_ids.field_id.mapped("name"),
+            "Response Data",
+            " ".join(
+                str(message.body)
+                for message in command.message_ids
+                if message.message_type == "tracking"
+            ),
             "the first try is history",
         )
 

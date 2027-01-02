@@ -22,7 +22,7 @@ class TestOneEntryIsOneVisit(_AtTheTill):
         super().setUpClass()
         # As shipped, a person holds a door through one access group only. An
         # installation that lets them hold it through several has this off.
-        cls.env["ir.config_parameter"].sudo().set_param(
+        cls.env["ir.config_parameter"].sudo().set_str(
             "hr_rfid.raise_if_duplicate_doors", "False"
         )
         cls.door = cls.service.access_group_id.door_ids.door_id
@@ -109,7 +109,7 @@ class TestOneEntryIsOneVisit(_AtTheTill):
     def test_a_service_over_a_moment_ago_does_not_pay(self):
         """The next period of the same service has begun, and the scheduler has
         not switched the old one off yet. This happens as shipped too."""
-        self.env["ir.config_parameter"].sudo().set_param(
+        self.env["ir.config_parameter"].sudo().set_str(
             "hr_rfid.raise_if_duplicate_doors", "True"
         )
         group = self.service.access_group_id

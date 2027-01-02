@@ -1,13 +1,16 @@
-import pytz
-
 from odoo import fields, models, api, _
 from datetime import datetime, timedelta, date, time, timezone
+from zoneinfo import ZoneInfo
 from odoo.exceptions import LockError, UserError
 from odoo.addons.base.models.ir_cron import _intervalTypes
 from odoo.tools import SQL
 from odoo.tools.date_utils import float_to_time
 from odoo.tools.misc import format_datetime
-from pytz import timezone, UTC
+
+from odoo.addons.hr_rfid.models.cut_char import CutChar
+
+from .rfid_service_sale import CUSTOMERS
+
 import requests
 
 import logging
@@ -25,17 +28,17 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
 
     def _site_tz(self):
         """The clock the site runs on - the one the customer reads."""
-        return pytz.timezone(self.env.user.tz or self.env.company.partner_id.tz
-                             or 'UTC')
+        return ZoneInfo(self.env.user.tz or self.env.company.partner_id.tz
+                        or 'UTC')
 
     def _to_utc(self, naive_local):
-        return self._site_tz().localize(naive_local).astimezone(
-            pytz.UTC).replace(tzinfo=None)
+        return naive_local.replace(tzinfo=self._site_tz()).astimezone(
+            timezone.utc).replace(tzinfo=None)
 
     def _local_date(self, moment=None):
         """The date it is AT THE SITE right now (or at the given moment)."""
         moment = moment or fields.Datetime.now()
-        return pytz.UTC.localize(moment).astimezone(self._site_tz()).date()
+        return moment.replace(tzinfo=timezone.utc).astimezone(self._site_tz()).date()
 
     def _opens_on(self, local_day):
         """When the service opens on that day of the site's calendar."""
@@ -167,7 +170,7 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
     )
     partner_id = fields.Many2one(
         comodel_name='res.partner',
-        domain=["&", ("is_company", "=", False), ("type", "=", "contact")],
+        domain=CUSTOMERS,
         check_company=True,
         help='The value will be generated automatic if empty!',
     )
@@ -203,7 +206,7 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
     offered_end_date = fields.Datetime(
         help="The end the wizard offered last. While the start and the service stay the same, an end typed by hand is kept.",
     )
-    card_number = fields.Char(
+    card_number = CutChar(
         string='The card number', size=10,
         required=True,
         help="The RFID number or generated barcode the visitor will carry. For RFID services, type or scan the printed number; for barcode services, the value is generated automatically.",
@@ -308,8 +311,10 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
             if partner_id.phone != self.mobile or partner_id.email != self.email:
                 # A contact with a login is changed only by who has the right:
                 # the new password of that login goes to this e-mail. A company
-                # is no customer of the till at all.
-                own_rights = partner_id.is_company or partner_id.sudo().with_context(active_test=False).user_ids
+                # is no customer of the till at all (CUSTOMERS).
+                known = partner_id.sudo().with_context(active_test=False)
+                people = known.child_ids.filtered(lambda person: person.type == 'contact')
+                own_rights = people or known.user_ids
                 (partner_id if own_rights else partner_id.sudo()).write({
                     'phone': self.mobile,
                     'email': self.email,
@@ -499,7 +504,7 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
         })
         sale_id.sudo().message_subscribe(partner_ids=[self.partner_id.id])
         if self.extend_sale_id:
-            # base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url')
+            # base_url = self.env['ir.config_parameter'].sudo().get_str('web.base.url')
 
             # link = f"{base_url}/web#id={sale_id.id}&model=rfid.service.sale&view_type=form"
             link = f"/web#id={sale_id.id}&model=rfid.service.sale&view_type=form"

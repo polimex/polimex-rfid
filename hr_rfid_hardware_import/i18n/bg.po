@@ -454,10 +454,10 @@ msgstr "+ аларма"
 #. module: hr_rfid_hardware_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_hardware_import.hw_import_names_wiz_form
 msgid ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                        Tip: uploading a file again starts the names step over; splits made by hand are lost."
 msgstr ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                        Съвет: повторното качване на файл започва стъпката с имената отначало; ръчно направените разделяния се губят."
 
 #. module: hr_rfid_hardware_import
@@ -5384,16 +5384,6 @@ msgid "Warning"
 msgstr "Предупреждение"
 
 #. module: hr_rfid_hardware_import
-#: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_run__website_message_ids
-msgid "Website Messages"
-msgstr "Съобщения от уебсайта"
-
-#. module: hr_rfid_hardware_import
-#: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_run__website_message_ids
-msgid "Website communication history"
-msgstr "История на комуникацията през уебсайта"
-
-#. module: hr_rfid_hardware_import
 #: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_ts__week_fingerprint
 msgid "Weekly grid fingerprint"
 msgstr "Отпечатък на седмичната мрежа"
@@ -5838,12 +5828,12 @@ msgstr "отговорът беше празен"
 msgid "time schedules"
 msgstr "графици"
 
-#. module: base
+#. module: hr_rfid_hardware_import
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_hardware_import
 msgid "RFID Hardware Import"
 msgstr "Импорт от RFID хардуер"
 
-#. module: base
+#. module: hr_rfid_hardware_import
 #: model:ir.module.module,summary:base.module_hr_rfid_hardware_import
 msgid ""
 "Survey a running access control system without changing it and import it"

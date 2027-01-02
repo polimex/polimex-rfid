@@ -3,7 +3,7 @@
 """Regression: ir_rule_hr_rfid_site_multi_company must tolerate
 company_id=False (global / shared sites).
 
-Fixed form under test (security/hr_rfid_multi_company.xml):
+Fixed form under test (security/ir.access.csv):
     hr.rfid.site: [('company_id', 'in', company_ids + [False])]
 """
 from odoo.tests.common import TransactionCase, tagged, new_test_user

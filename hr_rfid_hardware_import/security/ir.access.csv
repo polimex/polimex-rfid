@@ -1,0 +1,32 @@
+id,name,model_id,group_id/id,operation,domain
+access_hr_rfid_hw_import_run,access_hr_rfid_hw_import_run,hr.rfid.hw.import.run,base.group_system,crud,
+hw_import_run_comp_rule,Hardware survey: own company,hr.rfid.hw.import.run,,crud,"[('company_id', 'in', company_ids)]"
+access_hr_rfid_hw_import_module,access_hr_rfid_hw_import_module,hr.rfid.hw.import.module,base.group_system,crud,
+hw_import_module_comp_rule,Hardware survey modules: own company,hr.rfid.hw.import.module,,crud,"[('run_id.company_id', 'in', company_ids)]"
+access_hr_rfid_hw_import_ctrl,access_hr_rfid_hw_import_ctrl,hr.rfid.hw.import.ctrl,base.group_system,crud,
+hw_import_ctrl_comp_rule,Hardware survey controllers: own company,hr.rfid.hw.import.ctrl,,crud,"[('run_id.company_id', 'in', company_ids)]"
+access_hr_rfid_hw_import_card,access_hr_rfid_hw_import_card,hr.rfid.hw.import.card,base.group_system,crud,
+hw_import_card_comp_rule,Hardware survey cards: own company,hr.rfid.hw.import.card,,crud,"[('run_id.company_id', 'in', company_ids)]"
+access_hr_rfid_hw_import_card_record,access_hr_rfid_hw_import_card_record,hr.rfid.hw.import.card.record,base.group_system,crud,
+hw_import_card_record_comp_rule,Hardware survey card records: own company,hr.rfid.hw.import.card.record,,crud,"[('card_id.run_id.company_id', 'in', company_ids)]"
+access_hr_rfid_hw_import_ts,access_hr_rfid_hw_import_ts,hr.rfid.hw.import.ts,base.group_system,crud,
+hw_import_ts_comp_rule,Hardware survey schedules: own company,hr.rfid.hw.import.ts,,crud,"[('run_id.company_id', 'in', company_ids)]"
+access_hr_rfid_hw_import_ts_slot,access_hr_rfid_hw_import_ts_slot,hr.rfid.hw.import.ts.slot,base.group_system,crud,
+hw_import_ts_slot_comp_rule,Hardware survey schedule slots: own company,hr.rfid.hw.import.ts.slot,,crud,"[('run_id.company_id', 'in', company_ids)]"
+access_hr_rfid_hw_import_group,access_hr_rfid_hw_import_group,hr.rfid.hw.import.group,base.group_system,crud,
+hw_import_group_comp_rule,Hardware survey groups: own company,hr.rfid.hw.import.group,,crud,"[('run_id.company_id', 'in', company_ids)]"
+access_hr_rfid_hw_import_group_right,access_hr_rfid_hw_import_group_right,hr.rfid.hw.import.group.right,base.group_system,crud,
+hw_import_group_right_comp_rule,Hardware survey rights: own company,hr.rfid.hw.import.group.right,,crud,"[('run_id.company_id', 'in', company_ids)]"
+access_hr_rfid_hw_import_person,access_hr_rfid_hw_import_person,hr.rfid.hw.import.person,base.group_system,crud,
+hw_import_person_comp_rule,Hardware survey people: own company,hr.rfid.hw.import.person,,crud,"[('run_id.company_id', 'in', company_ids)]"
+access_hr_rfid_hw_import_name,access_hr_rfid_hw_import_name,hr.rfid.hw.import.name,base.group_system,crud,
+hw_import_name_comp_rule,Hardware survey names: own company,hr.rfid.hw.import.name,,crud,"[('run_id.company_id', 'in', company_ids)]"
+access_hr_rfid_hw_import_issue,access_hr_rfid_hw_import_issue,hr.rfid.hw.import.issue,base.group_system,crud,
+hw_import_issue_comp_rule,Hardware survey findings: own company,hr.rfid.hw.import.issue,,crud,"[('run_id.company_id', 'in', company_ids)]"
+access_hr_rfid_hw_import_cmd_log,access_hr_rfid_hw_import_cmd_log,hr.rfid.hw.import.cmd.log,base.group_system,crud,
+hw_import_cmd_log_comp_rule,Hardware survey command log: own company,hr.rfid.hw.import.cmd.log,,crud,"[('run_id.company_id', 'in', company_ids)]"
+access_hr_rfid_hw_import_add_ip_wiz,access_hr_rfid_hw_import_add_ip_wiz,hr.rfid.hw.import.add.ip.wiz,base.group_system,crud,
+access_hr_rfid_hw_import_names_wiz,access_hr_rfid_hw_import_names_wiz,hr.rfid.hw.import.names.wiz,base.group_system,crud,
+access_hr_rfid_hw_import_options_wiz,access_hr_rfid_hw_import_options_wiz,hr.rfid.hw.import.options.wiz,base.group_system,crud,
+access_hr_rfid_hw_import_group_merge_wiz,access_hr_rfid_hw_import_group_merge_wiz,hr.rfid.hw.import.group.merge.wiz,base.group_system,crud,
+access_hr_rfid_hw_import_export_wiz,access_hr_rfid_hw_import_export_wiz,hr.rfid.hw.import.export.wiz,base.group_system,crud,

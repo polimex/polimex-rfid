@@ -11,18 +11,18 @@
                             type="object"
                             string="Send Barcode Badge"
                             groups="hr_rfid.hr_rfid_group_officer"
-                            invisible="not hr_rfid_card_ids or is_company or is_employee"
-                            class="oe_stat_button" icon="fa-envelope-o">
+                            invisible="not hr_rfid_card_ids or is_employee"
+                            class="oe_stat_button" icon="mail">
                     </button>
                     <button name="button_partner_events"
                             type="object"
                             groups="hr_rfid.hr_rfid_group_officer"
                             invisible="partner_event_count == 0"
-                            class="oe_stat_button" icon="fa-list-alt">
+                            class="oe_stat_button" icon="list_alt">
                         <field name="partner_event_count" widget="statinfo" string="Events"/>
                     </button>
                     <button name="button_doors_list" title="Accessible doors"
-                            type="object" class="oe_stat_button" icon="fa-list-alt"
+                            type="object" class="oe_stat_button" icon="list_alt"
                             groups="hr_rfid.hr_rfid_group_officer"
                             invisible="partner_doors_count == 0">
                         <field name="partner_doors_count" widget="statinfo" string="Doors"/>
@@ -32,7 +32,7 @@
                     <field name="is_employee" invisible="1"/>
                     <page string="RFID Info"
                           groups="hr_rfid.hr_rfid_group_officer"
-                          invisible="is_company or is_employee"
+                          invisible="is_employee"
                           name="rfid_main_page">
                         <p class="text-muted">
                             RFID access for this contact: PIN code, the cards they carry, and the access groups that decide which doors they can open.

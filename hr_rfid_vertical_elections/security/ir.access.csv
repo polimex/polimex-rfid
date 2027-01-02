@@ -1,0 +1,16 @@
+id,name,model_id,group_id/id,operation,domain
+access_voting_item,access_voting_item,voting.item,hr_rfid_vertical_elections.group_manager,crud,
+access_voting_item_operator,access_voting_item_operator,voting.item,hr_rfid_vertical_elections.group_operator,r,
+voting_item_multi_company_rule,Voting Items: Multi Company,voting.item,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_voting_participants,access_voting_participants,voting.participants,hr_rfid_vertical_elections.group_manager,crud,
+access_voting_participants_operator,access_voting_participants_operator,voting.participants,hr_rfid_vertical_elections.group_operator,r,
+voting_participants_multi_company_rule,Voting Participants: Multi Company,voting.participants,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_voting_session,access_voting_session,voting.session,hr_rfid_vertical_elections.group_manager,crud,
+access_voting_session_operator,access_voting_session_operator,voting.session,hr_rfid_vertical_elections.group_operator,cru,
+voting_session_multi_company_rule,Voting Sessions: Multi Company,voting.session,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_voting_vote_operator,access_voting_vote_operator,voting.vote,hr_rfid_vertical_elections.group_operator,r,
+voting_vote_multi_company_rule,Voting Votes: Multi Company,voting.vote,,crud,"['|', ('voting_session_id.company_id', '=', False), ('voting_session_id.company_id', 'in', company_ids)]"
+access_voting_display,access_voting_display,voting.display,hr_rfid_vertical_elections.group_manager,crud,
+access_voting_display_operator,access_voting_display_operator,voting.display,hr_rfid_vertical_elections.group_operator,r,
+voting_display_multi_company_rule,Voting Displays: Multi Company,voting.display,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_door_operator,access_door_operator,hr.rfid.door,hr_rfid_vertical_elections.group_operator,r,

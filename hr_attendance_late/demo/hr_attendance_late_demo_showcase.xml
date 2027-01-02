@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo>
+<odoo noupdate="1">
     <!--
         Showcase demo for hr_attendance_late.
 
@@ -16,10 +16,9 @@
         tolerances, shift-mode calendar flag, digest KPI toggles).
 
         Dates are eval-based ("last Monday" / "last Tuesday") so the late and
-        overtime windows land on real weekdays of the std_38h theoretical
+        overtime windows land on real weekdays of the standard theoretical
         schedule regardless of install date.
     -->
-    <data noupdate="1">
         <!-- ============================================================
              1. Dated legal coefficients (hr.legal.rate)
              date_from = 2000-01-01: clearly-demo. These three carry the same
@@ -104,7 +103,7 @@
         </record>
 
         <!-- Marc Demo (hr.employee_qdp): works past schedule 08:00-19:30,
-             generating daytime overtime beyond the std_38h theoretical day. -->
+             generating daytime overtime beyond the standard theoretical day. -->
         <record id="demo_att_qdp_overtime" model="hr.attendance">
             <field name="employee_id" ref="hr.employee_qdp"/>
             <field name="check_in"
@@ -147,9 +146,9 @@
             <field name="ignore_overtime" eval="15.0 / 60"/>
         </record>
 
-        <!-- Standard 38h calendar: enable shift-mode so each daily time range
+        <!-- Standard 35h calendar: enable shift-mode so each daily time range
              is treated as a separate shift (affects overtime/break calc). -->
-        <record id="resource.resource_calendar_std_38h" model="resource.calendar">
+        <record id="resource.resource_calendar_std_35h" model="resource.calendar">
             <field name="daily_ranges_are_shifts" eval="True"/>
         </record>
 
@@ -163,5 +162,4 @@
             <field name="kpi_hr_rfid_att_no_show" eval="True"/>
         </record>
 
-    </data>
 </odoo>

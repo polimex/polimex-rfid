@@ -1,48 +1,44 @@
 /** @odoo-module **/
 
 import {useInterval} from "@hr_rfid_vertical_elections/display/useInterval";
-import {deserializeDateTime, serializeDateTime} from "@web/core/l10n/dates";
+import {deserializeDateTime} from "@web/core/l10n/dates";
 
-import {Component, useState, xml} from "@odoo/owl";
+import { Component, signal, t, useProps, xml } from "@odoo/owl";
 
 export class SessionRemainingTime extends Component {
     static template = xml`
         <div class="o_display_remaining_time mt-5 w-100 rounded py-3 bg-black-25 display-4 text-center text-white">
-             <span t-out="state.timePast.toFormat('hh:mm:ss')"/>
+             <span t-out="this.timePast().toFormat('hh:mm:ss')"/>
              <div class="progress w-100 mt-2" style="height: 1px;">
                 <div class="progress-bar" role="progressbar" 
-                     t-att-style="'width: ' + (state.timePast.as('seconds') / props.currentSession.voting_time * 100) + '%;'" 
-                     t-att-aria-valuenow="state.timePast.as('seconds')" 
+                     t-att-style="'width: ' + (this.timePast().as('seconds') / this.props.currentSession.voting_time * 100) + '%;'" 
+                     t-att-aria-valuenow="this.timePast().as('seconds')" 
                      t-att-aria-valuemin="0" 
-                     t-att-aria-valuemax="props.currentSession.voting_time">
+                     t-att-aria-valuemax="this.props.currentSession.voting_time">
                 </div>
             </div>
         </div>     
              
     `;
-    static props = {
-        currentSession: {type: Object},
-        onVotingEnd: {type: Function},
-    };
+    props = useProps({
+        currentSession: t.object(),
+        onVotingEnd: t.function(),
+    });
+    // The template always reads the time, also before the voting has a start.
+    timePast = signal(luxon.Duration.fromMillis(0));
 
     setup() {
-        // The template always reads the time, also before the voting has a start.
-        this.state = useState({
-            votingEnd: false,
-            timePast: luxon.Duration.fromMillis(0),
-        });
         if (this.props.currentSession.start_datetime) {
             this.startTime = deserializeDateTime(this.props.currentSession.start_datetime);
-            this.state.timePast = luxon.DateTime.now().diff(this.startTime);
+            this.timePast.set(luxon.DateTime.now().diff(this.startTime));
 
             useInterval(this.intervalAction.bind(this), 1000);
         }
     }
 
     intervalAction() {
-        const currentTime = luxon.DateTime.now();
-        this.state.timePast = currentTime.diff(this.startTime);
-        if (this.state.timePast.as("seconds") > this.props.currentSession.voting_time) {
+        this.timePast.set(luxon.DateTime.now().diff(this.startTime));
+        if (this.timePast().as("seconds") > this.props.currentSession.voting_time) {
             this.props.onVotingEnd(this.props.currentSession.id);
         }
     }

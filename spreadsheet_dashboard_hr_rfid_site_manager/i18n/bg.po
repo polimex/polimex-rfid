@@ -163,12 +163,12 @@ msgstr "Трафик по час на деня"
 msgid "Unique People"
 msgstr "Уникални хора"
 
-#. module: base
+#. module: spreadsheet_dashboard_hr_rfid_site_manager
 #: model:ir.module.module,shortdesc:base.module_spreadsheet_dashboard_hr_rfid_site_manager
 msgid "Access Control Dashboard - Sites"
 msgstr "Табло за контрол на достъпа - обекти"
 
-#. module: base
+#. module: spreadsheet_dashboard_hr_rfid_site_manager
 #: model:ir.module.module,summary:base.module_spreadsheet_dashboard_hr_rfid_site_manager
 msgid "Adds a Site filter to the access-control dashboards"
 msgstr "Добавя филтър по обект към таблата за контрол на достъпа"

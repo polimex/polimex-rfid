@@ -1,6 +1,6 @@
 {
     "name": "RFID Payroll Export - HeRMeS",
-    "version": "19.0.1.0.2",
+    "version": "20.0.1.0.2",
     "category": "Human Resources",
     "summary": "The passes through the doors as the HeRMeS import file "
     "IMP_PA_CHECKINS.TXT - entries and exits with the person's number, "

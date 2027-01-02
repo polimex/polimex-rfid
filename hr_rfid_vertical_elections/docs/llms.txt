@@ -7,7 +7,7 @@ audience:
 - user
 summary: HR RFID Vertical Elections
 last_updated: '2027-01-01'
-source_digest: sha256:52779af98439a0f52e25a1c9c26ea760ad866033b47c69fb6873678504b187ae
+source_digest: sha256:f4d2b86060992ffd4935c461caeefa02bba6574cd5bd356ece3d94ea974eea1d
 companion_doc: llms-full.md
 ---
 

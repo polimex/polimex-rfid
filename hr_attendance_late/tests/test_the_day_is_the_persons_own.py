@@ -48,18 +48,15 @@ class TestTheDayIsThePersonsOwn(TransactionCase):
             {
                 "name": "Sofia 08-17 (test)",
                 "company_id": cls.company.id,
-                "tz": "Europe/Sofia",
                 "hours_per_day": 8.0,
                 "attendance_ids": [
                     (
                         0,
                         0,
                         {
-                            "name": "%s %s" % (day, part),
                             "dayofweek": day,
                             "hour_from": start,
                             "hour_to": stop,
-                            "day_period": part,
                         },
                     )
                     for day in "01234"
@@ -200,22 +197,23 @@ class TestTheDayIsThePersonsOwn(TransactionCase):
         self.assertAlmostEqual(missed.theoretical_work_time, 8.0, places=4)
         self.assertAlmostEqual(missed.actual_work_time, 0.0, places=4)
 
-    def test_the_persons_own_zone_decides_not_their_schedules(self):
-        """In Sofia on a schedule kept in UTC: the day is Sofia's.
+    def test_the_persons_own_zone_decides_not_their_companys(self):
+        """In Sofia, in a company that keeps its time in UTC: the day is Sofia's.
 
         Owner's decision (20.10.2026): the day is read in the person's own
         timezone, the one core cuts its overtime days in. A stay at 00:30 on
-        Tuesday in Sofia is Tuesday's, although the schedule's zone - and the
-        stored moment - still say Monday.
+        Tuesday in Sofia is Tuesday's, although the company's zone - and the
+        stored moment - still say Monday. (A schedule has no zone of its own
+        in Odoo 20.)
         """
-        utc_hours = self.calendar.copy({"name": "Same hours, kept in UTC (test)", "tz": "UTC"})
+        self.company.tz = "UTC"
         person = self.env["hr.employee"].create({
-            "name": "Sofia on a UTC schedule (test)",
+            "name": "Sofia in a UTC company (test)",
             "company_id": self.company.id,
-            "resource_calendar_id": utc_hours.id,
+            "resource_calendar_id": self.calendar.id,
         })
         person.tz = "Europe/Sofia"
-        self.assertEqual((person.tz, person.resource_calendar_id.tz), ("Europe/Sofia", "UTC"),
+        self.assertEqual((person.tz, person.company_id.tz), ("Europe/Sofia", "UTC"),
                          "the fixture must build the shape under test: two zones")
         self.env["hr.attendance"].create({
             "employee_id": person.id,
@@ -229,7 +227,7 @@ class TestTheDayIsThePersonsOwn(TransactionCase):
         self.assertAlmostEqual(tuesday.first_in, 0.5, places=4,
                                msg="the stay is Tuesday's, in Sofia")
         self.assertEqual(int(monday.attendance_count or 0), 0,
-                         "and not Monday's, as the schedule's zone would have it")
+                         "and not Monday's, as the company's zone would have it")
 
     def test_a_night_after_a_free_sunday_is_monday_work(self):
         """00:30 on Monday after a free Sunday is Monday's ordinary work.

@@ -19,10 +19,10 @@ msgstr ""
 #. module: hr_rfid_portal
 #: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_barcode_table
 msgid ""
-"<i class=\"fa fa-download\"/>\n"
+"<i class=\"oi\" data-icon=\"download\"/>\n"
 "                                Download"
 msgstr ""
-"<i class=\"fa fa-download\"/>\n"
+"<i class=\"oi\" data-icon=\"download\"/>\n"
 "                                Λήψη"
 
 #. module: hr_rfid_portal
@@ -72,7 +72,7 @@ msgid "Download"
 msgstr "Λήψη"
 
 #. module: hr_rfid_portal
-#: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
+#: model:portal.entry,name:hr_rfid_portal.portal_entry_events
 msgid "Events"
 msgstr "Συμβάντα"
 
@@ -133,12 +133,12 @@ msgid "Report Action"
 msgstr "Αναφορά δράσης"
 
 #. module: hr_rfid_portal
-#: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
+#: model:portal.entry,description:hr_rfid_portal.portal_entry_events
 msgid "Review all Events generated from you"
 msgstr "Προβολή όλων των Συμβάντων που δημιουργήθηκαν από εσάς"
 
 #. module: hr_rfid_portal
-#: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
+#: model:portal.entry,description:hr_rfid_portal.portal_entry_webcards
 msgid "Review all WebCards related to you"
 msgstr "Προβολή όλων των WebCards που σχετίζονται με εσάς"
 
@@ -198,7 +198,7 @@ msgid "Web Cards"
 msgstr "Web Κάρτες"
 
 #. module: hr_rfid_portal
-#: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
+#: model:portal.entry,name:hr_rfid_portal.portal_entry_webcards
 msgid "WebCards"
 msgstr "Web Κάρτες"
 
@@ -224,7 +224,7 @@ msgstr "Δεν μπορείτε να %s %s πεδία στην κάρτα."
 msgid "You have not write access of %s field."
 msgstr "Δεν έχετε δικαίωμα εγγραφής στο πεδίο %s."
 
-#. module: base
+#. module: hr_rfid_portal
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_portal
 msgid "RFID Portal Access"
 msgstr "Πρόσβαση RFID στην πύλη"

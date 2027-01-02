@@ -17,10 +17,25 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: hr_rfid_demo
+#: model:ir.module.module,summary:base.module_hr_rfid_demo
+msgid ""
+"A demo company that keeps working: passages, attendance, lateness and "
+"overtime for the RFID set, day after day"
+msgstr ""
+"Демо фирма, която работи всеки ден: преминавания, присъствия, закъснения и "
+"извънреден труд за RFID сета"
+
+#. module: hr_rfid_demo
+#: model:ir.model,name:hr_rfid_demo.model_hr_rfid_command
+msgid "Command to controller"
+msgstr "Команда към контролер"
+
+#. module: hr_rfid_demo
 #: model:ir.model.fields,field_description:hr_rfid_demo.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:hr_rfid_demo.field_hr_rfid_command__display_name
 #: model:ir.model.fields,field_description:hr_rfid_demo.field_hr_rfid_demo__display_name
 msgid "Display Name"
-msgstr "Показвано име"
+msgstr "Име за показване"
 
 #. module: hr_rfid_demo
 #: model:ir.model,name:hr_rfid_demo.model_hr_employee
@@ -29,9 +44,15 @@ msgstr "Служител"
 
 #. module: hr_rfid_demo
 #: model:ir.model.fields,field_description:hr_rfid_demo.field_hr_employee__id
+#: model:ir.model.fields,field_description:hr_rfid_demo.field_hr_rfid_command__id
 #: model:ir.model.fields,field_description:hr_rfid_demo.field_hr_rfid_demo__id
 msgid "ID"
-msgstr "Номер (ID)"
+msgstr "ID"
+
+#. module: hr_rfid_demo
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_demo
+msgid "RFID Demo Data"
+msgstr "Демо данни за RFID"
 
 #. module: hr_rfid_demo
 #: model:ir.actions.server,name:hr_rfid_demo.hr_rfid_demo_cron_ir_actions_server

@@ -18,7 +18,7 @@ BOTH_PAIRS = "03"
 NO_PAIR = "00"
 
 
-@tagged("standard", "at_install", "rfid", "rfid_apb")
+@tagged("standard", "post_install", "-at_install", "rfid", "rfid_apb")
 class TestAControllerSaysItsAntiPassback(RFIDController, HttpCase):
     _registry_readonly_enabled = False
 

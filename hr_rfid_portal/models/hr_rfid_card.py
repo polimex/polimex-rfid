@@ -110,7 +110,7 @@ class HrRfidCard(models.Model):
     def create(self, vals_list):
         is_portal_user = self.env.user.has_group('base.group_portal')
         if is_portal_user:
-            self.check_access_rights('create')
+            self.check_access('create')
         for vals in vals_list:
             if is_portal_user:
                 self._ensure_fields_are_accessible(vals.keys(), operation='write', check_group_user=False)

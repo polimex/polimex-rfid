@@ -18,6 +18,8 @@ from odoo.addons.hr_attendance_multi_rfid.models.hr_employee import (
 )
 from odoo.addons.hr_attendance_multi_rfid.tests.common import (
     in_sofia,
+    let_core_cut_long_stays,
+    set_core_extra_hours_aside,
     set_public_holidays_aside,
 )
 
@@ -32,6 +34,7 @@ class TestTheDayOfAnAttendanceRow(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         set_public_holidays_aside(cls.env)
+        set_core_extra_hours_aside(cls.env)
         cls.person = cls.env["hr.employee"].create(
             {
                 "name": "Early Person",
@@ -40,17 +43,14 @@ class TestTheDayOfAnAttendanceRow(TransactionCase):
                 .create(
                     {
                         "name": "From midnight",
-                        "tz": "Europe/Sofia",
                         "attendance_ids": [
                             Command.clear(),
                             *(
                                 Command.create(
                                     {
-                                        "name": day,
                                         "dayofweek": day,
                                         "hour_from": 0,
                                         "hour_to": 8,
-                                        "day_period": "morning",
                                     }
                                 )
                                 for day in "01234"
@@ -179,6 +179,40 @@ class TestTheDayOfAnAttendanceRow(TransactionCase):
         )
         self.assertAlmostEqual(rows[0]["worked_hours"], 7 + 40 / 60, 2)
 
+    def test_hours_cut_off_by_the_time_rules_stay_on_the_day_it_began(self):
+        """From eight to two at night: core writes the hours past the schedule
+        as another attendance. Payroll reads one day, as with one record."""
+        self.env["hr.attendance"].search(
+            [("employee_id", "=", self.person.id)]
+        ).unlink()
+        self.person.contract_date_start = date(2026, 1, 1)
+        let_core_cut_long_stays(self.env)
+        stay = self.env["hr.attendance"].create(
+            {
+                "employee_id": self.person.id,
+                "check_in": in_sofia(MONDAY, 1),
+                "check_out": in_sofia(TUESDAY, 2),
+            }
+        )
+        parts = stay._parts_of_the_stay()
+        self.assertGreater(len(parts), 1, "the starting point: core cut the stay")
+
+        with patch.object(
+            type(self.person), "_day_of_a_stay", EmployeeOfTheDoors._day_of_a_stay
+        ):
+            rows = [
+                row
+                for row in self.profile._rows_attendance(MONDAY, WEDNESDAY)
+                if row["employee"] == self.person
+            ]
+        self.assertEqual(
+            [(row["day"], row["check_in"], row["check_out"]) for row in rows],
+            [(MONDAY, datetime(2026, 11, 9, 1), datetime(2026, 11, 10, 2))],
+        )
+        self.assertAlmostEqual(
+            rows[0]["worked_hours"], sum(parts.mapped("worked_hours")), 2
+        )
+
     def test_the_file_and_the_daily_figures_name_the_same_day(self):
         if "attendance_extra_ids" not in self.person._fields:
             self.skipTest("the daily figures (hr_attendance_late) are not installed")
@@ -189,3 +223,15 @@ class TestTheDayOfAnAttendanceRow(TransactionCase):
         )
         self.assertEqual(worked.mapped("for_date"), [TUESDAY, WEDNESDAY])
         self.assertEqual([day for day, _in in self._days()], [TUESDAY, WEDNESDAY])
+
+    def test_a_refused_attendance_is_not_paid(self):
+        """NEGATIVE: and it comes back once the manager takes the refusal back."""
+        before = self._days()
+        stays = self.env["hr.attendance"].search([("employee_id", "=", self.person.id)])
+        self.assertEqual(len(before), 2)
+
+        stays.action_refuse()
+        self.assertFalse(self._days())
+
+        stays.action_reset_to_draft()
+        self.assertEqual(self._days(), before)

@@ -21,6 +21,7 @@ from unittest.mock import patch
 from freezegun import freeze_time
 from PIL import Image
 
+from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.tests.common import HttpCase, TransactionCase, new_test_user, tagged
 from odoo.tools import SQL
@@ -158,7 +159,7 @@ class TestAPictureIsKeptSmall(HttpCase):
                     ("res_id", "=", event.id),
                 ]
             )
-            .raw
+            .raw.content
         )
 
     def test_a_large_picture_is_kept_at_1280_on_its_long_side(self):
@@ -208,7 +209,7 @@ class TestAPictureIsKeptSmall(HttpCase):
 
     def test_a_picture_written_on_an_event_later_is_kept_small_too(self):
         self._known("CB7001AA")
-        large = base64.b64encode(picture(2560, 1440))
+        large = base64.b64encode(picture(2560, 1440)).decode()
         for plate in ("CB7001AA", "CB7003AA"):
             event = self._reported(plate, picture(320, 200))
             event.snapshot = large
@@ -301,7 +302,7 @@ class TestAPictureIsKeptSmall(HttpCase):
         """Somebody typed a word in the system parameter: the usual quality is
         used, and the log names the parameter."""
         name = "base.image_autoresize_quality"
-        self.env["ir.config_parameter"].sudo().set_param(name, "high")
+        self.env["ir.config_parameter"].sudo().set_str(name, "high")
         with self.assertLogs(CLEANUP, "WARNING") as log:
             event = self._reported("CB7003AA", picture(2560, 1440))
         self.assertEqual(len(log.output), 1)
@@ -314,7 +315,7 @@ class TestAPictureIsKeptSmall(HttpCase):
         self.assertEqual(kept.quantization, Image.open(stream).quantization)
 
     def test_the_quality_of_the_system_parameter_is_used(self):
-        self.env["ir.config_parameter"].sudo().set_param(
+        self.env["ir.config_parameter"].sudo().set_str(
             "base.image_autoresize_quality", "40"
         )
         kept = Image.open(
@@ -360,7 +361,9 @@ class TestPicturesHaveTheirOwnTerm(TransactionCase):
             "license_plate": PLATE,
             "anpr_confidence": 97,
             # Each one its own: the same picture would be one file on the disk.
-            "snapshot": base64.b64encode(picture(64, 48, (self.shade, 90, 90))),
+            "snapshot": base64.b64encode(
+                picture(64, 48, (self.shade, 90, 90))
+            ).decode(),
         }
         if model == "hr.rfid.event.user":
             values.update(reader_id=camera.reader_ids[0].id, event_action="2")
@@ -785,13 +788,17 @@ class TestAnEventWithoutItsPictureIsStillRead(HttpCase):
             "door_id": camera.reader_ids[0].door_id.id,
             "license_plate": PLATE,
             "anpr_confidence": 97,
-            "snapshot": base64.b64encode(picture(64, 48)),
+            "snapshot": base64.b64encode(picture(64, 48)).decode(),
         }
         if model == "hr.rfid.event.user":
             values.update(reader_id=camera.reader_ids[0].id, event_action="2")
         else:
             values.update(event_action="39")
+        # Somebody passed today as well: the list opens with today's events.
+        today = {**values, EVENT_MODELS[model]: fields.Datetime.now()}
+        del today["snapshot"]
         event = self.env[model].create(values)
+        self.env[model].create(today)
         files = self.env["ir.attachment"].sudo()
         ours = [
             ("res_model", "=", model),

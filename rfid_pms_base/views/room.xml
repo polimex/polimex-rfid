@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
 
         <record id="rfid_pms_base_room_form" model="ir.ui.view">
             <field name="name">rfid_pms_base_room_view_form</field>
@@ -25,7 +24,7 @@
                             </group>
                         </group>
                         <p class="text-muted">
-                            <i class="fa fa-lightbulb-o" role="img"/>
+                            <i class="oi" data-icon="lightbulb" role="img"/>
                             Tip: rooms sharing the same Group value cluster together in the Hotel Rooms kanban. Use it to split the kanban by floor or wing (e.g. "Floor 3" / "Suites" / "Annex").
                         </p>
                         <group>
@@ -89,7 +88,7 @@
                                      class="me-2" style="height: 24px;"
                                      invisible="hb_card_present"
                                      title="No Guests present"/>
-                                <i class="fa fa-home me-2" role="img" aria-label="Enterprise" title="Enterprise"/>
+                                <i class="oi me-2" data-icon="home" role="img" aria-label="Enterprise" title="Enterprise"/>
                                 <strong>
                                     <field name="name"/>
                                     (<field name="number"/>)
@@ -100,7 +99,7 @@
                                     <button type="action"
                                             name="%(cards_program_wiz_action)d"
                                             context="{'new': True}"
-                                            icon="fa-plus"
+                                            icon="add"
                                             class="btn btn-primary w-100"
                                             title="Add new Reservation and issue a Guest card">
                                         <span>New</span>
@@ -138,7 +137,7 @@
                                     <button type="action"
                                             name="%(cards_program_wiz_action)d"
                                             context="{'current': True}"
-                                            icon="fa-address-card"
+                                            icon="contact_mail" icon_class="oi-filled"
                                             class="btn btn-secondary w-100"
                                             title="Add more cards to current reservation">
                                         <span>Add</span>
@@ -167,7 +166,7 @@
                                     <button type="action"
                                             name="%(rfid_pms_base.room_move_wiz_action)d"
                                             class="btn btn-secondary"
-                                            icon="fa-arrow-right">
+                                            icon="arrow_forward">
                                         <span>Move</span>
                                     </button>
                                 </div>
@@ -205,5 +204,4 @@
             </field>
         </record>
 
-    </data>
 </odoo>

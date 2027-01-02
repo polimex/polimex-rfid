@@ -6,12 +6,11 @@ from odoo.addons.portal.controllers.portal import CustomerPortal, pager as porta
 
 class ProjectCustomerPortal(CustomerPortal):
 
-    def _prepare_home_portal_values(self, counters):
-        values = super()._prepare_home_portal_values(counters)
-        if 'service_count' in counters:
-            values['service_count'] = request.env['rfid.service.sale'].sudo().search_count(
-                [('partner_id', '=', request.env.user.partner_id.id)])
-        return values
+    def _prepare_portal_counter_values(self, counter):
+        if counter == 'service_count':
+            # A customer has no right on the sales; the domain leaves only theirs.
+            return 'rfid.service.sale', [('partner_id', '=', request.env.user.partner_id.id)], 'sudo'
+        return super()._prepare_portal_counter_values(counter)
 
     @http.route(['/my/rfid_services'], type='http', auth="user", website=True, sitemap=False)
     def portal_my_services(self, access_token=None, p=1, **kw):

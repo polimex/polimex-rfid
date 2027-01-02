@@ -88,8 +88,8 @@ msgstr "Cerrar vista previa"
 
 #. module: rfid_service_zpl_labels
 #: model:ir.model,name:rfid_service_zpl_labels.model_res_company
-msgid "Companies"
-msgstr "Compañías"
+msgid "Company"
+msgstr "Empresa"
 
 #. module: rfid_service_zpl_labels
 #: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
@@ -170,7 +170,7 @@ msgstr "Pulsera de cliente - QR Code (ZPL)"
 #: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service_sale__display_name
 #: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_rfid_service_sale_wiz__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: rfid_service_zpl_labels
 #: model:ir.model.fields,field_description:rfid_service_zpl_labels.field_res_company__id
@@ -449,7 +449,7 @@ msgstr "Etiqueta de pulsera enviada a la impresora correctamente."
 msgid "ZPL Code"
 msgstr "Código ZPL"
 
-#. module: base
+#. module: rfid_service_zpl_labels
 #: model:ir.module.module,shortdesc:base.module_rfid_service_zpl_labels
 msgid "Services ZPL Labels"
 msgstr "Etiquetas ZPL de servicios"

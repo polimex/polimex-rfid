@@ -210,6 +210,19 @@ class TestUsersComeWithoutAKey(TransferCase):
         self.assertNotIn("group(s)", lines["res.users"]["error"])
         self.assertEqual(lines["res.users"]["status"], "done")
 
+    def test_the_groups_of_a_user_of_odoo_19_arrive(self):
+        """From Odoo 19 the field is called group_ids."""
+        data = self._data(OFFICER, SYSTEM)
+        for user in data["res.users"]:
+            user["group_ids"] = user.pop("groups_id")
+
+        line = self._run(data)["res.users"]
+
+        user = self.here("res.users", USER)
+        self.assertIn(self.env.ref("hr.group_hr_user"), user.group_ids)
+        self._assert_no_admin(user)
+        self.assertIn("1 user(s) had administrator", line["error"])
+
     def test_groups_without_a_match_are_named_with_their_people(self):
         """One of an app that is not here, one made by hand over there."""
         for _run in range(2):
@@ -275,6 +288,7 @@ class TestUsersComeWithoutAKey(TransferCase):
     def test_the_groups_of_a_user_already_here_are_not_changed(self):
         self.transfer(self._data(OFFICER), import_users=True)
         user = self.here("res.users", USER)
+        user.group_ids = self.env.ref("base.group_user")
         held = user.group_ids
 
         line = self._run(self._data(OFFICER))["res.users"]

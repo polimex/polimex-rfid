@@ -2,8 +2,8 @@
 id: hr_rfid_refresh_views
 title: RFID Refresh Views
 module: hr_rfid_refresh_views
-module_version: 19.0.1.3.6
-odoo_version: '19.0'
+module_version: 20.0.1.3.6
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: "\n        Refresh RFID views\n    "
 last_updated: '2027-01-01'
-source_digest: sha256:5a626bd74e3815e3c6726145e670e6ad8403402b2dfc53293b6fbc4ca450ed99
+source_digest: sha256:13776cac272c2605c9871b313f317b60ceb450d43b02e7d11e72fbb590259929
 depends:
 - hr_rfid
 - refresh_mixin
@@ -66,7 +66,7 @@ chunking:
 ---
 
 
-# RFID Refresh Views - `hr_rfid_refresh_views` v19.0.1.3.6
+# RFID Refresh Views - `hr_rfid_refresh_views` v20.0.1.3.6
 
 
         Refresh RFID views
@@ -80,7 +80,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_refresh_views`
-- **Version**: `19.0.1.3.6`
+- **Version**: `20.0.1.3.6`
 - **Category**: Administration
 - **License**: AGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -124,7 +124,7 @@ RFID Refresh Views adds automatic refresh capabilities to RFID-related views in 
 
 ##### 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - hr_rfid module
 - refresh_mixin module
 - Modern web browser with JavaScript
@@ -542,6 +542,6 @@ Commit `d392540045` (2026-06-01): [FIX] drop test-framework import from module _
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_refresh_views`
-- Source digest: `sha256:5a626bd74e3815e3c6726145e670e6ad8403402b2dfc53293b6fbc4ca450ed99`
-- Generated at: `2027-01-01T17:34:23+00:00`
+- Source digest: `sha256:13776cac272c2605c9871b313f317b60ceb450d43b02e7d11e72fbb590259929`
+- Generated at: `2027-01-01T23:06:58+00:00`
 - Generator: `polimex_module_knowledge`

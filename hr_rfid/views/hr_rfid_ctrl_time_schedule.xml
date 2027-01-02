@@ -76,13 +76,13 @@
                     <sheet>
                         <div class="oe_button_box" name="button_box">
                             <button class="oe_stat_button" name="%(hr_rfid_ctrl_ts_week_wiz_action)d"
-                                    string="Time Schedule Wizard" type="action" icon="fa-calendar">
+                                    string="Time Schedule Wizard" type="action" icon="calendar_today" icon_class="oi-filled">
                                 <div class="o_stat_info">
                                     <span class="o_stat_text">Details</span>
                                 </div>
                             </button>
                             <button class="oe_stat_button" name="action_public_holidays" type="object"
-                                    icon="fa-sun-o" invisible="not use_holidays">
+                                    icon="light_mode" invisible="not use_holidays">
                                 <field name="public_holidays_count" widget="statinfo"/>
                             </button>
                         </div>
@@ -148,10 +148,10 @@
                                     <field name="number" class="fw-bold"/>
                                 </div>
                                 <div t-if="record.is_empty.raw_value and record.number.raw_value > 0" class="text-danger mt-2">
-                                    <i class="fa fa-warning me-1"/>TS is empty
+                                    <i class="oi me-1" data-icon="warning"/>TS is empty
                                 </div>
                                 <div t-elif="!record.is_empty.raw_value" class="text-success mt-2">
-                                    <i class="fa fa-check-circle me-1"/>TS is not empty
+                                    <i class="oi oi-filled me-1" data-icon="check_circle"/>TS is not empty
                                 </div>
                             </main>
                         </t>

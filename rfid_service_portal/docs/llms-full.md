@@ -2,8 +2,8 @@
 id: rfid_service_portal
 title: RFID Services Portal
 module: rfid_service_portal
-module_version: 19.0.0.2.7
-odoo_version: '19.0'
+module_version: 20.0.0.2.8
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: "\n        RFID Service System Portal plugin\n    "
 last_updated: '2027-01-01'
-source_digest: sha256:83b9b57ac19b84b14c668bdaafaed839e90ff6375d42bc049a42f4a41748a4c5
+source_digest: sha256:de8d1f0f0af5c9d7aa3ef959708088ced626022aa07fa87dd88c6766dbe30562
 depends:
 - rfid_service_base
 - hr_rfid_portal
@@ -59,7 +59,7 @@ chunking:
 ---
 
 
-# RFID Services Portal - `rfid_service_portal` v19.0.0.2.7
+# RFID Services Portal - `rfid_service_portal` v20.0.0.2.8
 
 
         RFID Service System Portal plugin
@@ -73,7 +73,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_service_portal`
-- **Version**: `19.0.0.2.7`
+- **Version**: `20.0.0.2.8`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -181,7 +181,7 @@ Installation requirements and configuration entry points. Use this section to an
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
 ### `rfid.service.sale.wiz` <a id='model-rfid-service-sale-wiz'></a>
-Python class `RfidServiceBaseSaleWiz` in `models/rfid_service_sale_wiz.py:14`.  TransientModel (wizard).  Inherits: `rfid.service.sale.wiz`.  Description: *Base RFID Service Sale Wizard*.
+Python class `RfidServiceBaseSaleWiz` in `models/rfid_service_sale_wiz.py:5`.  TransientModel (wizard).  Inherits: `rfid.service.sale.wiz`.  Description: *Base RFID Service Sale Wizard*.
 
 #### Fields
 
@@ -207,17 +207,15 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Public helpers
 
-- **`ProjectCustomerPortal.portal_my_services(self, access_token=None, p=1, **kw)`** (`@http.route`) - `controllers/portal.py:17`
+- **`ProjectCustomerPortal.portal_my_services(self, access_token=None, p=1, **kw)`** (`@http.route`) - `controllers/portal.py:16`
   - effects: `sudo`
   - touches: `rfid.service.sale`
-- **`ProjectCustomerPortal.portal_my_service(self, card_id, access_token=None, **kw)`** (`@http.route`) - `controllers/portal.py:28`
+- **`ProjectCustomerPortal.portal_my_service(self, card_id, access_token=None, **kw)`** (`@http.route`) - `controllers/portal.py:27`
 
 ### Private helpers
 
-- **`ProjectCustomerPortal._prepare_home_portal_values(self, counters)`** - `controllers/portal.py:9`
-  - super-split (super): pre=- · post=`sudo`
-  - effects: `sudo`
-  - touches: `rfid.service.sale`
+- **`ProjectCustomerPortal._prepare_portal_counter_values(self, counter)`** - `controllers/portal.py:9`
+  - calls `super()`
 
 
 ## Views & Inheritance <a id='views'></a>
@@ -248,6 +246,7 @@ XML records seeded at install and scheduled actions.
 
 ### Data records summary
 
+- `portal.entry`: 1 record(s)
 - `hr.rfid.card`: 1 record(s)
 - `rfid.service.sale`: 1 record(s)
 
@@ -257,7 +256,13 @@ XML records seeded at install and scheduled actions.
 Frontend files shipped by this module, by kind.
 
 
-**QWeb templates in XML data, rendered by the server** (3): `portal_layout`, `portal_my_home`, `portal_rfid_service_sale_table`
+**QWeb templates in XML data, rendered by the server** (2): `portal_layout`, `portal_rfid_service_sale_table`
+
+
+**Asset bundles extended in the manifest**: `web.assets_tests` (tests only)
+
+
+**Other static JS/SCSS loaded by these bundles** (1): `static/tests/tours/my_services_tour.js`
 
 
 
@@ -312,6 +317,6 @@ Commit `0456b88c40` (2024-10-07): fix portal views for 18.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_service_portal`
-- Source digest: `sha256:83b9b57ac19b84b14c668bdaafaed839e90ff6375d42bc049a42f4a41748a4c5`
-- Generated at: `2027-01-01T17:34:28+00:00`
+- Source digest: `sha256:de8d1f0f0af5c9d7aa3ef959708088ced626022aa07fa87dd88c6766dbe30562`
+- Generated at: `2027-01-01T23:07:02+00:00`
 - Generator: `polimex_module_knowledge`

@@ -7,7 +7,7 @@ audience:
 - user
 summary: Manage employee attendance
 last_updated: '2027-01-01'
-source_digest: sha256:6635303019564f71842ab1378167cb5964ccf856cad2aa5a385e849ae60f3e24
+source_digest: sha256:f6d379b2009b536e9a4adea3a10148a0fa7f7bc2d2bc0ff85b480c364e42fe6a
 companion_doc: llms-full.md
 ---
 
@@ -65,7 +65,7 @@ RFID Attendance bridges the gap between physical access control and time trackin
 
 #### 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - hr_rfid module installed and configured
 - hr_attendance module (Odoo standard)
 

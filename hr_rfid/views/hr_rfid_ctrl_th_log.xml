@@ -61,7 +61,7 @@
                     <filter string="by Sensor" name="groupby_sensor"
                                 context="{'group_by':'th_id'}"/>
                     <searchpanel>
-                        <field name="th_id" icon="fa-info-circle" color="#875A7B"/>
+                        <field name="th_id" icon="info" icon_class="oi-filled" color="#875A7B"/>
                     </searchpanel>
                 </search>
             </field>

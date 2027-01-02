@@ -258,7 +258,12 @@ class TestBarcodeReadersBesideCameras(TransactionCase):
         camera = self.equipment[self.ours]["camera"]["said"].camera_id
         self.manager.group_ids += self.env.ref("hr_rfid.hr_rfid_view_door_open_close")
         self.manager.group_ids += self.env.ref("hr_rfid.hr_rfid_view_door_arm_disarm")
-        door = camera.reader_ids.door_ids.with_user(self.manager)
+        # The camera comes from an environment of more companies than they have.
+        door = (
+            self.env["hr.rfid.door"]
+            .with_user(self.manager)
+            .browse(camera.reader_ids.door_ids.ids)
+        )
         for button in ("open_door", "close_door", "arm_door", "disarm_door"):
             with self.subTest(button=button):
                 said = getattr(door, button)()["params"]

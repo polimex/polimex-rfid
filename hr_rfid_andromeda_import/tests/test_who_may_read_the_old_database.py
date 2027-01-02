@@ -14,7 +14,7 @@ from unittest.mock import MagicMock, patch
 import fdb
 
 from odoo.exceptions import AccessError, UserError
-from odoo.service.model import get_public_method
+from odoo.models import get_public_method
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 from odoo.addons.hr_rfid.tests.common import read_english
@@ -299,7 +299,8 @@ class TestTheImportTour(HttpCase):
         them in."""
         source = OldDatabase(self)
         self.env["hr.department"].create({"name": "Old people"})
-        self.env["res.partner"].create({"name": "Old company", "is_company": True})
+        self.env["res.partner"].create({"name": "Old company"})
+        self.env["res.lang"]._activate_lang("en_US")
         new_test_user(
             self.env,
             login="andro_tour",

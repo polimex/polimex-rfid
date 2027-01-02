@@ -1,0 +1,8 @@
+id,name,model_id,group_id/id,operation,domain
+access_hr_rfid_leave_block_user,access_hr_rfid_leave_block_user,hr.rfid.leave.block,hr_holidays.group_hr_holidays_user,r,
+access_hr_rfid_leave_block_manager,access_hr_rfid_leave_block_manager,hr.rfid.leave.block,hr_holidays.group_hr_holidays_manager,crud,
+ir_rule_hr_rfid_leave_block_multi_company,RFID leave block: Multi Company,hr.rfid.leave.block,,crud,"[
+                '|', ('company_id', 'in', company_ids),
+                ('company_id', '=', False),
+                ]
+            "

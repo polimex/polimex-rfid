@@ -3,7 +3,7 @@
 
 Two real transactions, as two workers have them: what one has not seen of the
 other cannot be tested inside one transaction. The one that lost is run again
-by Odoo from the start (odoo.service.model.retrying), as it is here.
+by Odoo from the start (odoo.http.retrying), as it is here.
 """
 
 from psycopg2.errors import SerializationFailure

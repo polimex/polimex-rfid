@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-17 08:11+0000\n"
-"PO-Revision-Date: 2026-07-17 10:35\n"
+"PO-Revision-Date: 2027-01-02 01:01\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -20,6 +20,11 @@ msgstr ""
 #: model:spreadsheet.dashboard,name:spreadsheet_dashboard_hr_rfid.spreadsheet_dashboard_access_control
 msgid "Access Control"
 msgstr "Контрол на достъпа"
+
+#. module: spreadsheet_dashboard_hr_rfid
+#: model:ir.module.module,shortdesc:base.module_spreadsheet_dashboard_hr_rfid
+msgid "Access Control Dashboard"
+msgstr "Табло за контрол на достъпа"
 
 #. module: spreadsheet_dashboard_hr_rfid
 #. odoo-javascript
@@ -130,6 +135,11 @@ msgstr "Разрешени записи"
 #: code:addons/spreadsheet_dashboard_hr_rfid/data/files/security_devices_dashboard.json:0
 msgid "Period"
 msgstr "Период"
+
+#. module: spreadsheet_dashboard_hr_rfid
+#: model:ir.module.module,summary:base.module_spreadsheet_dashboard_hr_rfid
+msgid "Ready-made Dashboards KPI board for RFID access control"
+msgstr "Готово табло с KPI в приложението „Табла“ за RFID контрол на достъпа"
 
 #. module: spreadsheet_dashboard_hr_rfid
 #. odoo-javascript

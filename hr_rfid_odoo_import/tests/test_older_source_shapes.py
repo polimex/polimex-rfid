@@ -132,7 +132,7 @@ class TestABalanceNobodyAskedFor(TransactionCase):
             target_id,
             'Видът отпуск с %s=%r изобщо не пристигна - без него нито едно '
             'отсъствие от този вид не може да дойде' % (field, word))
-        return self.env['hr.leave.type'].browse(target_id).requires_allocation
+        return self.env['hr.work.entry.type'].browse(target_id).requires_allocation
 
     # ── одоо 14: същият въпрос под друго име ──────────────────
 
@@ -224,7 +224,7 @@ class TestABalanceNobodyAskedFor(TransactionCase):
             'Отсъствието пристигна, но не одобрено - историята чака наново '
             'одобрение, което никой няма да даде за 2 848 стари записа')
         self.assertFalse(
-            arrived.holiday_status_id.requires_allocation,
+            arrived.work_entry_type_id.requires_allocation,
             'Видът отпуск иска баланс тук, макар другата система да не е '
             'искала - следващият прогон ще отказва точно същите отсъствия')
 

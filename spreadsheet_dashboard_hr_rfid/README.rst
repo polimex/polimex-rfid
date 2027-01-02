@@ -27,6 +27,16 @@ Configuration
 None. The dashboard is published on install and is visible to members of the
 *RFID Access Control / Officer* group.
 
+Usage
+=====
+
+#. Open the *Dashboards* application. The *Human Resources* section has two
+   boards: *Access Control* (who passes and who is refused) and *Security and
+   Devices* (forced and held doors, fire and duress, faults of the devices).
+#. A board opens on the last 30 days. Choose another period at the top; the
+   cards and the charts follow it.
+#. Choose a company, and a door or a controller, to see only its events.
+
 Technical
 =========
 

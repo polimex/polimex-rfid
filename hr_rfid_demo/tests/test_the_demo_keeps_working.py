@@ -6,17 +6,23 @@ generators must not touch anything once real controllers are attached; they
 work only on demo data".
 """
 
-from datetime import timedelta
+from datetime import UTC, timedelta
+from zoneinfo import ZoneInfo
 
 from freezegun import freeze_time
-from pytz import timezone, utc
 
 from odoo import fields
 from odoo.tests.common import HttpCase, TransactionCase, tagged
 
 from odoo.addons.hr_attendance_multi_rfid.tests.common import set_public_holidays_aside
 
-from ..models.hr_rfid_demo import ALSO_SIMULATED_UNTIL, GRANTED, SIMULATED_UNTIL
+from ..models.hr_rfid_demo import (
+    ALSO_SIMULATED_UNTIL,
+    DAY_WORKERS,
+    GRANTED,
+    NIGHT_WORKERS,
+    SIMULATED_UNTIL,
+)
 
 DEMO_LOG = "odoo.addons.hr_rfid_demo.models.hr_rfid_demo"
 
@@ -120,7 +126,7 @@ class TestTheDemoKeepsWorking(TransactionCase):
     def test_the_task_adds_what_happened_since_its_last_run(self):
         """Every run of the task brings the demo up to now, and a second run adds nothing."""
         two_hours_ago = fields.Datetime.now() - timedelta(hours=26)
-        self.params.set_param(SIMULATED_UNTIL, fields.Datetime.to_string(two_hours_ago))
+        self.params.set_str(SIMULATED_UNTIL, fields.Datetime.to_string(two_hours_ago))
         self.env["hr.rfid.event.user"].search(
             [("event_time", ">", two_hours_ago)]
         ).unlink()
@@ -142,7 +148,9 @@ class TestTheDemoKeepsWorking(TransactionCase):
         since = now - timedelta(days=6)
         self.env["hr.attendance"].search([("check_in", ">", since)]).unlink()
         day, _people, present = max(
-            self.Demo._demo_days(since, now), key=lambda found: len(found[2])
+            self.Demo._demo_days(since, now),
+            # Present on a day off is present at no door.
+            key=lambda found: sum(bool(doors) for _employee, _card, doors in found[2]),
         )
         came = [employee for employee, _card, doors in present if doors]
         missed, typed = came[:2]
@@ -170,7 +178,7 @@ class TestTheDemoKeepsWorking(TransactionCase):
         """The list of commands of the demo shows hardware that answers, not a queue that only grows."""
         self.env.ref("hr_rfid.demo_ctrl_icon110").synchronize_clock_cmd()
         since = fields.Datetime.now() - timedelta(hours=26)
-        self.params.set_param(SIMULATED_UNTIL, fields.Datetime.to_string(since))
+        self.params.set_str(SIMULATED_UNTIL, fields.Datetime.to_string(since))
 
         self.Demo._cron_simulate()
 
@@ -219,7 +227,7 @@ class TestTheDemoKeepsWorking(TransactionCase):
     def test_a_real_module_stops_the_demo(self):
         """NEGATIVE: once a real module is attached, the demo writes nothing."""
         since = fields.Datetime.now() - timedelta(hours=26)
-        self.params.set_param(SIMULATED_UNTIL, fields.Datetime.to_string(since))
+        self.params.set_str(SIMULATED_UNTIL, fields.Datetime.to_string(since))
         self.env["hr.rfid.event.user"].search([("event_time", ">", since)]).unlink()
         self.env["hr.rfid.webstack"].create(
             {
@@ -251,7 +259,7 @@ class TestTheDemoKeepsWorking(TransactionCase):
             }
         )
         since = fields.Datetime.now() - timedelta(hours=26)
-        self.params.set_param(SIMULATED_UNTIL, fields.Datetime.to_string(since))
+        self.params.set_str(SIMULATED_UNTIL, fields.Datetime.to_string(since))
 
         self.Demo._cron_simulate()
 
@@ -270,6 +278,76 @@ class TestTheDemoKeepsWorking(TransactionCase):
         second = self.Demo._demo_day(employee, "day", day, entrance, inner)
         self.assertEqual(first, second)
 
+    def _passages_of_the_working_days(self, calendar):
+        """Two months of working days of one person on this schedule."""
+        employee = self.env.ref("hr.employee_mit")
+        employee.resource_calendar_id = calendar
+        entrance = self.env.ref("hr_rfid.demo_ctrl_icon110")
+        today = fields.Date.today()
+        days = [today - timedelta(days=back) for back in range(60)]
+        zone = ZoneInfo(employee._local_tz())
+        return [
+            [
+                moment.replace(tzinfo=UTC).astimezone(zone)
+                for moment, *_where in self.Demo._demo_day(
+                    employee, "day", day, entrance, None
+                )
+            ]
+            for day in days
+            if day.weekday() < 5
+        ]
+
+    def test_the_break_is_where_the_schedule_has_none_of_the_work(self):
+        """People go out between the two ranges of the day and come back in it;
+        on a schedule without a gap nobody goes out."""
+        day = self.env.ref("hr_rfid_demo.demo_calendar_day")
+        with_break = self._passages_of_the_working_days(day)
+        out_for_lunch = [moments[1] for moments in with_break if len(moments) > 2]
+        self.assertTrue(out_for_lunch)
+        self.assertEqual({moment.hour for moment in out_for_lunch}, {12})
+
+        straight = self.env["resource.calendar"].create(
+            {
+                "name": "Straight through",
+                "attendance_ids": [(5, 0, 0)]
+                + [
+                    (
+                        0,
+                        0,
+                        {"dayofweek": str(number), "hour_from": start, "hour_to": end},
+                    )
+                    for number in range(5)
+                    for start, end in ((8, 12), (12, 16))
+                ],
+            }
+        )
+        without = self._passages_of_the_working_days(straight)
+        self.assertTrue(any(without))
+        self.assertLessEqual(max(map(len, without)), 2)
+
+    def test_a_schedule_without_hours_brings_nobody_in_at_midnight(self):
+        """Odoo's own 40 hours a week says how long a day is, not when it begins."""
+        calendar = self.env["resource.calendar"].create(
+            {
+                "name": "Eight hours, whenever",
+                "attendance_ids": [(5, 0, 0)]
+                + [
+                    (0, 0, {"dayofweek": str(number), "duration_hours": 8})
+                    for number in range(5)
+                ],
+            }
+        )
+        self.assertTrue(all(calendar.attendance_ids.mapped("duration_based")))
+        self.assertFalse(any(self._passages_of_the_working_days(calendar)))
+
+    def test_everybody_of_the_demo_has_hours_to_come_at(self):
+        """Without hours there is no lateness and no overtime to show."""
+        for xmlid in DAY_WORKERS + NIGHT_WORKERS:
+            with self.subTest(person=xmlid):
+                lines = self.env.ref(xmlid).resource_calendar_id.attendance_ids
+                self.assertTrue(lines)
+                self.assertFalse(any(lines.mapped("duration_based")))
+
     def test_nobody_comes_in_on_a_public_holiday(self):
         """On an official holiday the demo company is closed, for everybody.
 
@@ -284,7 +362,7 @@ class TestTheDemoKeepsWorking(TransactionCase):
         while holiday.weekday() > 3:  # a Monday to Thursday, with a working day after
             holiday += timedelta(days=1)
         company = self.env.ref("base.main_company")
-        tz = company.resource_calendar_id.tz or "UTC"
+        tz = company.tz or "UTC"
         start = fields.Datetime.to_datetime(fields.Date.to_string(holiday))
         self.env["resource.calendar.leaves"].with_company(company).create(
             {
@@ -314,7 +392,7 @@ class TestTheDemoKeepsWorking(TransactionCase):
 
     @staticmethod
     def _utc(local, tz):
-        return timezone(tz).localize(local).astimezone(utc).replace(tzinfo=None)
+        return local.replace(tzinfo=ZoneInfo(tz)).astimezone(UTC).replace(tzinfo=None)
 
 
 @tagged("post_install", "-at_install", "rfid_demo", "rfid_demo_vending")
@@ -368,7 +446,7 @@ class TestTheDemoShowsTheVendingMachine(TransactionCase):
     def _simulate_the_last_day_again(self):
         since = fields.Datetime.now() - timedelta(hours=26)
         for mark in (SIMULATED_UNTIL, ALSO_SIMULATED_UNTIL):
-            self.params.set_param(mark, fields.Datetime.to_string(since))
+            self.params.set_str(mark, fields.Datetime.to_string(since))
         self._sales(since).unlink()
         self.Demo._cron_simulate()
         return since
@@ -395,7 +473,7 @@ class TestTheDemoShowsTheVendingMachine(TransactionCase):
         because the machine arrived.
         """
         an_hour_ago = fields.Datetime.now() - timedelta(hours=1)
-        self.params.set_param(SIMULATED_UNTIL, fields.Datetime.to_string(an_hour_ago))
+        self.params.set_str(SIMULATED_UNTIL, fields.Datetime.to_string(an_hour_ago))
         self.params.search([("key", "=", ALSO_SIMULATED_UNTIL)]).unlink()
         self._sales(self.weeks_ago).unlink()
         staff_passages = [
@@ -637,7 +715,7 @@ class _TheDemoLoginIsACustomerOfTheServices:
         """
         earlier = fields.Datetime.now() - timedelta(minutes=15)
         for mark in (SIMULATED_UNTIL, ALSO_SIMULATED_UNTIL):
-            self.params.set_param(mark, fields.Datetime.to_string(earlier))
+            self.params.set_str(mark, fields.Datetime.to_string(earlier))
         self.Demo._cron_simulate()
 
     def _next_sale_number(self):
@@ -669,7 +747,7 @@ class _TheDemoLoginIsACustomerOfTheServices:
         self.badge.active = badge_awake
         since = fields.Datetime.now() - back - timedelta(days=5)
         for mark in (SIMULATED_UNTIL, ALSO_SIMULATED_UNTIL):
-            self.params.set_param(mark, fields.Datetime.to_string(since))
+            self.params.set_str(mark, fields.Datetime.to_string(since))
         return service, since
 
     def _passages(self, since, way=None):
@@ -899,7 +977,7 @@ class TestTheDemoLoginHasAServiceRunning(
         )
         listed = self._in_the_portal()
         since = fields.Datetime.now() - timedelta(hours=26)
-        self.params.set_param(SIMULATED_UNTIL, fields.Datetime.to_string(since))
+        self.params.set_str(SIMULATED_UNTIL, fields.Datetime.to_string(since))
         staff = [("employee_id", "!=", False), ("event_time", ">", since)]
         self.env["hr.rfid.event.user"].search(staff).unlink()
 
@@ -910,7 +988,7 @@ class TestTheDemoLoginHasAServiceRunning(
         self.assertEqual(self._in_the_portal(), listed, "the till refused")
         self.assertTrue(self.env["hr.rfid.event.user"].search_count(staff))
         self.assertGreater(
-            fields.Datetime.to_datetime(self.params.get_param(SIMULATED_UNTIL)), since
+            fields.Datetime.to_datetime(self.params.get_str(SIMULATED_UNTIL)), since
         )
 
     def test_a_service_cancelled_the_moment_it_was_sold_is_sold_again(self):
@@ -927,7 +1005,7 @@ class TestTheDemoLoginHasAServiceRunning(
 
             self.assertEqual(len(self._running()), 1)
             self.assertEqual(
-                fields.Datetime.to_datetime(self.params.get_param(SIMULATED_UNTIL)),
+                fields.Datetime.to_datetime(self.params.get_str(SIMULATED_UNTIL)),
                 fields.Datetime.now(),
                 "the task went on to its end",
             )

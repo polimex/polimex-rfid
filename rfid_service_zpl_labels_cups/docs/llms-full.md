@@ -2,8 +2,8 @@
 id: rfid_service_zpl_labels_cups
 title: Services ZPL Labels - CUPS Integration
 module: rfid_service_zpl_labels_cups
-module_version: 19.0.0.1.4
-odoo_version: '19.0'
+module_version: 20.0.0.1.4
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: "\n        Replace direct ZPL printing with CUPS queue management\n    "
-last_updated: '2026-11-23'
-source_digest: sha256:cf4b2315f2343cf27376b22065df82a57743f015326afa62a8f8f2a5638f8065
+last_updated: '2027-01-02'
+source_digest: sha256:6a90269c479220759e60ee46bbc16d2b7f9fff7f9ed98565d82b766a9f3ac048
 depends:
 - rfid_service_zpl_labels
 - base_report_to_label_printer
@@ -70,7 +70,7 @@ chunking:
 ---
 
 
-# Services ZPL Labels - CUPS Integration - `rfid_service_zpl_labels_cups` v19.0.0.1.4
+# Services ZPL Labels - CUPS Integration - `rfid_service_zpl_labels_cups` v20.0.0.1.4
 
 
         Replace direct ZPL printing with CUPS queue management
@@ -84,7 +84,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_service_zpl_labels_cups`
-- **Version**: `19.0.0.1.4`
+- **Version**: `20.0.0.1.4`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -145,6 +145,12 @@ When both `rfid_service_zpl_labels` and `base_report_to_label_printer` are insta
    - Settings → Technical → Printing → Printers
    - Update printers from server
    - Each user sets their default label printer in preferences
+
+##### Usage
+
+1. Choose a label printer in your user preferences.
+2. Print the label of a service as before: it goes to the queue of that printer.
+3. Use the **Test CUPS Printer** button of a service to check the printer.
 
 ##### Technical Details
 
@@ -350,7 +356,7 @@ Visual assets shipped with the module.
 
 
 ## FAQ & Troubleshooting <a id='faq'></a>
-Entries derived from the module's own code comments and bug-fix commit history.
+Candidate entries collected automatically from the module's own code comments and bug-fix commit history. Nobody has reviewed them: treat each as a lead to check, not as a confirmed problem of the module.
 
 ### From `git_log` (3)
 
@@ -370,6 +376,6 @@ Commit `d04571ed69` (2025-10-07): Fix label printer selection to respect user pr
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_service_zpl_labels_cups`
-- Source digest: `sha256:cf4b2315f2343cf27376b22065df82a57743f015326afa62a8f8f2a5638f8065`
-- Generated at: `2026-11-23T10:04:54+00:00`
+- Source digest: `sha256:6a90269c479220759e60ee46bbc16d2b7f9fff7f9ed98565d82b766a9f3ac048`
+- Generated at: `2027-01-02T00:10:06+00:00`
 - Generator: `polimex_module_knowledge`

@@ -18,7 +18,7 @@
                     <group>
                         <group string="Personal Note" name="note">
                             <field name="employee_id" readonly="shown_at" invisible="contact_id" required="not contact_id" options="{'no_create': True}"/>
-                            <field name="contact_id" readonly="shown_at" invisible="employee_id" required="not employee_id" options="{'no_create': True}" domain="[('is_company', '=', False), ('employee', '=', False)]"/>
+                            <field name="contact_id" readonly="shown_at" invisible="employee_id" required="not employee_id" options="{'no_create': True}"/>
                             <field name="text" readonly="shown_at" placeholder="e.g. You have a parcel at the reception"/>
                             <field name="valid_until" readonly="shown_at" placeholder="Until it is shown"/>
                             <field name="company_id" groups="base.group_multi_company"/>

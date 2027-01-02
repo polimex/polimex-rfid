@@ -8,7 +8,7 @@ audience:
 summary: 'A demo company that keeps working: passages, attendance, lateness and overtime for the RFID
   set, day after day'
 last_updated: '2027-01-01'
-source_digest: sha256:55e44a901b670431c83fce600e18f65f4cf413b224e8f751981006737d38ca47
+source_digest: sha256:92616a6307de433ee688409e887914973431c028bdcd3b624eee64136d0f3b3b
 companion_doc: llms-full.md
 ---
 

@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-05 16:23+0000\n"
-"PO-Revision-Date: 2026-03-06 17:12\n"
+"PO-Revision-Date: 2027-01-02 00:48\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: it\n"
@@ -24,17 +24,17 @@ msgstr "Gruppi del sistema di allarme"
 #. module: hr_rfid_refresh_views
 #: model:ir.model,name:hr_rfid_refresh_views.model_hr_rfid_command
 msgid "Command to controller"
-msgstr "Comando al controllore"
+msgstr "Comando al controller"
 
 #. module: hr_rfid_refresh_views
 #: model:ir.model,name:hr_rfid_refresh_views.model_hr_rfid_ctrl
 msgid "Controller"
-msgstr "Controllore"
+msgstr "Controller"
 
 #. module: hr_rfid_refresh_views
 #: model:ir.model,name:hr_rfid_refresh_views.model_hr_rfid_ctrl_alarm
 msgid "Controller Alarm Lines"
-msgstr "Linee di allarme del controllore"
+msgstr "Linee di Allarme del Controller"
 
 #. module: hr_rfid_refresh_views
 #: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_hr_rfid_command__display_name
@@ -55,7 +55,7 @@ msgstr "Porta"
 #. module: hr_rfid_refresh_views
 #: model:ir.model,name:hr_rfid_refresh_views.model_hr_rfid_event
 msgid "Helper for RFID Events"
-msgstr "Helper per eventi RFID"
+msgstr "Helper per gli eventi RFID"
 
 #. module: hr_rfid_refresh_views
 #: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_hr_rfid_command__id
@@ -72,3 +72,13 @@ msgstr "ID"
 #: model:ir.model,name:hr_rfid_refresh_views.model_hr_rfid_webstack
 msgid "Module"
 msgstr "Modulo"
+
+#. module: hr_rfid_refresh_views
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_refresh_views
+msgid "RFID Refresh Views"
+msgstr "Aggiornamento viste RFID"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_refresh_views
+msgid "Refresh RFID views"
+msgstr "Aggiorna le viste RFID"

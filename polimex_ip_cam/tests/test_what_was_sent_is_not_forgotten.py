@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import ConcurrencyError
-from odoo.service.model import retrying
+from odoo.http.retrying import retrying
 from odoo.tests.common import tagged
 
 from odoo.addons.polimex_ip_cam.models.cctv_camera_command import SENT_BY_THE_CALLER
@@ -137,7 +137,7 @@ class TestTheCameraReportsMeanwhile(TwoPeopleCase):
             if len(pressed) == 1:
                 raise ConcurrencyError("somebody else pressed as well")
 
-        with self._another() as env, patch("odoo.service.model.time.sleep"):
+        with self._another() as env, patch("time.sleep"):
             retrying(partial(press, env["cctv.camera"].browse(self.camera_id)), env)
 
         self.assertEqual(len(pressed), 2)

@@ -4,16 +4,16 @@
         <div class="row d-flex g-0 h-lg-100 bg-white">
             <div class="o_display_main col-lg-8 col-xl-9 position-relative d-flex flex-column h-lg-100 overflow-lg-auto">
                 <div class="d-flex flex-column flex-grow-1 justify-content-between gap-5 p-3 text-white fs-2"
-                     t-attf-style="background-image: linear-gradient(#{bgColor}, #{bgColor}), url('#{manageDisplayUrl}/background')">
+                     t-attf-style="background-image: linear-gradient(#{this.bgColor}, #{this.bgColor}), url('#{this.manageDisplayUrl}/background')">
                     <span class="position-absolute top-0 start-0 w-100 h-100 bg-gradient"/>
                     <div class="o_room_top position-relative text-end">
                         <DisplayTime/>
                     </div>
                     <div class="position-relative d-flex flex-fill flex-column align-items-center justify-content-around gap-3 w-100">
-                        <t t-if="!state.currentSession">
-                            <div t-if="announcements" class="o_display_announcements w-100" t-out="announcements"/>
+                        <t t-if="!this.state.currentSession">
+                            <div t-if="this.announcements" class="o_display_announcements w-100" t-out="this.announcements"/>
                             <div t-else="" class="d-flex flex-column align-items-center">
-                                <i class="fa fa-check-circle fa-3x"/>
+                                <i class="oi oi-3x oi-filled" data-icon="check_circle"/>
                                 <h1 class="mb-0 text-uppercase fw-bold display-3 text-white smooth-color-animate">
                                     Discussions
                                 </h1>
@@ -21,53 +21,53 @@
                             </div>
                         </t>
                         <t t-else="">
-                            <t t-if="!state.currentSessionVoteEnded">
+                            <t t-if="!this.state.currentSessionVoteEnded">
                                 <div class="d-flex flex-column align-items-center">
                                     <h3 class="mb-0 text-white">Please vote on</h3>
-                                    <h1 t-out="state.currentSession.name"
+                                    <h1 t-out="this.state.currentSession.name"
                                         class="mb-0 text-center text-uppercase fw-bold display-3 text-white opacity-75"/>
                                     <br/>
                                     <h1 class="text-white fw-bold">
                                         Yes:
-                                        <span t-out="state.currentSession.vote_yes"/>
+                                        <span t-out="this.state.currentSession.vote_yes"/>
                                         <br/>
                                         No:
-                                        <span t-out="state.currentSession.vote_no"/>
+                                        <span t-out="this.state.currentSession.vote_no"/>
                                         <br/>
                                         Abstain:
-                                        <span t-out="state.currentSession.vote_abstain"/>
+                                        <span t-out="this.state.currentSession.vote_abstain"/>
                                         <br/>
                                         Total votes:
-                                        <span t-out="state.currentSession.vote_total"/>
+                                        <span t-out="this.state.currentSession.vote_total"/>
                                     </h1>
                                     <SessionRemainingTime
-                                            currentSession="state.currentSession"
-                                            onVotingEnd.bind="onVotingEnd"
+                                            currentSession="this.state.currentSession"
+                                            onVotingEnd.bind="this.onVotingEnd"
                                     />
                                 </div>
                             </t>
                             <t t-else="">
                                 <div class="d-flex flex-column align-items-center">
                                     <h3 class="mb-0 text-white">Voting ended for</h3>
-                                    <h1 t-out="state.currentSession.name"
+                                    <h1 t-out="this.state.currentSession.name"
                                         class="mb-0 text-center text-uppercase fw-bold display-3 text-white opacity-75"/>
                                     <br/>
                                     <h1 class="text-white fw-bold">
                                         Yes:
-                                        <span t-out="state.currentSession.vote_yes"/>
+                                        <span t-out="this.state.currentSession.vote_yes"/>
                                         <br/>
                                         No:
-                                        <span t-out="state.currentSession.vote_no"/>
+                                        <span t-out="this.state.currentSession.vote_no"/>
                                         <br/>
                                         Abstain:
-                                        <span t-out="state.currentSession.vote_abstain"/>
+                                        <span t-out="this.state.currentSession.vote_abstain"/>
                                         <br/>
                                         Total votes:
-                                        <span t-out="state.currentSession.vote_total"/>
+                                        <span t-out="this.state.currentSession.vote_total"/>
                                     </h1>
                                     <SessionVoteResult
-                                            currentSession="state.currentSession"
-                                            onVoteResultEnd.bind="onVoteResultEnd"
+                                            currentSession="this.state.currentSession"
+                                            onVoteResultEnd.bind="this.onVoteResultEnd"
                                     />
                                 </div>
                             </t>
@@ -75,11 +75,11 @@
                         <div class="d-flex flex-column flex-xl-row gap-4">
                             <!--                            <button t-if="!state.currentSession and !state.scheduleBookingQuickCreate" class="btn btn-light btn-lg d-flex justify-content-between align-items-center gap-3 rounded-pill py-lg-3 px-3 px-lg-5" t-on-click="() => this.state.scheduleBookingQuickCreate = true">-->
                             <!--                                Book now-->
-                            <!--                                <i class="fa fa-plus-circle"/>-->
+                            <!--                                <i class="oi oi-filled" data-icon="add_circle"/>-->
                             <!--                            </button>-->
                             <!--                            <button class="btn btn-lg d-flex justify-content-between align-items-center gap-3 rounded-pill py-lg-3 px-3 px-lg-5" t-att-class="state.currentSession ? 'btn-light' : 'btn-dark'" t-on-click="() => this.state.scheduleBooking = true">-->
                             <!--                                Schedule Booking-->
-                            <!--                                <i class="fa fa-clock-o"/>-->
+                            <!--                                <i class="oi" data-icon="schedule"/>-->
                             <!--                            </button>-->
                         </div>
                     </div>
@@ -102,21 +102,21 @@
         <div class="position-lg-absolute top-0 start-0 end-0 bottom-0 d-flex flex-column justify-content-between h-100 p-3 overflow-auto">
             <!-- todo: check rtl -->
             <div class="my-2 border-bottom">
-                <h4 t-out="props.name"/>
-                <h6 t-out="props.company_name"/>
+                <h4 t-out="this.props.name"/>
+                <h6 t-out="this.props.company_name"/>
             </div>
-            <div t-if="state.sessions.length === 0"
+            <div t-if="this.state.sessions.length === 0"
                  class="d-flex justify-content-center flex-column flex-fill py-3 text-center">
                 <h5>No scheduled voting sessions</h5>
                 <span class="text-muted">There are currently no voting sessions scheduled.</span>
             </div>
             <div t-else="" class="flex-fill pt-1">
-                <h6 class="mt-3 text-capitalize" t-out="state.currentDate.toRelativeCalendar()"/>
+                <h6 class="mt-3 text-capitalize" t-out="this.state.currentDate.toRelativeCalendar()"/>
                 <div class="list-group">
-                    <t t-foreach="state.sessions" t-as="session" t-key="session.id">
+                    <t t-foreach="this.state.sessions" t-as="session" t-key="session.id">
                         <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-start cursor-pointer"
                              t-att-class="[
-                                    state.currentSession?.id === session.id ? 'active' : '',
+                                    this.state.currentSession?.id === session.id ? 'active' : '',
                                     session.state === 'closed' || session.state === 'revoted' ? 'bg-success' : '',
                                     session.state === 'open' ? 'bg-warning' : '',
                                     session.state === 'draft' ? '' : ''
@@ -128,7 +128,7 @@
                                 </div>
                                 <div class="smaller" t-if="session.state === 'closed'">
                                     Result:
-                                    <span t-out="finalVoteLabel(session.final_vote)" class="text-uppercase"/>
+                                    <span t-out="this.finalVoteLabel(session.final_vote)" class="text-uppercase"/>
                                     <br/>
                                     Yes:
                                     <span t-out="session.vote_yes"/>
@@ -140,9 +140,9 @@
                                     <span t-out="session.vote_total"/>
                                 </div>
                             </div>
-                            <i class="fa fa-check-circle fa-2x text-white" t-if="session.state === 'closed'"/>
-                            <i class="fa fa-hourglass-start fa-2x text-white " t-if="session.state === 'open'"/>
-                            <i class="fa fa-pencil-square-o fa-2x text-muted" t-if="session.state === 'draft'"/>
+                            <i class="oi oi-2x oi-filled text-white" data-icon="check_circle" t-if="session.state === 'closed'"/>
+                            <i class="oi oi-2x text-white" data-icon="hourglass_top" t-if="session.state === 'open'"/>
+                            <i class="oi oi-2x text-muted" data-icon="edit_square" t-if="session.state === 'draft'"/>
                         </div>
                     </t>
                 </div>

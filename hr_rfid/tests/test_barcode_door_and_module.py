@@ -139,7 +139,7 @@ class ManagedCase(BarcodeCase):
             with (
                 self.subTest(shared=bool(shared)),
                 mute_logger(
-                    "odoo.addons.base.models.ir_rule",
+                    "odoo.addons.base.models.ir_access",
                     "odoo.addons.base.models.ir_model",
                 ),
                 self.assertRaises(AccessError),

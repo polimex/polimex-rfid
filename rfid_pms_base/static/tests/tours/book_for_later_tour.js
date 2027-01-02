@@ -19,7 +19,7 @@ const fillIn = (field, days) => [
 ];
 
 /**
- * "Guest Still In" is in "Room 101" for five days. The receptionist opens a
+ * "Guest Still In" is in "Room T-101" for five days. The receptionist opens a
  * reservation for the next guest, who comes in two days, and reads whose stay
  * ends earlier because of it. Runs at a desk's and at a phone's width.
  */
@@ -27,7 +27,7 @@ registry.category("web_tour.tours").add("rfid_pms_base_book_for_later", {
     steps: () => [
         {
             content: "New reservation for the room",
-            trigger: ".o_kanban_record:contains(Room 101) button:contains(New)",
+            trigger: ".o_kanban_record:contains(Room T-101) button:contains(New)",
             run: "click",
         },
         {
@@ -44,25 +44,25 @@ registry.category("web_tour.tours").add("rfid_pms_base_book_for_later", {
         },
         {
             content: "The result names the guest whose stay became shorter",
-            trigger: ".o_notification:contains(Guest Still In):contains(Room 101)",
+            trigger: ".o_notification:contains(Guest Still In):contains(Room T-101)",
         },
         {
             content: "The form is closed",
             // The checklist above the rooms has a hidden .modal of its own.
-            trigger: "body:not(:has(.o_dialog)) .o_kanban_record:contains(Room 101)",
+            trigger: "body:not(:has(.o_dialog)) .o_kanban_record:contains(Room T-101)",
         },
     ],
 });
 
 /**
- * Somebody is in "Room 101", and "R-Comes-Later" is booked after them. The
+ * Somebody is in "Room T-101", and "R-Comes-Later" is booked after them. The
  * receptionist encodes one more card for the later reservation.
  */
 registry.category("web_tour.tours").add("rfid_pms_base_add_to_a_later_reservation", {
     steps: () => [
         {
             content: "One more card for the room",
-            trigger: ".o_kanban_record:contains(Room 101) button:contains(Add)",
+            trigger: ".o_kanban_record:contains(Room T-101) button:contains(Add)",
             run: "click",
         },
         {
@@ -99,7 +99,7 @@ registry.category("web_tour.tours").add("rfid_pms_base_add_to_a_later_reservatio
         },
         {
             content: "The form is closed",
-            trigger: "body:not(:has(.o_dialog)) .o_kanban_record:contains(Room 101)",
+            trigger: "body:not(:has(.o_dialog)) .o_kanban_record:contains(Room T-101)",
         },
     ],
 });

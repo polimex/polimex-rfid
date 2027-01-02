@@ -914,12 +914,12 @@ msgstr ""
 msgid "schoolsafety.online"
 msgstr "schoolsafety.online"
 
-#. module: base
+#. module: hr_rfid_old_cloud_import
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_old_cloud_import
 msgid "RFID Polimex Old Cloud Import"
 msgstr "RFID Polimex Импорт от стара облачна система"
 
-#. module: base
+#. module: hr_rfid_old_cloud_import
 #: model:ir.module.module,summary:base.module_hr_rfid_old_cloud_import
 msgid ""
 "Import access control data from my.polimex.online and schoolsafety.online"

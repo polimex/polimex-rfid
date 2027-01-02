@@ -276,7 +276,8 @@ class TestTheCloudImportTour(HttpCase):
         bring them in."""
         cloud = OldCloud(self)
         self.env["hr.department"].create({"name": "Old people"})
-        self.env["res.partner"].create({"name": "Old company", "is_company": True})
+        self.env["res.partner"].create({"name": "Old company"})
+        self.env["res.lang"]._activate_lang("en_US")
         new_test_user(
             self.env,
             login="cloud_tour",

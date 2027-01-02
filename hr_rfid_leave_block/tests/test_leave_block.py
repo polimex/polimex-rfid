@@ -13,8 +13,7 @@ from datetime import date, timedelta
 from freezegun import freeze_time
 
 from odoo import fields
-from odoo.tests import tagged
-from odoo.tests.common import Form, TransactionCase
+from odoo.tests import Form, TransactionCase, tagged
 
 from odoo.addons.hr_rfid.tests.hardware import one_door, run_post_migration
 
@@ -38,8 +37,8 @@ class TestRfidLeaveBlock(TransactionCase):
         )
         cls.card_type = cls.env.ref("hr_rfid.hr_rfid_card_type_def")
         # A type without allocation is the simplest to approve in a test.
-        cls.leave_type = cls.env["hr.leave.type"].search(
-            [("requires_allocation", "=", False)], limit=1
+        cls.leave_type = cls.env["hr.work.entry.type"].search(
+            [("requires_allocation", "=", False), ("count_as", "=", "absence")], limit=1
         )
         cls.Card = cls.env["hr.rfid.card"]
         cls.Block = cls.env["hr.rfid.leave.block"]
@@ -61,7 +60,7 @@ class TestRfidLeaveBlock(TransactionCase):
         return self.env["hr.leave"].create(
             {
                 "employee_id": self.employee.id,
-                "holiday_status_id": self.leave_type.id,
+                "work_entry_type_id": self.leave_type.id,
                 "request_date_from": start,
                 "request_date_to": start + timedelta(days=length),
             }
@@ -152,7 +151,7 @@ class TestRfidLeaveBlock(TransactionCase):
             self.assertFalse(card.stopped_by)
             self._approve(leave)
             self.assertEqual(
-                leave.rfid_block_ids.blocked_card_ids, self.Card.union(*working)
+                leave.rfid_block_ids.blocked_card_ids, self.Card.union(working)
             )
         with freeze_time(begins + timedelta(minutes=1)):
             self.Card.do_cron_jobs()

@@ -3,8 +3,9 @@
 import {describe, expect, test} from "@odoo/hoot";
 import {advanceTime, animationFrame} from "@odoo/hoot-mock";
 import {serializeDateTime} from "@web/core/l10n/dates";
+import {BusPlugin} from "@bus/services/bus_plugin";
 import {defineMailModels} from "@mail/../tests/mail_test_helpers";
-import {makeMockEnv, mockService, mountWithCleanup, onRpc} from "@web/../tests/web_test_helpers";
+import {makeTestApp, mountWithCleanup, onRpc, patchWithCleanup} from "@web/../tests/web_test_helpers";
 import {finalVoteLabel} from "@hr_rfid_vertical_elections/display/final_vote";
 import {DisplayView} from "@hr_rfid_vertical_elections/display/display_view/display_view";
 
@@ -24,11 +25,12 @@ const baseProps = {
 /** What the server sends to the screen is handed over with `send`. */
 function mockBusService() {
     const handlers = {};
-    mockService("bus_service", {
+    patchWithCleanup(BusPlugin.prototype, {
         addChannel() {},
         deleteChannel() {},
         subscribe(name, handler) {
             handlers[name] = handler;
+            return () => {};
         },
         unsubscribe() {},
     });
@@ -153,7 +155,7 @@ test("the side list tells the outcome in words", async () => {
 });
 
 test("the outcome is a word of the language and not the value of the field", async () => {
-    await makeMockEnv();
+    await makeTestApp();
 
     expect(String(finalVoteLabel("yes"))).toBe("Yes");
     expect(String(finalVoteLabel("no"))).toBe("No");

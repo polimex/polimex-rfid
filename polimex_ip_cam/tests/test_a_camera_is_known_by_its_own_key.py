@@ -104,7 +104,7 @@ class TestTheKeyOfACamera(TransactionCase):
             "UPDATE cctv_camera SET event_secret = NULL WHERE id IN %s",
             [tuple(both.ids)],
         )
-        both._init_column("event_secret")
+        both._init_event_secret()
         self.env.invalidate_all()
         self.assertTrue(all(both.mapped("event_secret")))
         self.assertNotEqual(self.camera.event_secret, other.event_secret)
@@ -114,7 +114,7 @@ class TestTheKeyOfACamera(TransactionCase):
         self.env.cr.execute(
             "UPDATE cctv_camera SET active = NULL WHERE id = %s", [self.camera.id]
         )
-        self.camera._init_column("active")
+        self.camera._fields["active"]._init_column_data(self.camera)
         self.env.invalidate_all()
         self.assertTrue(self.camera.active)
 
@@ -414,7 +414,7 @@ class TestWhatACameraSendsIsAccepted(HttpCase):
     def test_switching_the_address_check_off_does_not_undo_the_key(self):
         """The check is switched off for cameras whose address is not seen;
         one that has shown its key does not need that."""
-        self.env["ir.config_parameter"].sudo().set_param(
+        self.env["ir.config_parameter"].sudo().set_str(
             "polimex_ip_cam.anpr_verify_source_ip", "0"
         )
         self.assertTrue(

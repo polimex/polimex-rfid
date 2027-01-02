@@ -71,7 +71,7 @@
          'validate' and the cards stop at once. -->
     <record id="demo_lb_leave_al" model="hr.leave">
         <field name="name">RFID access block demo - approved absence</field>
-        <field name="holiday_status_id" ref="hr_holidays.leave_type_sick_time_off"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_sick_leave"/>
         <field name="employee_id" ref="demo_lb_employee_nora"/>
         <field name="request_date_from" eval="(datetime.today().date() - relativedelta(days=3))"/>
         <field name="request_date_to" eval="(datetime.today().date() + relativedelta(days=4))"/>
@@ -85,7 +85,7 @@
          (his card comes back). -->
     <record id="demo_lb_leave_qdp" model="hr.leave">
         <field name="name">RFID access block demo - refused absence</field>
-        <field name="holiday_status_id" ref="hr_holidays.leave_type_sick_time_off"/>
+        <field name="work_entry_type_id" ref="hr_work_entry.generic_work_entry_type_sick_leave"/>
         <field name="employee_id" ref="demo_lb_employee_owen"/>
         <field name="request_date_from" eval="(datetime.today().date() - relativedelta(days=3))"/>
         <field name="request_date_to" eval="(datetime.today().date() + relativedelta(days=1))"/>

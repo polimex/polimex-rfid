@@ -6,7 +6,7 @@ The company rules used the strict form [('company_id', 'in', company_ids)]
 (or its dotted variants), which hides every global / shared record - and
 every record whose company chain ends in NULL - from all non-superusers.
 
-Fixed forms under test (security/hr_rfid_multi_company.xml):
+Fixed forms under test (security/ir.access.csv):
 - hr.rfid.workcode      [('company_id', 'in', company_ids + [False])]
 - hr.rfid.door          [('company_id', 'in', company_ids + [False])]
                         (door.company_id is a stored compute that yields
@@ -389,6 +389,10 @@ class TestOrphanUserEventVisibility(RFIDAppCase):
         cls.env.cr.execute(
             "ALTER TABLE hr_rfid_event_user"
             " ALTER COLUMN reader_id DROP NOT NULL")
+        # What Odoo finds out by itself when such a database is opened.
+        reader_field = cls.env['hr.rfid.event.user']._fields['reader_id']
+        cls.registry.not_null_fields.discard(reader_field)
+        cls.addClassCleanup(cls.registry.not_null_fields.add, reader_field)
         cls.env.cr.execute(
             """INSERT INTO hr_rfid_event_user
                    (event_time, event_action,

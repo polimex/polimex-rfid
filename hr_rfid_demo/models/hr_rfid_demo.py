@@ -16,6 +16,7 @@ ours having ever been reached by a real device, and nothing is simulated.
 import logging
 import random
 from datetime import datetime, time, timedelta
+from itertools import pairwise
 from zoneinfo import ZoneInfo
 
 from psycopg2 import errors as pgerrors
@@ -193,7 +194,7 @@ class HrRfidDemo(models.AbstractModel):
         self._demo_hourly_costs()
         self._demo_answer_commands(webstack)
         for mark in (SIMULATED_UNTIL, ALSO_SIMULATED_UNTIL):
-            params.set_param(mark, fields.Datetime.to_string(until))
+            params.set_str(mark, fields.Datetime.to_string(until))
         _logger.info(
             "RFID demo: %d reports and %d sensor readings simulated from %s to %s",
             reported,
@@ -206,7 +207,7 @@ class HrRfidDemo(models.AbstractModel):
     @api.model
     def _demo_simulated_until(self, mark, until):
         """Where a part of the demo has got to; its first run starts weeks back."""
-        reached = self.env["ir.config_parameter"].sudo().get_param(mark)
+        reached = self.env["ir.config_parameter"].sudo().get_str(mark)
         if reached:
             return fields.Datetime.to_datetime(reached)
         return until - timedelta(days=BACKFILL_DAYS)
@@ -473,16 +474,22 @@ class HrRfidDemo(models.AbstractModel):
     def _demo_working_day(self, rng, at, employee, weekday, entrance, inner):
         """A day by the person's own schedule, with its usual deviations."""
         # The person's own working hours that day: when it begins, the break,
-        # when it ends. A day the schedule does not have is a day off.
-        lines = employee.resource_calendar_id.attendance_ids.filtered(
-            lambda line: line.dayofweek == str(weekday) and not line.week_type
-        )
-        work = lines.filtered(lambda line: line.day_period != "lunch")
+        # when it ends. A day the schedule does not have is a day off, and so is
+        # one that says how long the work is and not when it begins.
+        work = employee.resource_calendar_id.attendance_ids.filtered(
+            lambda line: line.dayofweek == str(weekday)
+            and not line.date
+            and not line.duration_based
+        ).sorted("hour_from")
         if not work:
             return []
         start = min(work.mapped("hour_from"))
         end = max(work.mapped("hour_to"))
-        breaks = lines.filtered(lambda line: line.day_period == "lunch")
+        breaks = [
+            before.hour_to
+            for before, after in pairwise(work)
+            if after.hour_from > before.hour_to
+        ]
         if rng.random() < 0.04:
             return []  # did not come in: core's absence detection has its day
         # An ordinary day stays inside the thresholds a department ignores
@@ -504,7 +511,7 @@ class HrRfidDemo(models.AbstractModel):
             leaving = at(end, rng.randint(0, 10))
         passages = [(arrival, entrance, WAY_IN, GRANTED)]
         if breaks and rng.random() < 0.5:
-            lunch = at(breaks[0].hour_from, rng.randint(0, 15))
+            lunch = at(breaks[0], rng.randint(0, 15))
             passages += [
                 (lunch, entrance, WAY_OUT, GRANTED),
                 (
@@ -982,7 +989,7 @@ class HrEmployee(models.Model):
             start,
             stop,
             self.resource_id,
-            domain=[("time_type", "=", "leave"), ("resource_id", "=", False)],
+            domain=[("count_as", "=", "absence"), ("resource_id", "=", False)],
         )
         return bool(holidays)
 

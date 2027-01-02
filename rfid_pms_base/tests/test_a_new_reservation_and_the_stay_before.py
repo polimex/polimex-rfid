@@ -57,7 +57,9 @@ class TestTheNextGuestComesLater(_TheStayBefore):
         self.assertTrue(card.active)
         self.assertFalse(card.stopped_by)
         self.assertEqual(card.door_rel_ids.door_id, self.room.door_id)
-        self._told(guest.name, "Room 101", self._on_the_receptions_clock(self._day(2)))
+        self._told(
+            guest.name, "Room T-101", self._on_the_receptions_clock(self._day(2))
+        )
 
     def test_on_the_day_the_room_goes_to_the_next_guest(self):
         self._encode(self.room, end=5)
@@ -149,7 +151,7 @@ class TestTheNextGuestIsHere(_TheStayBefore):
 
         self.assertFalse(guest.hr_rfid_access_group_ids)
         self.assertFalse(self._card().active)
-        self._told(guest.name, "Room 101")
+        self._told(guest.name, "Room T-101")
 
     def test_after_a_stay_that_is_over_nothing_is_said(self):
         """NEGATIVE."""

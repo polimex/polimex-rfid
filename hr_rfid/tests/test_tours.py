@@ -25,7 +25,7 @@ class TestHrRfidTours(HttpCase):
         # Hardware seed used by the AG-add-door tour.
         cls.webstack = cls.env["hr.rfid.webstack"].create({
             "name": "AGTour Stack",
-            "serial": "AGTOUR00001",
+            "serial": "AGTOUR",
             "company_id": cls.company.id,
             "available": "a",
             "tz": "Europe/Sofia",
@@ -90,25 +90,25 @@ class TestHrRfidTours(HttpCase):
     def test_add_webstack_tour(self):
         """Process 1: admin registers a brand-new RFID module."""
         before = self.env["hr.rfid.webstack"].search_count([
-            ("serial", "=", "TOURWS9000042"),
+            ("serial", "=", "900042"),
         ])
         self.start_tour(
-            "/odoo/action-hr_rfid.hr_rfid_webstack_action",
+            "/odoo/action-hr_rfid.hr_rfid_webstack_manual_create_action",
             "hr_rfid_add_webstack_tour",
             login="admin",
         )
         after = self.env["hr.rfid.webstack"].search_count([
-            ("serial", "=", "TOURWS9000042"),
+            ("serial", "=", "900042"),
         ])
         self.assertEqual(
             after, before + 1,
             "The webstack tour should create exactly one hr.rfid.webstack",
         )
         new_ws = self.env["hr.rfid.webstack"].search([
-            ("serial", "=", "TOURWS9000042"),
+            ("serial", "=", "900042"),
         ], limit=1)
         # The wizard's onchange seeds a friendly name from the serial.
-        self.assertIn("TOURWS9000042", new_ws.name)
+        self.assertIn("900042", new_ws.name)
         self.assertTrue(new_ws.active)
 
     def test_realtime_channel_tour(self):
@@ -147,9 +147,7 @@ class TestHrRfidTours(HttpCase):
         identity = self.env["polimex.ws.identity"].search([
             ("endpoint_id", "=", module.endpoint_id.id),
         ])
-        new_test_user(
-            self.env, "approval_tour_officer", "hr_rfid.hr_rfid_group_officer", lang="en_US"
-        )
+        new_test_user(self.env, "approval_tour_officer", "hr_rfid.hr_rfid_group_officer", lang="en_US")
         self.start_tour(
             "/odoo/action-hr_rfid.hr_rfid_webstack_action",
             "hr_rfid_module_approval_tour",
@@ -310,9 +308,11 @@ class TestHrRfidTours(HttpCase):
             "officer", "hr_rfid.hr_rfid_view_door_open_close",
             "hr_rfid.hr_rfid_view_door_arm_disarm", "hr_rfid.hr_rfid_view_emergency_on_off")
         self._command_tours("commands", login)
+        # The siren sounded and was silenced before the controller answered: the
+        # last command takes the place of the one that waited.
         self.assertEqual(self._outputs_asked(controller), [
-            "000163", "000107", "0b0163", "630163", "0a0163"])
-        self.assertTrue(controller.siren_state)
+            "000163", "000107", "0b0163", "630163", "0a0000"])
+        self.assertFalse(controller.siren_state)
 
     def test_an_officer_is_offered_no_command_tour(self):
         """Process: without the rights the same screens offer none of it."""

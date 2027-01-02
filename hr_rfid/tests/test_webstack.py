@@ -9,7 +9,7 @@ import logging
 _logger = logging.getLogger(__name__)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_webstack')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_webstack')
 class TestWebstackCRUD(RFIDAppCase):
     """Test webstack CRUD operations."""
 
@@ -58,7 +58,7 @@ class TestWebstackCRUD(RFIDAppCase):
                             'Second webstack should have different serial')
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_webstack')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_webstack')
 class TestWebstackHeartbeat(RFIDAppCase, HttpCase):
     """Test webstack heartbeat communication."""
     _registry_readonly_enabled = False

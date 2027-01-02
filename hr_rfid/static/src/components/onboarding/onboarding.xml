@@ -8,7 +8,7 @@
         close control to use an OWL ConfirmationDialog.
     -->
     <t t-name="hr_rfid.OnboardingBanner">
-        <div t-if="state.html" class="o_onboarding_container" t-on-click="onPanelClick" t-out="state.html"/>
+        <div t-if="this.html()" class="o_onboarding_container" t-on-click="this.onPanelClick" t-out="this.html()"/>
     </t>
 
 </templates>

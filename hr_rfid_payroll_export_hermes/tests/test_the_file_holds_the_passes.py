@@ -325,7 +325,7 @@ class TestTheDaysOfTheCompany(PayrollExportCase):
         # Whoever makes the file sits in New York.
         self.env.user.tz = "America/New_York"
         self.zone_company = self.env["res.company"].create({"name": "Zone employer"})
-        self.zone_company.resource_calendar_id = False
+        self.zone_company.tz = False
 
     def _period_at(self, moment):
         profile = self.make_profile(company_id=self.zone_company.id, days_back=1)
@@ -333,7 +333,7 @@ class TestTheDaysOfTheCompany(PayrollExportCase):
             run = profile._make_run()
         return run.period_from, run.period_to
 
-    def test_without_working_hours_the_zone_of_the_company_contact(self):
+    def test_without_a_zone_of_its_own_the_zone_of_the_company_contact(self):
         self.zone_company.partner_id.tz = "Europe/Sofia"
         # 23:30 UTC on the 10th is already the 11th in Sofia, still the 10th
         # in New York.

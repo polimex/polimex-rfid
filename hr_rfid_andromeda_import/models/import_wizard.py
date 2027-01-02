@@ -204,8 +204,10 @@ class AndromedaImportWiz(models.TransientModel):
 
     default_company = fields.Many2one(
         comodel_name='res.partner',
-        default=lambda self: self.env['res.partner'].search([('is_company', '=', True)], limit=1),
-        domain=[('is_company', '=', True)],
+        default=lambda self: self.env.company.partner_id,
+        # A company without a VAT number is not ``is_company`` in Odoo 20, and the
+        # companies of the old system come without one.
+        domain=[('parent_id', '=', False)],
         help='Use this company if Contact have no Company and Department',
     )
     force_default_company = fields.Boolean(
@@ -387,7 +389,6 @@ class AndromedaImportWiz(models.TransientModel):
         if not company_id:
             company_id = self.env['res.partner'].with_context({'mail_create_nolog': True}).create([{
                 'name': user_id.c_name,
-                'is_company': True,
             }])
             self._mark_imported(company_id, source_ref)
             company_id.message_post(

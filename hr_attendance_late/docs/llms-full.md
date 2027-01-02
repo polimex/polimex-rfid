@@ -2,8 +2,8 @@
 id: hr_attendance_late
 title: Late Attendance
 module: hr_attendance_late
-module_version: 19.0.2.4.10
-odoo_version: '19.0'
+module_version: 20.0.2.4.11
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Enhances employee attendance tracking with additional work time calculations
 last_updated: '2027-01-01'
-source_digest: sha256:5345a24c29f8535dbcdf81cde9e267bb0b0605bca136a551f35eba800c4a67f3
+source_digest: sha256:661e9dc16b215cd23ea8376035ec0ab691c86006755ceebe42a9e808490ee2d9
 depends:
 - hr_attendance
 - digest
@@ -51,8 +51,8 @@ auto_install: false
 counts:
   models: 9
   views: 10
-  access_rules: 5
-  record_rules: 4
+  access_rules: 6
+  record_rules: 2
   crons: 0
   images: 2
 images:
@@ -74,7 +74,7 @@ chunking:
 ---
 
 
-# Late Attendance - `hr_attendance_late` v19.0.2.4.10
+# Late Attendance - `hr_attendance_late` v20.0.2.4.11
 
 Enhances employee attendance tracking with additional work time calculations
 
@@ -86,7 +86,7 @@ Enhances employee attendance tracking with additional work time calculations
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendance_late`
-- **Version**: `19.0.2.4.10`
+- **Version**: `20.0.2.4.11`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -136,7 +136,7 @@ Late Attendance extends Odoo's attendance system with sophisticated late arrival
 
 ##### 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - hr_attendance module
 - hr module
 - Python 3.8+
@@ -554,7 +554,7 @@ Python class `Digest` in `models/digest.py:8`.  Model.  Inherits: `digest.digest
 | `kpi_hr_rfid_att_no_show_value` | Integer | Kpi Hr Rfid Att No Show Value |  | - | Live count of scheduled employees with no attendance (no-show) during the digest window. |
 
 ### `hr.attendance` <a id='model-hr-attendance'></a>
-Python class `HrAttendance` in `models/hr_attendance.py:11`.  Model.  Inherits: `hr.attendance`.
+Python class `HrAttendance` in `models/hr_attendance.py:9`.  Model.  Inherits: `hr.attendance`.
 
 #### Notable methods
 
@@ -616,7 +616,7 @@ Python class `Department` in `models/hr_department.py:5`.  Model.  Inherits: `hr
 | `ignore_extra_time` | Float | Ignore Extra Time |  | ✓ | Times smaller than this will be ignored in the calculations on a daily basis. |
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:67`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:68`.  Model.  Inherits: `hr.employee`.
 
 #### Fields
 
@@ -664,7 +664,7 @@ Python class `HrLegalRate` in `models/hr_legal_rate.py:6`.  Model.  Description:
 
 #### Notable methods
 
-- **`_get_rate(self, code, date, company_id=None)`** - decorators: `@api.model`, `@tools.ormcache`
+- **`_get_rate(self, code, date, company_id=None)`** - decorators: `@api.model`, `@api.ormcache`
   - Return the coefficient for ``code`` effective on ``date``.
 - **`create(self, vals_list)`** - decorators: `@api.model_create_multi`
   - calls `super() `create``
@@ -721,14 +721,14 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_employee.py`
 
-- **`A_SHIFT_ON_TWO_ROWS_IS_UP_TO`** *(scalar)* = `12`  - line 21
-- **`EARLY_FOR_MIDNIGHT`** *(expression)* = `timedelta(minutes=60)`  - line 26
-- **`JUDGED_BY_THE_CLOCK`** *(scalar)* = `'stay_judged_by_the_clock'`  - line 30
-- **`ANSWERS_SO_FAR`** *(scalar)* = `'answers_about_stays_so_far'`  - line 33
+- **`A_SHIFT_ON_TWO_ROWS_IS_UP_TO`** *(scalar)* = `12`  - line 22
+- **`EARLY_FOR_MIDNIGHT`** *(expression)* = `timedelta(minutes=60)`  - line 27
+- **`JUDGED_BY_THE_CLOCK`** *(scalar)* = `'stay_judged_by_the_clock'`  - line 31
+- **`ANSWERS_SO_FAR`** *(scalar)* = `'answers_about_stays_so_far'`  - line 34
 
 ### `models/resource_calendar_leaves.py`
 
-- **`FIELDS_THAT_CHANGE_A_DAY`** *(collection)* = `('date_from', 'date_to', 'resource_id', 'calendar_id', 'company_id', 'time_type')`  - line 9
+- **`FIELDS_THAT_CHANGE_A_DAY`** *(collection)* = `('date_from', 'date_to', 'resource_id', 'calendar_id', 'company_id', 'count_as')`  - line 9
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -738,7 +738,7 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Public helpers
 
-- **`asked_once(method)`** - `models/hr_employee.py:44`
+- **`asked_once(method)`** - `models/hr_employee.py:45`
   - Answer the same question about a stay once while another is worked out.
   - effects: `with_context`
 
@@ -769,7 +769,7 @@ List of `ir.ui.view` records created or extended by this module.
   - `//group [after]`
 
 - In `resource_calendar_form_inherit`:
-  - `//field[@name='tz'] [after]`
+  - `//field[@name='reference_calendar_id'] [after]`
 
 
 
@@ -778,36 +778,27 @@ List of `ir.ui.view` records created or extended by this module.
 Who can do what. Answer access-related questions from this section.
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `hr_attendance_late.access_hr_attendance_extra` | `hr_attendance_late.model_hr_attendance_extra` | `hr_attendance.group_hr_attendance_manager` | ✓ |  |  | ✓ |
+#### `hr.attendance.extra`
 
-| `hr_attendance_late.access_hr_attendance_extra_wizard` | `hr_attendance_late.model_hr_attendance_extra_wizard` | `hr_attendance.group_hr_attendance_manager` | ✓ | ✓ | ✓ |  |
+- **Grant** to `hr_attendance.group_hr_attendance_manager`: read, delete, all records (`hr_attendance_extra_rule_officer_of_all`)
+- **Grant** to `hr_attendance.group_hr_attendance_user`: read, all records (`hr_attendance_extra_rule_officer_of_all_1`)
+- **Grant** to `hr_attendance.group_hr_attendance_officer`: read, condition `[('employee_id.attendance_manager_id', '=', user.id)]` (`hr_attendance_extra_rule_officer`)
+- **Restriction** for everyone: create, read, update, delete, condition `[ '|', ('employee_id.company_id', 'in', company_ids), ('employee_id.company_id', '=', False), ]` (`ir_rule_hr_attendance_late_multi_company`)
 
-| `hr_attendance_late.access_hr_legal_rate_user` | `hr_attendance_late.model_hr_legal_rate` | `hr_attendance.group_hr_attendance_user` | ✓ |  |  |  |
+#### `hr.attendance.extra.wizard`
 
-| `hr_attendance_late.access_hr_legal_rate_manager` | `hr_attendance_late.model_hr_legal_rate` | `hr_attendance.group_hr_attendance_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_attendance.group_hr_attendance_manager`: create, read, update, all records (`access_hr_attendance_extra_wizard`)
 
-| `hr_attendance_late.access_hr_attendance_extra_officer` | `hr_attendance_late.model_hr_attendance_extra` | `hr_attendance.group_hr_attendance_officer` | ✓ |  |  |  |
+#### `hr.legal.rate`
 
+- **Grant** to `hr_attendance.group_hr_attendance_user`: read, all records (`access_hr_legal_rate_user`)
+- **Grant** to `hr_attendance.group_hr_attendance_manager`: create, read, update, delete, all records (`access_hr_legal_rate_manager`)
+- **Restriction** for everyone: create, read, update, delete, condition `[ '|', ('company_id', 'in', company_ids), ('company_id', '=', False), ]` (`ir_rule_hr_legal_rate_multi_company`)
 
-### Record rules (ir.rule)
-
-- **`hr_attendance_extra_rule_officer_of_all`** on `model_hr_attendance_extra` - perms=`RWCD`, groups=`hr_attendance.group_hr_attendance_user`, domain=`[(1, '=', 1)]`
-- **`hr_attendance_extra_rule_officer`** on `model_hr_attendance_extra` - perms=`RWCD`, groups=`hr_attendance.group_hr_attendance_officer`, domain=`[('employee_id.attendance_manager_id', '=', user.id)]`
-- **`ir_rule_hr_attendance_late_multi_company`** on `model_hr_attendance_extra` - perms=`RWCD`, groups=`global`, domain=`[
-                '|', ('employee_id.company_id', 'in', company_ids),
-                ('employee_id.company_id', '=', False),
-                ]
-            `
-- **`ir_rule_hr_legal_rate_multi_company`** on `model_hr_legal_rate` - perms=`RWCD`, groups=`global`, domain=`[
-                '|', ('company_id', 'in', company_ids),
-                ('company_id', '=', False),
-                ]
-            `
 
 
 ## Data & Automation <a id='data'></a>
@@ -998,6 +989,6 @@ Commit `8a074b5388` (2022-05-12): fix from 14.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendance_late`
-- Source digest: `sha256:5345a24c29f8535dbcdf81cde9e267bb0b0605bca136a551f35eba800c4a67f3`
-- Generated at: `2027-01-01T17:34:13+00:00`
+- Source digest: `sha256:661e9dc16b215cd23ea8376035ec0ab691c86006755ceebe42a9e808490ee2d9`
+- Generated at: `2027-01-01T23:06:52+00:00`
 - Generator: `polimex_module_knowledge`

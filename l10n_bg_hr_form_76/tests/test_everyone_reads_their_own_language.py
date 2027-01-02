@@ -21,8 +21,16 @@ class TestEveryoneReadsTheirOwnLanguage(CatalogCase):
         "model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.report_f",
         "model_terms:ir.ui.view,arch_db:l10n_bg_hr_form_76.hr_holiday",
         "model:ir.actions.report,print_report_name:",
+        "model:hr.work.entry.type,name:",
+        # The same names as Odoo 19 kept them; the catalogs still carry the line.
         "model:hr.leave.type,name:",
     )
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # A system may have been installed without the language of the sources.
+        cls.env["res.lang"]._activate_lang("en_US")
 
     def _record(self, name, lang):
         return self.env.ref(f"l10n_bg_hr_form_76.{name}").with_context(lang=lang)
@@ -130,10 +138,11 @@ class TestEveryoneReadsTheirOwnLanguage(CatalogCase):
         """HR calls its time-off types as it likes, whatever language its screen is in."""
         self._install_language("de_DE")
         reference = self.env["ir.model.data"].search(
-            [("module", "=", self.module), ("model", "=", "hr.leave.type")], limit=1
+            [("module", "=", self.module), ("model", "=", "hr.work.entry.type")],
+            limit=1,
         )
         self.assertTrue(reference)
-        leave_type = self.env["hr.leave.type"].browse(reference.res_id)
+        leave_type = self.env["hr.work.entry.type"].browse(reference.res_id)
         leave_type = leave_type.with_context(lang="de_DE")
         leave_type.name = "Платен отпуск по КТ"
         wizard = self._record("view_hr_attendance_extra_wizard", "de_DE")
@@ -179,7 +188,9 @@ class TestEveryoneReadsTheirOwnLanguage(CatalogCase):
         for lang in ("bg_BG", "de_DE"):
             with self.subTest(lang=lang):
                 self._install_language(lang)
-                grounds = self._record("field_hr_leave_type__form76_law_reason", lang)
+                grounds = self._record(
+                    "field_hr_work_entry_type__form76_law_reason", lang
+                )
                 label, help_text = grounds.field_description, grounds.help
                 grounds.update_field_translations("field_description", {lang: misspelt})
                 grounds.update_field_translations(

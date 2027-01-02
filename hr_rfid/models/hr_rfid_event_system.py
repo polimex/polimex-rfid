@@ -267,8 +267,7 @@ class HrRfidSystemEvent(models.Model):
             if isinstance(vals.get('input_js'), str):
                 vals['input_js'] = self._report_without_key(vals['input_js'])[:KEPT_REPORT_MAX_CHARS]
             return
-        save_comms = self.env['ir.config_parameter'].sudo().get_param('hr_rfid.save_webstack_communications') in [
-            'true', 'True']
+        save_comms = self.env['ir.config_parameter'].sudo().get_bool('hr_rfid.save_webstack_communications')
         if not save_comms:
             if 'input_js' not in vals:
                 return
@@ -282,12 +281,12 @@ class HrRfidSystemEvent(models.Model):
             else:
                 vals.pop('input_js')
 
-    def _order_field_to_sql(self, alias, field_name, direction, nulls, query):
+    def _order_field_to_sql(self, table, field_expr, direction, nulls):
         # Old and imported rows may not say when they were last, and the
         # database would put them above everything new.
-        if field_name == 'last_occurrence' and not nulls:
+        if field_expr == 'last_occurrence' and not nulls:
             nulls = SQL('NULLS LAST')
-        return super()._order_field_to_sql(alias, field_name, direction, nulls, query)
+        return super()._order_field_to_sql(table, field_expr, direction, nulls)
 
     def _check_duplicate_sys_ev(self, vals):
         """Group a repeating identical system event into its existing row.

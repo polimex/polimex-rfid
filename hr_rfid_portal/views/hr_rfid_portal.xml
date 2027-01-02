@@ -15,29 +15,6 @@
             </xpath>
         </template>
 
-        <template id="portal_my_home_hr_rfid" name="RFID Information" customize_show="True"
-                  inherit_id="portal.portal_my_home" priority="47">
-            <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
-                <t t-set="portal_service_category_enable" t-value="True"/>
-            </xpath>
-            <div id="portal_service_category" position="inside">
-                <t t-call="portal.portal_docs_entry">
-                    <t t-set="icon" t-value="'/hr_rfid_portal/static/img/barcode.svg'"/>
-                    <t t-set="title">WebCards</t>
-                    <t t-set="text">Review all WebCards related to you</t>
-                    <t t-set="url" t-value="'/my/webcards'"/>
-                    <t t-set="placeholder_count" t-value="'barcode_count'"/>
-                </t>
-                <t t-call="portal.portal_docs_entry">
-                    <t t-set="icon" t-value="'/hr_rfid_portal/static/img/events.svg'"/>
-                    <t t-set="title">Events</t>
-                    <t t-set="text">Review all Events generated from you</t>
-                    <t t-set="url" t-value="'/my/events'"/>
-                    <t t-set="placeholder_count" t-value="'event_count'"/>
-                </t>
-            </div>
-        </template>
-
         <template id="portal_barcode_table" name="Portal Barcode Table">
             <t t-call="portal.portal_layout">
                 <t t-if="not cards">
@@ -57,7 +34,7 @@
                     </thead>
                     <tr t-foreach="cards" t-as="card">
                         <td>
-                            <t t-esc="card.name"/>
+                            <t t-out="card.name"/>
                         </td>
                         <td>
                             <span t-field="card.activate_on" t-options='{"widget": "datetime", "hide_seconds": True}'/>
@@ -71,7 +48,7 @@
                         <td>
                             <a class="btn btn-secondary d-block o_download_btn"
                                t-att-href="card.get_portal_url(report_type='pdf')" title="Download">
-                                <i class="fa fa-download"/>
+                                <i class="oi" data-icon="download"/>
                                 Download
                             </a>
                         </td>
@@ -81,8 +58,7 @@
         </template>
 
         <template id="portal_my_barcode" name="My Barcode">
-            <t t-call="web.basic_layout">
-                <t t-set="title" t-value="owner.name or 'Access QR Code by Polimex'"/>
+            <t t-call="web.basic_layout" title="owner.name or 'Access QR Code by Polimex'">
                 <div class="container-fluid d-flex justify-content-center align-items-center vh-100"
                      style="background-color: #f3f4f6;">
                     <div class="card shadow-lg" style="width: 100%; max-width: 400px; border-radius: 20px;">
@@ -103,7 +79,7 @@
                             <div class="d-flex justify-content-center align-items-center mb-4">
                                 <span class="font-weight-bold text-primary" itemprop="startDate"
                                       t-field="card.activate_on" t-options='{"widget": "datetime", "date_only": True}'/>
-                                <span class="mx-2 text-muted">&#8594;</span>
+                                <span class="mx-2 text-muted">→</span>
                                 <span t-if="card.deactivate_on" class="font-weight-bold text-primary" itemprop="endDate"
                                       t-field="card.deactivate_on" t-options='{"widget": "datetime", "date_only": True}'/>
                                 <span t-else="" class="font-weight-bold text-danger">Not defined</span>
@@ -153,16 +129,16 @@
                     </thead>
                     <tr t-foreach="events" t-as="event">
                         <td>
-                            <t t-esc="event.event_time" t-options='{"widget": "datetime", "hide_seconds": True}'/>
+                            <t t-out="event.event_time" t-options='{"widget": "datetime", "hide_seconds": True}'/>
                         </td>
                         <td>
                             <span t-field="event.event_action"/>
                         </td>
                         <td>
-                            <t t-esc="event.door_id.name"/>
+                            <t t-out="event.door_id.name"/>
                         </td>
                         <td>
-                            <t t-esc="event.reader_id.name"/>
+                            <t t-out="event.reader_id.name"/>
                         </td>
                     </tr>
                 </t>

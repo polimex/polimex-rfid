@@ -1,0 +1,19 @@
+id,name,model_id,group_id/id,operation,domain
+access_hr_attendance_recalc_wizard,access_hr_attendance_recalc_wizard,hr.attendance.recalc.wizard,hr_attendance.group_hr_attendance_manager,cru,
+access_hr_attendance_recalc_run_officer,hr.attendance.recalc.run.officer,hr.attendance.recalc.run,hr_attendance.group_hr_attendance_officer,r,
+access_hr_attendance_recalc_run_manager,hr.attendance.recalc.run.manager,hr.attendance.recalc.run,hr_attendance.group_hr_attendance_manager,crud,
+ir_rule_hr_attendance_recalc_run_multi_company,Attendance rebuild: Multi Company,hr.attendance.recalc.run,,crud,"[
+                '|', ('company_id', 'in', company_ids),
+                ('company_id', '=', False),
+                ]
+            "
+access_hr_attendance_recalc_log_officer,hr.attendance.recalc.log.officer,hr.attendance.recalc.log,hr_attendance.group_hr_attendance_officer,r,
+access_hr_attendance_recalc_log_manager,hr.attendance.recalc.log.manager,hr.attendance.recalc.log,hr_attendance.group_hr_attendance_manager,crud,
+ir_rule_hr_attendance_recalc_log_multi_company,Attendance rebuild line: Multi Company,hr.attendance.recalc.log,,crud,"[
+                '|', ('company_id', 'in', company_ids),
+                ('company_id', '=', False),
+                ]
+            "
+access_resource_calendar_hr_attendance_manager,resource.calendar.hr_attendance_manager,resource.calendar,hr_attendance.group_hr_attendance_manager,crud,
+ir_rule_hr_rfid_card_multi_company,Resource Calendar: Multi Company,resource.calendar,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_resource_calendar_attendance_hr_attendance_manager,resource.calendar.attendance.hr_attendance_manager,resource.calendar.attendance,hr_attendance.group_hr_attendance_manager,crud,

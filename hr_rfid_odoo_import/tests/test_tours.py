@@ -16,4 +16,8 @@ class TestTransferTours(HttpCase):
     _registry_readonly_enabled = False
 
     def test_the_operator_can_fill_the_wizard_in(self):
-        self.start_tour('/odoo', 'rfid_transfer_gate_tour', login='admin')
+        # The tour's own address is followed only when a person starts it
+        # (web_tour/static/src/tour_plugin.js): the test opens the screen.
+        self.start_tour(
+            '/odoo/action-hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_action',
+            'rfid_transfer_gate_tour', login='admin')

@@ -1,5 +1,7 @@
 from odoo import fields, models
 
+from .hr_attendance import LONGEST_BREAK_OF_A_NIGHT
+
 # A schedule row that ends at this hour or later runs to midnight: 24:00, or
 # 23:59 as some people type it.
 A_ROW_REACHES_MIDNIGHT_FROM = 23.98
@@ -33,8 +35,17 @@ class ResourceCalendar(models.Model):
     )
 
     def _works_until_midnight(self):
-        """Whether some work of this schedule may go on into the next day."""
+        """Whether some work of this schedule may go on into the next day.
+
+        Up to midnight, or up to a break that runs over it.
+        """
         self.ensure_one()
-        return any(
-            row.hour_to >= A_ROW_REACHES_MIDNIGHT_FROM for row in self.attendance_ids
+        by_the_clock = self.attendance_ids.filtered(lambda row: not row.duration_based)
+        if not by_the_clock:
+            return False
+        last = max(by_the_clock.mapped("hour_to"))
+        break_over_midnight = 24 - last + min(by_the_clock.mapped("hour_from"))
+        return (
+            last >= A_ROW_REACHES_MIDNIGHT_FROM
+            or break_over_midnight <= LONGEST_BREAK_OF_A_NIGHT.total_seconds() / 3600
         )

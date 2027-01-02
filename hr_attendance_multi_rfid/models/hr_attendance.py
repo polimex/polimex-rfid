@@ -1,5 +1,6 @@
 import logging
-from datetime import date, timedelta
+from collections import defaultdict
+from datetime import timedelta
 from itertools import pairwise
 
 from odoo import api, fields, models
@@ -25,17 +26,25 @@ _logger = logging.getLogger(__name__)
 # company. Crossing midnight is never the criterion: it is ordinary work.
 
 # Why old data can make a settling write fail: core's overlap check (a
-# ValidationError, which is a UserError), or its overtime engine on a day with
-# overlapping stays ("Expected singleton", a ValueError). Concurrency errors must
-# stay out of this list: Odoo retries the request or the task only if they reach
-# it (odoo/service/model.py, retrying), and a passage or a stay absorbed here
-# would simply be lost.
+# ValidationError, which is a UserError), or its time rules on a day with
+# overlapping stays (a ValueError). Concurrency errors must stay out of this
+# list: Odoo retries the request or the task only if they reach it
+# (odoo/http/retrying.py), and a passage or a stay absorbed here would simply be
+# lost.
 SETTLING_REFUSED = (UserError, ValueError)
 
 # How far past check-in plus the credited hours _end_after_worked_hours looks
 # for the end: the unpaid breaks a credited day can step over. A schedule's
 # breaks come nowhere near it, and the search is seventeen halvings.
 UNPAID_TIME_A_CREDITED_DAY_MAY_SPAN = timedelta(hours=24)
+
+# A schedule of Odoo 20 has no rows for its breaks (resource.calendar.attendance
+# lost day_period "lunch"): a break is the time between two rows of work. Longer
+# than this it is no break but the time between two shifts.
+LONGEST_BREAK = timedelta(hours=3)
+# A shift over midnight goes on through a break no longer than this. Four hours
+# of one night and the day shift that begins two hours later are two shifts.
+LONGEST_BREAK_OF_A_NIGHT = timedelta(hours=1)
 
 # Core ends a schedule row that runs to 24:00 on the last microsecond of the
 # day, not at midnight (odoo/tools/date_utils.py:75, float_to_time), and a row
@@ -79,16 +88,16 @@ def last_scheduled_moment(intervals):
 def work_goes_on_until(intervals, moment, breaks=()):
     """Where the scheduled work that goes straight on from a moment ends.
 
-    A break the schedule itself declares does not end the work: ten at night
-    to six with half an hour off at two is still one night.
+    A break of the schedule does not end the work: ten at night to six with
+    half an hour off at two is still one night.
 
     :param intervals: core's work intervals of one day
-    :param breaks: core's break intervals of the same day
+    :param breaks: the breaks of the same day, hr.employee._schedule_breaks
     :return: the moment itself when nothing is scheduled to go on from it
     """
     scheduled = sorted(
         [(start, stop, True) for start, stop, _meta in intervals]
-        + [(start, stop, False) for start, stop, _meta in breaks])
+        + [(start, stop, False) for start, stop in breaks])
     reached = end = moment
     for start, stop, is_work in scheduled:
         if start > reached:
@@ -102,13 +111,13 @@ def work_goes_on_until(intervals, moment, breaks=()):
 def work_goes_on_since(intervals, moment, breaks=()):
     """Where the scheduled work that runs straight up to a moment began.
 
-    The other side of work_goes_on_until, a declared break included.
+    The other side of work_goes_on_until, a break of the schedule included.
 
     :return: the moment itself when nothing scheduled runs up to it
     """
     scheduled = sorted(
         [(stop, start, True) for start, stop, _meta in intervals]
-        + [(stop, start, False) for start, stop, _meta in breaks], reverse=True)
+        + [(stop, start, False) for start, stop in breaks], reverse=True)
     reached = began = moment
     for stop, start, is_work in scheduled:
         if not reaches_midnight(stop, reached):
@@ -156,6 +165,13 @@ class HrAttendance(models.Model):
              "counted for that day and the real hours have to be entered by "
              "hand.",
     )
+    break_by_schedule = fields.Float(
+        compute='_compute_break_by_schedule',
+        help="Hours of unpaid break the person's working schedule holds between the "
+             "check-in and the check-out, e.g. 1 for a lunch hour. Calculated, not "
+             "saved. While somebody edits the times, a break that differs from it was "
+             "entered by them and is left as it is.",
+    )
 
     # Every attendance the RFID machinery creates is stamped 'rfid', so a
     # rebuild can tell its own records from what a person typed in by hand
@@ -178,61 +194,191 @@ class HrAttendance(models.Model):
         """The records of people, without core's own marks of missed days.
 
         Core's absence detection writes a one-second 'technical' record at the
-        midnight of every no-show (hr_attendance.py:660,
-        _cron_absence_detection). It keeps its overtime books with it; nobody
-        came or left. Everything that reads attendance as presence asks here.
+        midnight of every no-show (hr_attendance.py, _cron_absence_detection),
+        and its rules for missing hours write those hours as attendance too
+        (marked here as 'technical', _get_time_rule_output_vals): nobody came
+        or left. A refused attendance is one the company says did not happen.
+        Everything that reads attendance as presence asks here.
 
         :return: a domain, a list to be put among other conditions
         """
-        return [('in_mode', '!=', 'technical')]
+        return [('in_mode', '!=', 'technical'), ('state', '!=', 'refused')]
 
     def _of_a_person(self):
         """Those of these records that _of_a_person_domain speaks of."""
         return self.filtered_domain(self._of_a_person_domain())
 
-    def _update_overtime(self, attendance_domain=None):
-        """Core's overtime run, made to leave every figure of the day right.
+    # Core's time rules (hr.time.rule) give extra hours a kind of their own by
+    # cutting a stay: eight to seven becomes eight to five and, as another
+    # attendance, five to seven (source_attendance_id). The person came once
+    # and left once all the same.
 
-        Two gaps, both found on a customer database (customer case,
-        12.10.2026), and neither is a policy of ours - each makes the record
-        agree with core's own formula:
+    def _whole_stay(self):
+        """The record a stay began with: this one, or the one it was cut from."""
+        self.ensure_one()
+        stay = self
+        while stay.source_attendance_id:
+            stay = stay.source_attendance_id
+        return stay
 
-        * Worked hours never computed. A transfer from an older system writes
-          attendance straight into the table, past the ORM, and leaves
-          worked_hours empty: more than half of the closed stays there read 0
-          hours worked. Core's overtime run reads only check-in and check-out,
-          so it never fills them. They are marked here exactly as the ORM
-          marks a record whose times changed (``modified`` on the two fields
-          _compute_worked_hours depends on - the idiom core uses after its own
-          raw updates, l10n_gcc_invoice/models/account_move.py:61).
-        * Regular hours left behind. expected_hours is stored and equals
-          worked minus overtime (hr_attendance.py, _compute_expected_hours),
-          but the overtime run marked only overtime for recomputation until
-          odoo/odoo 17577a1f9c6 (in 19.0 since 30.03.2026). On a server older
-          than that a day built record by record keeps the regular hours each
-          record had when it was alone - about a third of the records on the
-          same database. Marking it here is what that commit does; on a newer
-          server it is the same mark twice.
+    def _whole_stays(self):
+        """The stays these records are parts of, each once, in order."""
+        return self.browse().union(part._whole_stay() for part in self).sorted('check_in')
 
-        Core's own "Regenerate overtimes" button on the overtime ruleset runs
-        this method, so data from the earliest version that carries the
-        ruleset on is put right from the screen, with no script
-        (hr_attendance_overtime_ruleset.py, _attendances_to_regenerate_for).
-        Older history is not reached by that button; a transfer puts its own
-        history right when it runs again (hr_rfid_odoo_import,
-        _settle_attendance_figures).
+    def _parts_of_the_stay(self):
+        """All the records core's time rules cut this stay into, in order."""
+        self.ensure_one()
+        parts = cut = self._whole_stay()
+        while cut := cut.overtime_attendance_ids._of_a_person() - parts:
+            parts |= cut
+        return parts.sorted('check_in')
+
+    def _parts_of_the_stays(self):
+        """All the records of the stays these ones are parts of."""
+        return self.browse().union(stay._parts_of_the_stay() for stay in self)
+
+    def _left_at(self):
+        """When the person left, whichever part of the stay is asked.
+
+        :return: naive UTC datetime; False while they are still here
         """
-        if not attendance_domain:
-            attendance_domain = self._get_overtimes_to_update_domain()
-        attendances = self | self.search(attendance_domain)
-        never_figured = attendances.filtered(
-            lambda att: att.check_out and not att.worked_hours)
-        never_figured.modified(['check_in', 'check_out'])
-        result = super()._update_overtime(attendance_domain)
-        self.env.add_to_compute(self._fields['expected_hours'], attendances)
+        self.ensure_one()
+        if not self._whole_stay().check_out:
+            return False
+        return max(self._parts_of_the_stay().mapped('check_out'))
+
+    def _as_one_record(self):
+        """The stay in one piece again, for whoever is about to move its end.
+
+        Core does not take back what its rules cut off when the times change,
+        it only marks it for a review: a stay moved from seven to five would
+        keep the two hours after five. Written right after this, the stay goes
+        through the rules again.
+
+        :return: the record of the whole stay
+        """
+        self.ensure_one()
+        stay, parts = self._whole_stay(), self._parts_of_the_stay()
+        if len(parts) == 1 and not stay.time_rule_id:
+            return stay
+        vals = {
+            'check_out': self._left_at(),
+            'break_duration': sum(parts.mapped('break_duration')),
+            'source_stale': False,
+        }
+        if stay.time_rule_id:
+            vals.update({
+                'time_rule_id': False,
+                # sudo: the setting is of the personnel department only.
+                'work_entry_type_id': stay.employee_id.company_id.sudo().attendance_work_entry_type_id.id,
+            })
+        (parts - stay).with_context(skip_time_rules=True).unlink()
+        stay.with_context(skip_time_rules=True).write(vals)
+        return stay
+
+    def _marks_of_the_stay(self):
+        """What a part of a stay cut by core's time rules keeps of it."""
+        self.ensure_one()
+        return {name: self[name] for name in ('in_mode', 'out_mode', 'forgotten_badge')}
+
+    def _get_time_rule_output_vals(self, rule, df, dt, pp):
+        """Who made the attendance is known of every part of it; hours nobody
+        was there for read as core's own mark of a missed day."""
+        marks = self._marks_of_the_stay()
+        if rule.threshold_operator == 'less_than':
+            marks = {'in_mode': 'technical', 'out_mode': 'technical'}
+        return {**super()._get_time_rule_output_vals(rule, df, dt, pp), **marks}
+
+    def _get_time_rule_remainder_vals(self, df, dt):
+        return {**super()._get_time_rule_remainder_vals(df, dt), **self._marks_of_the_stay()}
+
+    def _break_once_changed(self, employee, check_in, check_out):
+        """The unpaid break of a stay that begins and ends at these moments.
+
+        The break the person's schedule holds inside it. Odoo 19 left it out of
+        the worked hours by itself; Odoo 20 takes out only what stands in the
+        Break Duration of the record, so it is written there, where it can be
+        seen and corrected. A break somebody entered stays as they entered it.
+
+        :param self: the attendance as it is before the change; none for a new one
+        :param check_in: naive UTC datetime
+        :param check_out: naive UTC datetime, or False
+        :return: hours
+        """
+        if not (employee and check_in and check_out) or check_out <= check_in:
+            return 0.0
+        if self.check_out and self.employee_id:
+            as_scheduled = self.employee_id._break_hours_between(self.check_in, self.check_out)
+            if float_compare(self.break_duration, as_scheduled, precision_digits=2):
+                if self.env.context.get('rfid_machinery_write') or self.env.context.get('from_event'):
+                    # Core refuses a break longer than the stay, and a passage
+                    # through a door is never refused.
+                    return min(self.break_duration, (check_out - check_in).total_seconds() / 3600.0)
+                return self.break_duration
+        return employee._break_hours_between(check_in, check_out)
+
+    def _compute_break_by_schedule(self):
+        for stay in self:
+            # As saved: what changes in an open form is followed by the onchange.
+            stay.break_by_schedule = self._schedule_break(
+                stay._origin.employee_id, stay._origin.check_in, stay._origin.check_out)
+
+    @api.model
+    def _schedule_break(self, employee, check_in, check_out):
+        """The break the schedule of this person holds inside a stay."""
+        if not (employee and check_in and check_out) or check_out <= check_in:
+            return 0.0
+        return employee._break_hours_between(check_in, check_out)
+
+    @api.onchange('employee_id', 'check_in', 'check_out')
+    def _onchange_break_of_the_schedule(self):
+        # The break in the form is the schedule's, or the one just typed there.
+        typed = float_compare(self.break_duration, self.break_by_schedule, precision_digits=2)
+        self.break_by_schedule = self._schedule_break(
+            self.employee_id._origin, self.check_in, self.check_out)
+        if not typed:
+            self.break_duration = self.break_by_schedule
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.context.get('skip_time_rules'):
+            vals_list = [self._with_the_break_of_the_schedule(vals) for vals in vals_list]
+        return super().create(vals_list)
+
+    @api.model
+    def _with_the_break_of_the_schedule(self, vals):
+        """The values of a new attendance, with its break where none was given."""
+        if 'break_duration' in vals or not vals.get('check_out'):
+            return vals
+        employee_id = vals.get('employee_id') or self.default_get(['employee_id']).get('employee_id')
+        break_duration = self.browse()._break_once_changed(
+            self.env['hr.employee'].browse(employee_id),
+            fields.Datetime.to_datetime(vals.get('check_in')),
+            fields.Datetime.to_datetime(vals.get('check_out')))
+        return {**vals, 'break_duration': break_duration}
+
+    def _write_with_the_break(self, vals):
+        """Write the new times and, in the same write, the break inside them."""
+        if 'break_duration' in vals or not {'employee_id', 'check_in', 'check_out'} & vals.keys():
+            return super().write(vals)
+        by_break = defaultdict(self.browse)
+        for stay in self:
+            break_duration = stay._break_once_changed(
+                self.env['hr.employee'].browse(vals['employee_id']) if 'employee_id' in vals else stay.employee_id,
+                fields.Datetime.to_datetime(vals['check_in']) if 'check_in' in vals else stay.check_in,
+                fields.Datetime.to_datetime(vals['check_out']) if 'check_out' in vals else stay.check_out)
+            by_break[break_duration] |= stay
+        result = True
+        for break_duration, stays in by_break.items():
+            result = super(HrAttendance, stays).write({**vals, 'break_duration': break_duration})
         return result
 
     def write(self, vals):
+        if self.env.context.get('skip_time_rules'):
+            # Core's time rules cut a stay: nobody came, left or typed anything.
+            return super().write(vals)
+        if self.env.context.get('checking_out_at_the_hour') and vals.get('check_out'):
+            return self._check_out_at_the_hour(vals)
         for att in self:
             if vals.get('check_out', False) and not att.check_out and att.in_zone_id:
                 if self.env.context.get('from_event', None) is None and not self.search_count([
@@ -281,9 +427,13 @@ class HrAttendance(models.Model):
             else:
                 typed_over = self.filtered(lambda a: a.out_mode == 'rfid')
 
-        res = super(HrAttendance, self).write(vals)
+        res = self._write_with_the_break(vals)
+        # With the parts core's time rules cut the stay into: a rebuild must
+        # find one story, all of it theirs.
+        taken_over = taken_over._parts_of_the_stays()
         if taken_over:
-            super(HrAttendance, taken_over).write({'in_mode': 'manual'})
+            super(HrAttendance, taken_over).write({'in_mode': 'manual', 'forgotten_badge': False})
+        typed_over = typed_over._parts_of_the_stays()
         if typed_over:
             super(HrAttendance, typed_over).write({'out_mode': 'manual'})
         return res
@@ -292,8 +442,8 @@ class HrAttendance(models.Model):
         """This person's own schedule for the day the stay belongs to.
 
         Core's own answer (hr.employee._get_expected_attendances), so leaves,
-        public holidays and two-week calendars are read exactly as the rest of
-        Odoo reads them.
+        public holidays and schedules that change from week to week are read
+        exactly as the rest of Odoo reads them.
 
         :return: (hours, span) - the hours of work the day is worth, and how
                  long it lasts from its first minute to its last, unpaid break
@@ -311,10 +461,10 @@ class HrAttendance(models.Model):
             intervals = [row for row in self._expected_work_on(day) if row[0] >= opens]
         if not intervals:
             return 0.0, 0.0
-        hours = sum_intervals(intervals)
         # Measured as time that passed: over a night the clocks change in, the
         # hands of the clock are an hour out.
         as_stored = to_timezone(None)
+        hours = sum_intervals((as_stored(start), as_stored(stop)) for start, stop, _meta in intervals)
         first = as_stored(min(start for start, _stop, _meta in intervals))
         last = as_stored(last_scheduled_moment(intervals))
         return hours, (last - first).total_seconds() / 3600.0
@@ -397,7 +547,7 @@ class HrAttendance(models.Model):
         (hr.employee._local_days_bounds). Empty on a day they were not
         scheduled. For a floating schedule core answers with a stand-in: the
         hours of a day laid around noon, for as long as the week's hours last
-        (resource_calendar.py:419). Its length is the day's; where it starts
+        (resource_calendar.py, _attendance_intervals_batch). Its length is the day's; where it starts
         and ends says nothing about the person.
 
         Two rows that touch stay two, as core gives them to a person without a
@@ -427,18 +577,16 @@ class HrAttendance(models.Model):
         return [row for row in rows if row[1] - row[0] > A_SCHEDULE_REACHES_MIDNIGHT_WITHIN]
 
     def _breaks_on(self, day):
-        """The breaks this person's schedule declares on one day of their calendar.
-
-        Core's own (hr.employee._employee_attendance_intervals), the ones it
-        takes out of a stay's worked hours.
+        """The breaks a shift goes on through, on one day of this person's calendar.
 
         :param day: date - a day of the person's own calendar
-        :return: [(start, stop, records)] - zone-aware
+        :return: [(start, stop)] - zone-aware
         """
         self.ensure_one()
         employee = self.employee_id
-        return list(employee._employee_attendance_intervals(
-            *employee._local_days_bounds(day, day), lunch=True))
+        return employee._schedule_breaks(
+            employee._calendar_in_force(day), *employee._local_days_bounds(day, day),
+            longest=LONGEST_BREAK_OF_A_NIGHT)
 
     def _end_of_the_schedule_ahead(self):
         """Where the schedule the person came in under ends - if it still lay ahead.
@@ -459,7 +607,7 @@ class HrAttendance(models.Model):
                  them, and the day is counted from the moment they came in.
         """
         self.ensure_one()
-        if self._calendar_of_the_day().flexible_hours:
+        if self._calendar_of_the_day()._is_flexible():
             # A frame people may work in, not hours they are late for: what
             # core describes for such a day is a stand-in around noon
             # (_expected_work_on), and its end is the end of nothing.
@@ -523,9 +671,10 @@ class HrAttendance(models.Model):
 
         The person's own working day plus the company's tolerance - core's
         rule, read from core's own setting. 0.0 when Automatic Check-Out is
-        off, or when not even the calendar can say what an ordinary working
-        day is for this person: then no stay here can be called forgotten and
-        the record is left for a person to judge.
+        off or goes by a fixed hour of the day, or when not even the calendar
+        can say what an ordinary working day is for this person: then no stay
+        here can be called forgotten and the record is left for a person, or
+        for the hour the company chose, to end.
 
         On a day nobody was scheduled for, the yardstick is that person's
         ordinary working day, NOT the bare tolerance: an evening performance
@@ -533,7 +682,7 @@ class HrAttendance(models.Model):
         """
         self.ensure_one()
         company = self.employee_id.company_id
-        if not company.auto_check_out:
+        if not company._closes_by_tolerance():
             return 0.0
         working_day, span = self._working_day_of_the_person()
         if float_compare(working_day, 0.0, precision_digits=2) <= 0:
@@ -554,7 +703,7 @@ class HrAttendance(models.Model):
         """What the person's earlier stays of the same day are worth already.
 
         Core's check-out rule counts them too (hr_attendance.py,
-        _cron_auto_check_out): back from lunch, the day is not starting over.
+        _cron_auto_check_out_tolerance): back from lunch, the day is not starting over.
         """
         self.ensure_one()
         # A night is one day of work: what came before midnight counts too, and
@@ -573,7 +722,7 @@ class HrAttendance(models.Model):
                       same shift or day (_night_shift)
         """
         self.ensure_one()
-        return self.search(
+        earlier = self.search(
             [
                 ("employee_id", "=", self.employee_id.id),
                 ("check_in", ">=", since),
@@ -582,6 +731,9 @@ class HrAttendance(models.Model):
                 *self._of_a_person_domain(),
             ]
         )
+        # What core's time rules cut off a stay of the night before is of that
+        # night, whenever it begins.
+        return earlier.filtered(lambda part: part._whole_stay().check_in >= since)
 
     def _settled_check_out(self):
         """When a settled stay is taken to have ended - the company's policy.
@@ -688,10 +840,6 @@ class HrAttendance(models.Model):
         a rebuild of a past period uses the schedule the person was on then,
         not the one they have moved to since, and the number and the day
         always come from the same schedule.
-
-        Not hr.attendance._get_employee_calendar: Enterprise overrides it to
-        read the check-out date (hr_work_entry_attendance), and the stays
-        settled here are mostly still open.
         """
         self.ensure_one()
         return self.employee_id._calendar_in_force(
@@ -699,14 +847,14 @@ class HrAttendance(models.Model):
         )
 
     def _end_after_worked_hours(self, hours):
-        """The first second at which this stay is worth `hours`, as core counts it.
+        """The first second at which this stay is worth `hours`, as it is counted.
 
-        Core takes the schedule's unpaid break out of a stay on a fixed
-        schedule (hr_attendance._get_worked_hours_in_range) and nothing out of
-        one on a floating schedule: seven hours from eight on an 08-12 / 13-17
-        day end at four, not at three. Core's count only grows with the end,
-        so where check-in plus the hours falls short, the end is found by
-        halving the search window, to the second - landing inside a break
+        The schedule's unpaid break is taken out of a stay on a fixed schedule
+        (_break_once_changed) and nothing out of one on a floating schedule:
+        seven hours from eight on an 08-12 / 13-17 day end at four, not at
+        three. The count only grows with the end, so where check-in plus the
+        hours falls short, the end is found by halving the search window, to
+        the second - landing inside a break
         then still ends after it, never in it.
         """
         self.ensure_one()
@@ -726,22 +874,16 @@ class HrAttendance(models.Model):
     def _worth_as_core_counts(self):
         """What this stay would be worth if it ended at a given moment.
 
-        Core's own count of a stay (hr_attendance._get_worked_hours_in_range),
-        asked of a record that is never saved: the hours payroll would read,
-        the schedule's unpaid break left out.
+        Core's own count of a stay (hr_attendance.py, _compute_worked_hours),
+        with the break the record would get: the hours payroll would read.
 
         :return: a function of the end - a naive UTC datetime - giving hours
         """
         self.ensure_one()
-        probe = self.new({
-            'employee_id': self.employee_id.id,
-            'check_in': self.check_in,
-            'check_out': self.check_in,
-        })
+        employee, came = self.employee_id, self.check_in
 
         def worth(end):
-            probe.check_out = end
-            return probe._get_worked_hours_in_range(self.check_in, end)
+            return (end - came).total_seconds() / 3600.0 - employee._break_hours_between(came, end)
 
         return worth
 
@@ -757,15 +899,16 @@ class HrAttendance(models.Model):
     def _latest_end_of_stay(self):
         """The last moment this stay can be said to have ended.
 
-        Core's absence mark counts as a next stay here too: its overtime engine
-        refuses a record across one (Expected singleton), so a stay credited
-        past the mark could never be closed at all.
+        Core's absence mark counts as a next stay here too: core lets no stay
+        of a person run over another record of theirs (_check_validity), so a
+        stay credited past the mark could not be corrected by hand any more.
         """
         self.ensure_one()
-        latest = self.check_out or self._judged_at()
+        latest = self._left_at() or self._judged_at()
         following = self.search([
             ('employee_id', '=', self.employee_id.id),
             ('check_in', '>', self.check_in),
+            ('id', 'not in', self._parts_of_the_stay().ids),
         ], order='check_in', limit=1)
         return min(latest, following.check_in) if following else latest
 
@@ -781,13 +924,17 @@ class HrAttendance(models.Model):
 
         A check-out an operator entered is not that. It is their word on when
         the person left, however long the stay (in_mode 'manual', see write).
+
+        A stay core's time rules cut into parts is judged whole, whichever of
+        them is asked.
         """
         self.ensure_one()
-        if not self.check_out:
-            return stay_outlasts(self.check_in, self._judged_at(), *self._allowed_and_earlier_hours())
-        if self.in_mode == 'manual':
+        stay = self._whole_stay()
+        if not stay.check_out:
+            return stay_outlasts(stay.check_in, stay._judged_at(), *stay._allowed_and_earlier_hours())
+        if stay.in_mode == 'manual':
             return False
-        return stay_outlasts(self.check_in, self.check_out, self._max_allowed_stay_hours())
+        return stay_outlasts(stay.check_in, stay._left_at(), stay._max_allowed_stay_hours())
 
     def needs_autoclose(self):
         """Kept under its old name for callers outside this module."""
@@ -814,36 +961,37 @@ class HrAttendance(models.Model):
         the mark, so the day reads as unworked and the record can be found.
         """
         self.ensure_one()
-        was = self.check_out
-        settled = self._settled_check_out()
         # The credited end stops at the person's next stay, so there is nothing
         # new here for the overlap check to refuse, and old data around the
         # record must not stop it being put right.
-        stay = self.with_context(rfid_machinery_write=True, no_validity_check=True)
-        if was and self.employee_id.company_id.forgotten_badge_policy == 'ignore':
-            stay.write({'forgotten_badge': True})
+        stay = self.with_context(rfid_machinery_write=True, no_validity_check=True)._whole_stay()
+        was = stay._left_at()
+        if was and stay.employee_id.company_id.forgotten_badge_policy == 'ignore':
+            stay._parts_of_the_stay().write({'forgotten_badge': True})
             return
+        stay._as_one_record()
+        settled = stay._settled_check_out()
         # Stamped with core's own "Automatic Check-Out" mode: the operator's
         # existing filter (hr_attendance_view.xml, "Automatically Checked-Out")
         # then lists these for free, and a record closed by the zone rule is
         # never mistaken for a person's real badge-out.
         stay.write({
-            'check_out': settled or self.check_in,
+            'check_out': settled or stay.check_in,
             'out_mode': 'auto_check_out',
             'forgotten_badge': True,
         })
         # What payroll reads: core's worked hours, the unpaid break left out.
-        hours = self.worked_hours
+        hours = sum(stay._parts_of_the_stay().mapped('worked_hours'))
         if was:
             # Only the already-closed case leaves a note: an open record being
             # closed is the ordinary end of a stay, while MOVING a check-out
             # that was already there changes a number somebody may have read.
-            self.message_post(body=self.env._(
+            stay.message_post(body=self.env._(
                 "Check-out moved back to %(new)s: the stay ran from %(start)s "
                 "to %(old)s, longer than the working schedule and the "
                 "tolerance allow, so the badge-out never happened. Credited "
                 "%(hours).2f hours.",
-                new=self.check_out, start=self.check_in, old=was, hours=hours))
+                new=stay._left_at(), start=stay.check_in, old=was, hours=hours))
 
     def _at_new_entry(self, moment):
         """This stay, as judged and written when the person badges in again.
@@ -916,8 +1064,46 @@ class HrAttendance(models.Model):
           Forgotten Badge setting says.
         * Core writes all its records in one unprotected loop, so one it cannot
           close stops it for every person of every company.
+
+        A company that chose to end every open stay at a fixed hour (Odoo 20's
+        second way, auto_check_out_mode) gets exactly that, from core.
         """
-        self.with_context(rfid_machinery_write=True).check_for_incomplete_attendances()
+        by_the_system = self.with_context(rfid_machinery_write=True)
+        by_the_system.check_for_incomplete_attendances()
+        by_the_system.with_context(checking_out_at_the_hour=True)._cron_auto_check_out_specific_time()
+
+    def _check_out_at_the_hour(self, vals):
+        """One stay of core's check-out at a fixed hour, by itself.
+
+        Core closes them in one loop with no guard (_cron_auto_check_out_specific_time),
+        so one that cannot be closed would leave everybody else's open as well.
+        """
+        self.ensure_one()
+        stay = self.with_context(checking_out_at_the_hour=False)
+        # See _settle_before_new_entry: somebody else's pending write fails here.
+        self.env.cr.flush()
+        try:
+            with self.env.cr.savepoint():
+                # Marked by an earlier run that could not close it.
+                return stay.write({**vals, 'forgotten_badge': False})
+        except SETTLING_REFUSED:
+            _logger.warning(
+                "Could not check out attendance %s of %s (from %s) at the hour of "
+                "the company; it is marked as a forgotten badge for somebody to "
+                "correct by hand. More than one attendance on the same day is the "
+                "usual cause.",
+                self.id, self.employee_id.display_name, self.check_in,
+                # Tried again at every run: the whole story once is enough.
+                exc_info=not stay.forgotten_badge)
+            if not stay.forgotten_badge:
+                stay.write({'forgotten_badge': True})
+            return False
+
+    def message_post(self, **kwargs):
+        if self.env.context.get('checking_out_at_the_hour') and not self.check_out:
+            # Core says "automatically checked out" of one that is still open.
+            return self.env['mail.message']
+        return super().message_post(**kwargs)
 
     @api.model
     def check_for_incomplete_attendances(self):
@@ -937,7 +1123,7 @@ class HrAttendance(models.Model):
         # limit, so it is what the database is asked for; each record is then
         # judged against the schedule of the person it belongs to.
         companies = self.env['res.company'].sudo().search([
-            ('auto_check_out', '=', True)])
+            ('auto_check_out', '=', True), ('auto_check_out_mode', '=', 'tolerance')])
         if not companies:
             # Automatic Check-Out is off everywhere: there is no criterion, and
             # inventing one would put a made-up duration into people's hours.
@@ -953,10 +1139,9 @@ class HrAttendance(models.Model):
         #
         # Records already judged are left out of both searches: a stay that
         # was settled is within its limit anyway, and one that could NOT be
-        # settled must not be tried again every four hours forever. Measured
-        # on a customer database: 60 records fail on a defect in core's
-        # overtime engine, and retrying them cost the sweep minutes and the
-        # log sixty tracebacks per run.
+        # settled must not be tried again every four hours forever: on a
+        # customer database 60 of them cost the sweep minutes and the log
+        # sixty tracebacks per run.
         forgotten = self.search([
             ('check_out', '=', False),
             ('forgotten_badge', '=', False),
@@ -970,14 +1155,41 @@ class HrAttendance(models.Model):
         # Measured on a customer database: 1827 records ran past 24 hours and
         # worked_hours reported 0 of them - a search on it settled 122 and
         # walked past the rest without a word.
-        self.flush_model(['check_in', 'check_out', 'forgotten_badge', 'in_mode', 'employee_id'])
+        #
+        # A stay core's time rules cut is asked about once, by the record it
+        # began with, for as long as all its parts last (_parts_of_the_stay).
+        self.flush_model([
+            'check_in', 'check_out', 'forgotten_badge', 'in_mode', 'employee_id', 'state',
+            'source_attendance_id'])
         self.env.cr.execute(
-            "SELECT id, employee_id, check_in, check_out FROM hr_attendance "
-            " WHERE check_out IS NOT NULL "
-            "   AND forgotten_badge IS NOT TRUE "
-            "   AND check_out - check_in > %s * interval '1 hour'"
-            # A check-out an operator entered is their word (stay_is_not_credible).
-            "   AND in_mode IS DISTINCT FROM 'manual'",
+            """
+            WITH RECURSIVE part AS (
+                SELECT source_attendance_id AS stay_id, check_out
+                  FROM hr_attendance
+                 WHERE source_attendance_id IS NOT NULL
+                   AND in_mode IS DISTINCT FROM 'technical'
+                   AND state IS DISTINCT FROM 'refused'
+                UNION
+                SELECT cut.source_attendance_id, part.check_out
+                  FROM part
+                  JOIN hr_attendance cut ON cut.id = part.stay_id
+                 WHERE cut.source_attendance_id IS NOT NULL
+            ), whole AS (
+                SELECT stay_id, max(check_out) AS check_out FROM part GROUP BY stay_id
+            )
+            SELECT stay.id, stay.employee_id, stay.check_in,
+                   greatest(stay.check_out, whole.check_out)
+              FROM hr_attendance stay
+         LEFT JOIN whole ON whole.stay_id = stay.id
+             WHERE stay.source_attendance_id IS NULL
+               AND stay.check_out IS NOT NULL
+               AND stay.forgotten_badge IS NOT TRUE
+               AND greatest(stay.check_out, whole.check_out) - stay.check_in > %s * interval '1 hour'
+               -- A check-out an operator entered is their word (stay_is_not_credible).
+               AND stay.in_mode IS DISTINCT FROM 'manual'
+               AND stay.in_mode IS DISTINCT FROM 'technical'
+               AND stay.state IS DISTINCT FROM 'refused'
+            """,
             (shortest,),
         )
         # The closed ones are judged there, by kind of day; not once more here.
@@ -994,11 +1206,9 @@ class HrAttendance(models.Model):
         for att_id in to_settle:
             att = self.browse(att_id)
             # One record that cannot be settled must not cost all the others.
-            # Real cause seen on a customer database: two attendances of the
-            # same person overlapping on one day, which core's own overtime
-            # engine refuses (Expected singleton) the moment either is
-            # written. That is the customer's data to put right - and until
-            # they do, the rest of the sweep still has to run.
+            # Overlapping attendances of one person are what core refuses. That
+            # is the customer's data to put right - and until they do, the rest
+            # of the sweep still has to run.
             self.env.cr.flush()
             try:
                 with self.env.cr.savepoint():

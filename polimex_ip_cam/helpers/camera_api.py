@@ -1,12 +1,12 @@
 import requests
 import xml.etree.ElementTree as ET          # building OUR requests (trusted, namespace-registered)
-from datetime import datetime
+from datetime import datetime, timezone
 from requests.auth import HTTPDigestAuth
 import logging
 import base64
 import json
 
-import pytz
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from lxml import etree
 from urllib3.exceptions import LocationParseError, ProtocolError, ReadTimeoutError
@@ -798,9 +798,9 @@ class HikvisionCamera(BaseCamera):
             return text
         if moment.tzinfo is not None:
             try:
-                zone = pytz.timezone(self.tz) if self.tz else pytz.UTC
-            except pytz.UnknownTimeZoneError:
-                zone = pytz.UTC
+                zone = ZoneInfo(self.tz) if self.tz else timezone.utc
+            except (ValueError, OSError, ZoneInfoNotFoundError):
+                zone = timezone.utc
             moment = moment.astimezone(zone).replace(tzinfo=None)
         return moment.strftime('%Y-%m-%dT%H:%M:%S')
 

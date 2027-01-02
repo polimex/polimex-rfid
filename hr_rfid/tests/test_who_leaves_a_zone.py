@@ -11,7 +11,7 @@ from unittest.mock import patch
 from psycopg2.errors import SerializationFailure
 
 from odoo import Command, fields
-from odoo.http import STORED_SESSION_BYTES, root
+from odoo.http.session import STORED_SESSION_BYTES, session_store
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 from odoo.addons.hr_rfid.tests.controller import RFIDController
@@ -39,7 +39,7 @@ class PeopleInOdoo:
         session = self.authenticate(
             user.login, user.login, session_extra={"_trace_disable": False}
         )
-        self.addCleanup(root.session_store.delete, session)
+        self.addCleanup(session_store().delete, session)
         self.url_open("/web/session/get_session_info", json={"params": {}})
         self.env.invalidate_all()
         self.assertTrue(self._is_logged_in(session))
@@ -47,7 +47,7 @@ class PeopleInOdoo:
 
     def _is_logged_in(self, session):
         identifier = session.sid[:STORED_SESSION_BYTES]
-        return not root.session_store.get_missing_session_identifiers({identifier})
+        return not session_store().get_missing_session_identifiers({identifier})
 
 
 @tagged("post_install", "-at_install", "rfid", "rfid_zone_logout")

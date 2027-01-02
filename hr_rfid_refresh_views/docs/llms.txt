@@ -7,7 +7,7 @@ audience:
 - user
 summary: "\n        Refresh RFID views\n    "
 last_updated: '2027-01-01'
-source_digest: sha256:5a626bd74e3815e3c6726145e670e6ad8403402b2dfc53293b6fbc4ca450ed99
+source_digest: sha256:13776cac272c2605c9871b313f317b60ceb450d43b02e7d11e72fbb590259929
 companion_doc: llms-full.md
 ---
 
@@ -62,7 +62,7 @@ RFID Refresh Views adds automatic refresh capabilities to RFID-related views in 
 
 #### 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - hr_rfid module
 - refresh_mixin module
 - Modern web browser with JavaScript

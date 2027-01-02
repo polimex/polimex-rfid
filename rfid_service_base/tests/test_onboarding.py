@@ -41,9 +41,12 @@ class TestRfidServiceOnboarding(TransactionCase):
     def test_define_step_completes_when_service_exists(self):
         # The second step speaks for the whole company: it is not done only
         # while the company has sold nothing. A database with demo data has.
-        self.env["rfid.service.sale"].search(
+        sold = self.env["rfid.service.sale"].search(
             [("company_id", "=", self.company.id)]
-        ).unlink()
+        )
+        # A sale is not deleted while its customer has the access.
+        sold.partner_id.hr_rfid_access_group_ids.unlink()
+        sold.unlink()
         ag = self.env["hr.rfid.access.group"].create({
             "name": "OnbVisitorAG", "company_id": self.company.id,
         })

@@ -2,8 +2,8 @@
 id: hr_attendace_rfid_hr_hourly_cost
 title: RFID Hourly Cost
 module: hr_attendace_rfid_hr_hourly_cost
-module_version: 19.0.1.3.7
-odoo_version: '19.0'
+module_version: 20.0.1.3.7
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,10 +12,10 @@ audience:
 companion_doc: llms.txt
 summary: "\n        RFID attendance hourly cost plugin\n    "
 last_updated: '2027-01-01'
-source_digest: sha256:ad7465d062fcead2dd193a5747c262bca9d5be1d39b46112afd04ec79e9aa2aa
+source_digest: sha256:42aeddb14167d07fdb18df5e0fb3cdf8954143f163c90757a103e7e878e9841b
 depends:
-- hr_hourly_cost
 - hr_attendance_late
+- mail_tracking
 entities:
   primary: hr.attendance.extra
   related:
@@ -63,7 +63,7 @@ chunking:
 ---
 
 
-# RFID Hourly Cost - `hr_attendace_rfid_hr_hourly_cost` v19.0.1.3.7
+# RFID Hourly Cost - `hr_attendace_rfid_hr_hourly_cost` v20.0.1.3.7
 
 
         RFID attendance hourly cost plugin
@@ -77,14 +77,14 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_attendace_rfid_hr_hourly_cost`
-- **Version**: `19.0.1.3.7`
+- **Version**: `20.0.1.3.7`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
 - **Application**: no
 - **Auto-install**: yes
 - **Installable**: yes
-- **Depends on**: `hr_hourly_cost`, `hr_attendance_late`
+- **Depends on**: `hr_attendance_late`, `mail_tracking`
 
 ### README (verbatim)
 
@@ -121,14 +121,15 @@ RFID Hourly Cost bridges RFID attendance tracking with hourly cost calculations,
 
 ##### 📋 Requirements
 
-- Odoo 18.0+
-- hr_hourly_cost module
+- Odoo 20.0
+- The employee hourly cost of Odoo (Employees, in the core of Odoo 20)
+- mail_tracking: the history of the hourly cost
 - hr_attendance_late module
 - Python 3.8+
 
 ###### Dependencies
 ```python
-'depends': ['hr_hourly_cost', 'hr_attendance_late']
+'depends': ['hr_attendance_late', 'mail_tracking']
 'auto_install': True  # Installs automatically when both dependencies are present
 ```
 
@@ -138,7 +139,7 @@ This module auto-installs when both dependencies are installed:
 
 ```bash
 #### Install dependencies first
-./odoo-bin -d your_database -i hr_hourly_cost,hr_attendance_late
+./odoo-bin -d your_database -i hr_attendace_rfid_hr_hourly_cost
 
 #### Module will auto-install
 ```
@@ -356,7 +357,7 @@ Installation requirements and configuration entry points. Use this section to an
 ./venv/bin/python odoo/odoo-bin -d DATABASE -i hr_attendace_rfid_hr_hourly_cost --stop-after-init
 ```
 
-> **Auto-install**: Odoo installs it by itself only in an operation that installs one of `hr_hourly_cost`, `hr_attendance_late` while the rest of them are installed or installed in the same operation. A database that already has all of them does not get it by itself - not on an upgrade (`-u`), not on Update Apps List: install it once from Apps or with the command above.
+> **Auto-install**: Odoo installs it by itself only in an operation that installs `hr_attendance_late`. Its other dependencies (`mail_tracking`) do not trigger it; Odoo installs them along with it. A database that already has `hr_attendance_late` does not get it by itself - not on an upgrade (`-u`), not on Update Apps List: install it once from Apps or with the command above.
 
 
 ## Models <a id='models'></a>
@@ -386,7 +387,7 @@ Python class `HrAttendanceExtraCost` in `models/hr_attendance_extra.py:20`.  Mod
   - A day measured anew in one go is often deleted and made again: a day off has no row while its stay is being replaced. Its rate waits here.
   - calls `super() `unlink``
 - **`_compute_hourly_cost(self)`** - decorators: `@api.depends`
-  - Core keeps one hourly cost per employee, with no dates to it but those in the chatter (hr_hourly_cost, hr.employee.hourly_cost, tracked): the day keeps its own.
+  - Core keeps one hourly cost per employee, with no dates to it but those in the chatter (hr.employee.hourly_cost, tracked): the day keeps its own.
 - **`_compute_actual_work_time_cost(self)`** - decorators: `@api.depends`
   - touches: `hr.legal.rate`
 
@@ -530,6 +531,6 @@ Commit `6e49a3ef0c` (2024-09-09): fix license
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_attendace_rfid_hr_hourly_cost`
-- Source digest: `sha256:ad7465d062fcead2dd193a5747c262bca9d5be1d39b46112afd04ec79e9aa2aa`
-- Generated at: `2027-01-01T17:34:12+00:00`
+- Source digest: `sha256:42aeddb14167d07fdb18df5e0fb3cdf8954143f163c90757a103e7e878e9841b`
+- Generated at: `2027-01-01T23:06:51+00:00`
 - Generator: `polimex_module_knowledge`

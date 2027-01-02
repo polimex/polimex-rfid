@@ -35,7 +35,7 @@ const allButtonsShown = {
 };
 const vendingPage = {
     content: "The vending page is offered",
-    trigger: ".o_notebook_headers a[name='vending']",
+    trigger: ".o_notebook_headers .nav-link[name='vending']",
 };
 const noIoTableEditor = {
     content: "The IO table editor is not offered on a vending machine",
@@ -49,7 +49,7 @@ registry.category("web_tour.tours").add("hr_rfid_vending_price_table_form_tour",
         allButtonsShown,
         {
             content: "The Prices button is there, with its table icon",
-            trigger: "button#hr_rfid_vending_settings_btn.oe_stat_button:has(i.fa-table)",
+            trigger: "button#hr_rfid_vending_settings_btn.oe_stat_button:has(i[data-icon='table_chart'])",
         },
         noIoTableEditor,
         vendingPage,
@@ -63,7 +63,7 @@ registry.category("web_tour.tours").add("hr_rfid_vending_door_controller_form_to
         allButtonsShown,
         {
             content: "A door controller keeps its IO table editor",
-            trigger: "button#hr_rfid_view_modify_io_table_btn.oe_stat_button:has(i.fa-table)",
+            trigger: "button#hr_rfid_view_modify_io_table_btn.oe_stat_button:has(i[data-icon='table_chart'])",
         },
         {
             content: "No Prices button on a door controller",
@@ -71,7 +71,7 @@ registry.category("web_tour.tours").add("hr_rfid_vending_door_controller_form_to
         },
         {
             content: "No vending page on a door controller",
-            trigger: ".o_notebook_headers:not(:has(a[name='vending']))",
+            trigger: ".o_notebook_headers:not(:has(.nav-link[name='vending']))",
         },
     ],
 });

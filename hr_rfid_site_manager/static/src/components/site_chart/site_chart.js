@@ -1,31 +1,48 @@
-/** @odoo-module */
-
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
-import { onWillStart, useState, onWillUpdateProps, Component } from "@odoo/owl";
+import {
+    Component,
+    onWillStart,
+    signal,
+    useOnChange,
+    usePlugin,
+    useProps,
+} from "@odoo/owl";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class SiteChart extends Component {
+    static template = "hr_rfid_site_manager.SiteChart";
+    props = useProps(standardWidgetProps);
+    action = usePlugin(ActionPlugin);
+    hierarchy = signal({});
+    lastRequest = 0;
+
     setup() {
-        super.setup();
-
-        this.action = useService("action");
         this.orm = useService("orm");
-        this.state = useState({
-            hierarchy: {},
-        });
-        onWillStart(async () => await this.fetchHierarchy(this.props.record.resId));
-
-        onWillUpdateProps(async (nextProps) => {
-            await this.fetchHierarchy(nextProps.record.resId);
-        });
+        onWillStart(() => this.fetchHierarchy());
+        // A saved name or parent changes the chart of the same site.
+        useOnChange(
+            () => [this.props.record.resId, this.props.record.dirty],
+            (resId, dirty) => {
+                if (!dirty) {
+                    this.fetchHierarchy();
+                }
+            },
+            { initialRun: false }
+        );
     }
 
-    async fetchHierarchy(siteId) {
-        this.state.hierarchy = await this.orm.call("hr.rfid.site", "get_site_hierarchy", [
-            siteId,
+    /** Only the answer to the last request is shown. */
+    async fetchHierarchy() {
+        const request = ++this.lastRequest;
+        const hierarchy = await this.orm.call("hr.rfid.site", "get_site_hierarchy", [
+            this.props.record.resId,
         ]);
+        if (request === this.lastRequest) {
+            this.hierarchy.set(hierarchy);
+        }
     }
 
     async openSiteDoors(siteId) {
@@ -43,10 +60,6 @@ export class SiteChart extends Component {
         });
     }
 }
-SiteChart.template = "hr_rfid_site_manager.SiteChart";
-SiteChart.props = {
-    ...standardWidgetProps,
-};
 
 export const siteChart = {
     component: SiteChart,

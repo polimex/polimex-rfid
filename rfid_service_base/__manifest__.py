@@ -13,12 +13,11 @@
     # Check https://github.com/odoo/odoo/blob/14.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': "Generic Modules/Property Management System",
-    'version': '19.0.0.12.17',
+    'version': '20.0.0.12.17',
 
     'depends': ['hr_rfid', 'onboarding'],
     'data': [
         'security/rfid_service_base_security.xml',
-        'security/ir.model.access.csv',
         'views/rfid_service.xml',
         'views/rfid_service_sale.xml',
         'views/rfid_service_sale_wiz.xml',
@@ -26,7 +25,7 @@
         'views/menus.xml',
         'data/data.xml',
         'data/onboarding_data.xml',
-        'security/rfid_services_multi_company.xml',
+        'security/ir.access.csv',
     ],
     'demo': [
         'demo/rfid_service_demo.xml',

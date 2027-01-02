@@ -37,7 +37,7 @@ RFID Attendance bridges the gap between physical access control and time trackin
 
 ## 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - hr_rfid module installed and configured
 - hr_attendance module (Odoo standard)
 

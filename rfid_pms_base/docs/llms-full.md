@@ -2,8 +2,8 @@
 id: rfid_pms_base
 title: RFID PMS Base
 module: rfid_pms_base
-module_version: 19.0.0.12.10
-odoo_version: '19.0'
+module_version: 20.0.0.12.11
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: RFID PMS system Base structures
 last_updated: '2027-01-01'
-source_digest: sha256:7e49ca17edf4dcdfd4ffd62ade1374efe8a2cb5098aa78c4cc955d916347f457
+source_digest: sha256:3430885abbd4471a4f8a1cb75daab91bd52bea023639370236284c5a3a8f69e9
 depends:
 - hr_rfid
 - onboarding
@@ -67,7 +67,7 @@ chunking:
 ---
 
 
-# RFID PMS Base - `rfid_pms_base` v19.0.0.12.10
+# RFID PMS Base - `rfid_pms_base` v20.0.0.12.11
 
 RFID PMS system Base structures
 
@@ -79,7 +79,7 @@ RFID PMS system Base structures
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_pms_base`
-- **Version**: `19.0.0.12.10`
+- **Version**: `20.0.0.12.11`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -129,7 +129,7 @@ RFID PMS Base bridges the gap between property management and access control, pr
 
 ##### 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - hr_rfid module
 - Python 3.8+
 
@@ -350,7 +350,7 @@ class CustomPMSRoom(models.Model):
 #### Notify external PMS
 @api.model
 def create_booking_webhook(self, booking_data):
-    webhook_url = self.env['ir.config_parameter'].get_param('pms.webhook.url')
+    webhook_url = self.env['ir.config_parameter'].sudo().get_str('pms.webhook.url')
     requests.post(webhook_url, json={
         'room': booking_data['room_id'],
         'guest': booking_data['guest_name'],
@@ -465,7 +465,7 @@ Installation requirements and configuration entry points. Use this section to an
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
 ### `rfid_pms_base.card_encode_wiz` <a id='model-rfid-pms-base-card-encode-wiz'></a>
-Python class `RfidPmsBaseCardEncodeWiz` in `models/card_encode_wiz.py:8`.  TransientModel (wizard).  Description: *Base PMS Card encoding Wizard*.
+Python class `RfidPmsBaseCardEncodeWiz` in `models/card_encode_wiz.py:10`.  TransientModel (wizard).  Description: *Base PMS Card encoding Wizard*.
 
 #### Fields
 
@@ -478,7 +478,6 @@ Python class `RfidPmsBaseCardEncodeWiz` in `models/card_encode_wiz.py:8`.  Trans
 | `checkin_date` | Datetime | Check In |  | ✓ | Moment the card starts working. In New mode defaults to now; in Current mode inherits from the room's first guest card. |
 | `checkout_date` | Datetime | Check Out |  | ✓ | Moment the card stops working. In New mode defaults to tomorrow at 09:00; in Current mode inherits from the room's first guest card. Maximum 30 days from check-in. |
 | `mode` | Selection | Mode |  | ✓ | New = open a fresh reservation and revoke any leftover cards; Current = add another card to the room's existing reservation. |
-| `card_number` | Char | The card number | ✓ | ✓ | Number printed on the RFID card or barcode. The wizard zero-pads to 10 digits before checking the card pool. The card of a guest who has left goes to the new guest and keeps its history; a card somebody still uses is refused with their name. |
 
 #### Notable methods
 
@@ -599,22 +598,31 @@ Who can do what. Answer access-related questions from this section.
 **Groups defined**: `group_card_user`, `group_card_manager`
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `access_rfid_pms_base_room_user` | `model_rfid_pms_base_room` | `group_card_user` | ✓ |  |  |  |
+#### `rfid_pms_base.room`
 
-| `access_rfid_pms_base_room_manager` | `model_rfid_pms_base_room` | `group_card_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `rfid_pms_base.group_card_user`: read, all records (`access_rfid_pms_base_room_user`)
+- **Grant** to `rfid_pms_base.group_card_manager`: create, read, update, delete, all records (`access_rfid_pms_base_room_manager`)
 
-| `access_rfid_pms_base_card_encode_wiz` | `model_rfid_pms_base_card_encode_wiz` | `base.group_user` | ✓ | ✓ | ✓ | ✓ |
+#### `rfid_pms_base.card_encode_wiz`
 
-| `access_rfid_pms_base_hr_rfid_command` | `hr_rfid.model_hr_rfid_command` | `rfid_pms_base.group_card_user` | ✓ | ✓ |  |  |
+- **Grant** to `base.group_user`: create, read, update, delete, all records (`access_rfid_pms_base_card_encode_wiz`)
 
-| `access_rfid_pms_base_hr_rfid_access_group_door_rel` | `hr_rfid.model_hr_rfid_access_group_door_rel` | `rfid_pms_base.group_card_user` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.command`
 
-| `access_rfid_pms_base_room_move_wiz` | `model_rfid_pms_base_room_move_wiz` | `base.group_user` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `rfid_pms_base.group_card_user`: read, update, all records (`access_rfid_pms_base_hr_rfid_command`)
+
+#### `hr.rfid.access.group.door.rel`
+
+- **Grant** to `rfid_pms_base.group_card_user`: create, read, update, delete, all records (`access_rfid_pms_base_hr_rfid_access_group_door_rel`)
+
+#### `rfid_pms_base.room_move_wiz`
+
+- **Grant** to `base.group_user`: create, read, update, delete, all records (`access_rfid_pms_base_room_move_wiz`)
+
 
 
 ## Data & Automation <a id='data'></a>
@@ -765,6 +773,6 @@ Commit `f387026209` (2021-09-03): [FIX] Reservation Time, User rights, User even
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_pms_base`
-- Source digest: `sha256:7e49ca17edf4dcdfd4ffd62ade1374efe8a2cb5098aa78c4cc955d916347f457`
-- Generated at: `2027-01-01T17:34:27+00:00`
+- Source digest: `sha256:3430885abbd4471a4f8a1cb75daab91bd52bea023639370236284c5a3a8f69e9`
+- Generated at: `2027-01-01T23:07:01+00:00`
 - Generator: `polimex_module_knowledge`

@@ -1,5 +1,7 @@
 /** @odoo-module **/
 
+import {BusPlugin} from "@bus/services/bus_plugin";
+import {NotificationPlugin} from "@web/core/notifications/notification_plugin";
 import {redirect} from "@web/core/utils/urls";
 import {registry} from "@web/core/registry";
 import {rpc} from "@web/core/network/rpc";
@@ -8,9 +10,8 @@ import {SessionVoteResult} from "@hr_rfid_vertical_elections/display/session_vot
 import {DisplayTime} from "@hr_rfid_vertical_elections/display/display_time";
 import {finalVoteLabel} from "@hr_rfid_vertical_elections/display/final_vote";
 import {useInterval} from "@hr_rfid_vertical_elections/display/useInterval";
-import {useService} from "@web/core/utils/hooks";
 
-import {Component, markup, onWillStart, useState} from "@odoo/owl";
+import {Component, markup, onWillStart, proxy, t, usePlugin, useProps} from "@odoo/owl";
 
 export class DisplayView extends Component {
     static components = {
@@ -19,6 +20,16 @@ export class DisplayView extends Component {
         DisplayTime,
     };
     static template = "hr_rfid_vertical_elections.DisplayView";
+    props = useProps({
+        accessToken: t.string(),
+        name: t.string(),
+        company_name: t.or([t.string(), t.boolean()]),
+        description: t.string(),
+        votingBgColor: t.or([t.string(), t.boolean()]),
+        noVotingBgColor: t.or([t.string(), t.boolean()]),
+    });
+    bus = usePlugin(BusPlugin);
+    notification = usePlugin(NotificationPlugin);
 
     setup() {
         this.finalVoteLabel = finalVoteLabel;
@@ -26,26 +37,24 @@ export class DisplayView extends Component {
         this.announcements = this.props.description && markup(this.props.description);
         this.manageDisplayUrl = `/voting_display/${this.props.accessToken}`;
 
-        this.state = useState({
+        this.state = proxy({
             sessions: [],
             currentSession: null,
             currentSessionVoteEnded: false,
             currentDate: this.now.startOf("day"),
         });
         // Show sessions updates in live
-        this.busService = this.env.services.bus_service;
         const msg_prefix = 'display';
-        this.busService.addChannel(msg_prefix + "#" + this.props.accessToken);
-        this.busService.subscribe("session/change_state", (sessions) =>
+        this.bus.addChannel(msg_prefix + "#" + this.props.accessToken);
+        this.bus.subscribe("session/change_state", (sessions) =>
             sessions.forEach((session) => this.updateSessionState(session)),
         );
-        this.busService.subscribe("session/voting", (sessions) =>
+        this.bus.subscribe("session/voting", (sessions) =>
             sessions.forEach((session) => this.updateSessionVoting(session)),
         );
-        this.busService.subscribe("reload", (url) => redirect(url));
+        this.bus.subscribe("reload", (url) => redirect(url));
 
-        this.notification = useService("notification");
-        onWillStart(this.loadSessions);
+        onWillStart(() => this.loadSessions());
 
         // Every second, check if a session started/ended
         useInterval(this.refreshDisplayView.bind(this), 1000);
@@ -102,7 +111,6 @@ export class DisplayView extends Component {
     onVotingEnd(sessionId) {
         if (this.state.currentSession.id === sessionId) {
             this.state.currentSessionVoteEnded = true;
-            this.render();
         }
     }
 

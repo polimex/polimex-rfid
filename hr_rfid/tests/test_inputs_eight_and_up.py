@@ -15,7 +15,7 @@ from odoo.addons.hr_rfid.tests.hardware import one_door, run_post_migration
 ALL_ON = 0x3FFF
 
 
-@tagged("standard", "at_install", "rfid", "rfid_inputs")
+@tagged("standard", "post_install", "-at_install", "rfid", "rfid_inputs")
 class TestInputsEightAndUp(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -329,7 +329,7 @@ class TestInputsEightAndUp(TransactionCase):
         self.assertFalse(self._input(2).waits_to_be_sent)
 
 
-@tagged("standard", "at_install", "rfid", "rfid_inputs")
+@tagged("standard", "post_install", "-at_install", "rfid", "rfid_inputs")
 class TestAnotherFirmwareIsAskedAboutItsInputs(RFIDController, HttpCase):
     """Between two versions of a relay controller's firmware the second byte
     of its inputs went from unused to in use."""

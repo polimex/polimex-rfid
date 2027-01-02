@@ -16,7 +16,7 @@ msgstr ""
 #. module: hr_attendance_late
 #: model_terms:ir.ui.view,arch_db:hr_attendance_late.hr_legal_rate_view_form
 msgid ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                            Tip: when the law changes, add a NEW row with the new\n"
 "                            Valid From date — do not edit the old one. Past worked\n"
 "                            days keep their historical coefficient, and the new\n"
@@ -24,7 +24,7 @@ msgid ""
 "                            Leave Company empty for a national rate that applies\n"
 "                            everywhere."
 msgstr ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                            Συμβουλή: όταν αλλάζει ο νόμος, προσθέστε μια ΝΕΑ γραμμή με τη νέα\n"
 "                            ημερομηνία Ισχύει Από - μην επεξεργάζεστε την παλιά. Οι παρελθούσες\n"
 "                            εργάσιμες ημέρες διατηρούν τον ιστορικό τους συντελεστή, και η νέα\n"
@@ -1295,12 +1295,12 @@ msgstr "hr_attendance_extra_tree"
 msgid "string"
 msgstr "string"
 
-#. module: base
+#. module: hr_attendance_late
 #: model:ir.module.module,shortdesc:base.module_hr_attendance_late
 msgid "Late Attendance"
 msgstr "Καθυστερημένη παρουσία"
 
-#. module: base
+#. module: hr_attendance_late
 #: model:ir.module.module,summary:base.module_hr_attendance_late
 msgid ""
 "Enhances employee attendance tracking with additional work time calculations"

@@ -7,7 +7,7 @@ audience:
 - user
 summary: Module for managing IP cameras via manufacturers integration integration
 last_updated: '2027-01-01'
-source_digest: sha256:9fe9005a6e166de00e697bbc5fa89bf42e7d0fd15a317e992c6d14dfb6611ab0
+source_digest: sha256:bcb134e90673e198fb9e8b17ccf561a540af3aa065e451a588bccec01dfcf92b
 companion_doc: llms-full.md
 ---
 
@@ -37,13 +37,13 @@ This guide is for users who **configure** and **use** the module. If you need to
 .. image:: https://img.shields.io/badge/github-Polimex%20ANPR-lightgray.png?logo=github
    :target: https://github.com/polimex/polimex-rfid
    :alt: GitHub
-.. image:: https://img.shields.io/badge/odoo-19.0-blue.svg
+.. image:: https://img.shields.io/badge/odoo-20.0-blue.svg
    :target: https://www.odoo.com
-   :alt: Odoo 19.0
+   :alt: Odoo 20.0
 
 #### Overview
 
-The **Polimex ANPR** module for Odoo 19 provides a robust solution for managing IP cameras with Automatic Number Plate Recognition (ANPR) functionality. This module integrates with Hikvision cameras via the ISAPI protocol and offers seamless synchronization between camera settings and Odoo records.
+The **Polimex ANPR** module for Odoo 20 provides a robust solution for managing IP cameras with Automatic Number Plate Recognition (ANPR) functionality. This module integrates with Hikvision cameras via the ISAPI protocol and offers seamless synchronization between camera settings and Odoo records.
 
 Key features include:
 

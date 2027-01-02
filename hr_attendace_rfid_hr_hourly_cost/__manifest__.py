@@ -10,9 +10,11 @@
     'license': 'AGPL-3',
 
     'category': "Human Resources",
-    'version': '19.0.1.3.7',
+    'version': '20.0.1.3.7',
 
-    'depends': ['hr_hourly_cost', 'hr_attendance_late'],
+    # mail_tracking keeps the past hourly costs, which Odoo 20 no longer does
+    # by itself (hr.employee._hourly_cost_changes).
+    'depends': ['hr_attendance_late', 'mail_tracking'],
 
     'data': [
         'views/hr_attendance_extra.xml',
@@ -23,5 +25,5 @@
     ],
     # 'images': ['static/images/main_screenshot.png'],
     'application': False,
-    'auto_install': True,
+    'auto_install': ['hr_attendance_late'],
 }

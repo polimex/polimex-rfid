@@ -35,27 +35,27 @@
                         <div class="oe_button_box" name="button_box">
                             <button name="button_show_contact_events"
                                     string="Contact's Events"
-                                    class="oe_stat_button" icon="fa-table"
+                                    class="oe_stat_button" icon="table_chart"
                                     invisible="not contact_id"
                                     type="object"/>
                             <button name="button_show_employee_events"
                                     string="Emlpoyee's Events"
-                                    class="oe_stat_button" icon="fa-table"
+                                    class="oe_stat_button" icon="table_chart"
                                     invisible="not employee_id"
                                     type="object"/>
                             <button name="button_show_card_events"
                                     string="Card's Events"
-                                    class="oe_stat_button" icon="fa-table"
+                                    class="oe_stat_button" icon="table_chart"
                                     invisible="not card_id"
                                     type="object"/>
                             <button name="button_show_door_events"
                                     string="Door's Events"
-                                    class="oe_stat_button" icon="fa-table"
+                                    class="oe_stat_button" icon="table_chart"
                                     invisible="not door_id"
                                     type="object"/>
                             <button name="button_show_reader_events"
                                     string="Reader's Events"
-                                    class="oe_stat_button" icon="fa-table"
+                                    class="oe_stat_button" icon="table_chart"
                                     invisible="not reader_id"
                                     type="object"/>
                         </div>
@@ -172,8 +172,8 @@
                     <filter name="groupby_department" string="by Department" context="{'group_by':'department_id'}"/>
                     <filter name="groupby_contact" string="by Contact" context="{'group_by':'contact_id'}"/>
                     <searchpanel>
-                        <field name="event_action" string="Status" icon="fa-info-circle" color="#875A7B"/>
-                        <field name="department_id" string="Department" icon="fa-users" color="#4A5568" enable_counters="1"/>
+                        <field name="event_action" string="Status" icon="info" icon_class="oi-filled" color="#875A7B"/>
+                        <field name="department_id" string="Department" icon="group" icon_class="oi-filled" color="#4A5568" enable_counters="1"/>
                     </searchpanel>
 
                 </search>

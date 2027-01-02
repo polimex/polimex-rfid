@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-17 08:11+0000\n"
-"PO-Revision-Date: 2026-07-17 10:36\n"
+"PO-Revision-Date: 2027-01-02 01:06\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -113,6 +113,11 @@ msgid "Punctuality"
 msgstr "Пунктуалност"
 
 #. module: spreadsheet_dashboard_hr_attendance_late
+#: model:ir.module.module,summary:base.module_spreadsheet_dashboard_hr_attendance_late
+msgid "Ready-made Dashboards KPI board for RFID working time"
+msgstr "Готово KPI табло в приложението „Табла“ за RFID работно време"
+
+#. module: spreadsheet_dashboard_hr_attendance_late
 #. odoo-javascript
 #: code:addons/spreadsheet_dashboard_hr_attendance_late/data/files/working_time_dashboard.json:0
 msgid "Top 10 Early Leavers"
@@ -152,6 +157,11 @@ msgstr "Отработени часове по отдели"
 #: model:spreadsheet.dashboard,name:spreadsheet_dashboard_hr_attendance_late.spreadsheet_dashboard_working_time
 msgid "Working Time"
 msgstr "Работно време"
+
+#. module: spreadsheet_dashboard_hr_attendance_late
+#: model:ir.module.module,shortdesc:base.module_spreadsheet_dashboard_hr_attendance_late
+msgid "Working Time Dashboard"
+msgstr "Табло за работно време"
 
 #~ msgid "Most Punctual Employees"
 #~ msgstr "Най-точни служители"

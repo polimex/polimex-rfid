@@ -1,0 +1,13 @@
+id,name,model_id,group_id/id,operation,domain
+rfid_service_base.access_service.user,access_service_user,rfid.service,rfid_service_base.group_card_user,r,
+rfid_service_base.access_service.manager,access_service_manager,rfid.service,rfid_service_base.group_card_manager,cru,
+rfid_service_base.access_service.erp.manager,access_service_admin,rfid.service,base.group_erp_manager,crud,
+ir_rule_rfid_service_multi_company,RFID Service: Multi Company,rfid.service,,crud,"[('company_id', 'in', company_ids)]"
+access_rfid_service_tags_user,access_rfid_service_tags_user,rfid.service.tags,rfid_service_base.group_card_user,r,
+access_rfid_service_tags_manager,access_rfid_service_tags_manager,rfid.service.tags,rfid_service_base.group_card_manager,crud,
+ir_rule_rfid_service_tag_multi_company,RFID Service tag: Multi Company,rfid.service.tags,,crud,"[('company_id', 'in', company_ids + [False])]"
+rfid_service_base.access_service_sale.user,access_service_sale_user,rfid.service.sale,rfid_service_base.group_card_user,r,
+rfid_service_base.access_service_sale.manager,access_service_sale,rfid.service.sale,rfid_service_base.group_card_manager,ru,
+rfid_service_base.access_service_sale.erp.manager,access_service_sale,rfid.service.sale,base.group_erp_manager,rud,
+ir_rule_rfid_service_sale_multi_company,RFID Service Sale: Multi Company,rfid.service.sale,,crud,"[('company_id', 'in', company_ids)]"
+rfid_service_base.access_service_sale_wiz.user,access_service_sale_wiz,rfid.service.sale.wiz,rfid_service_base.group_card_user,crud,

@@ -403,7 +403,7 @@ class HwImportCase(TransactionCase):
         wiz = self.env["hr.rfid.hw.import.names.wiz"].create(
             {
                 "run_id": run.id,
-                "file": base64.b64encode(text.encode("utf-8")),
+                "file": base64.b64encode(text.encode("utf-8")).decode(),
                 "file_name": file_name,
             }
         )

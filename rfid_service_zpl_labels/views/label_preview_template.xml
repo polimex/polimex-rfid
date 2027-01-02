@@ -3,7 +3,7 @@
     <template id="label_preview_template" name="RFID Label Preview">
         <html>
             <head>
-                <title>ZPL Label Preview - <t t-esc="sale.name if sale else ('Service: ' + service.name)"/></title>
+                <title>ZPL Label Preview - <t t-out="sale.name if sale else ('Service: ' + service.name)"/></title>
                 <meta charset="UTF-8"/>
                 <style>
                     body {
@@ -147,25 +147,25 @@
                             <t t-if="sale">
                                 <div class="info-item">
                                     <span class="info-label">Service Sale:</span>
-                                    <span class="info-value"><t t-esc="sale.name"/></span>
+                                    <span class="info-value"><t t-out="sale.name"/></span>
                                 </div>
                                 <div class="info-item">
                                     <span class="info-label">Customer:</span>
-                                    <span class="info-value"><t t-esc="sale.partner_id.name or 'N/A'"/></span>
+                                    <span class="info-value"><t t-out="sale.partner_id.name or 'N/A'"/></span>
                                 </div>
                                 <div class="info-item">
                                     <span class="info-label">Service:</span>
-                                    <span class="info-value"><t t-esc="sale.service_id.name or 'N/A'"/></span>
+                                    <span class="info-value"><t t-out="sale.service_id.name or 'N/A'"/></span>
                                 </div>
                                 <div class="info-item">
                                     <span class="info-label">Card Number:</span>
-                                    <span class="info-value"><t t-esc="sale.card_number or 'N/A'"/></span>
+                                    <span class="info-value"><t t-out="sale.card_number or 'N/A'"/></span>
                                 </div>
                                 <div class="info-item">
                                     <span class="info-label">Valid From:</span>
                                     <span class="info-value">
                                         <t t-if="sale.start_date">
-                                            <t t-esc="sale.start_date" t-options='{"widget": "datetime", "format": "dd.MM.yyyy"}'/>
+                                            <t t-out="sale.start_date" t-options='{"widget": "datetime", "format": "dd.MM.yyyy"}'/>
                                         </t>
                                         <t t-else="">N/A</t>
                                     </span>
@@ -174,7 +174,7 @@
                                     <span class="info-label">Valid To:</span>
                                     <span class="info-value">
                                         <t t-if="sale.end_date">
-                                            <t t-esc="sale.end_date" t-options='{"widget": "datetime", "format": "dd.MM.yyyy"}'/>
+                                            <t t-out="sale.end_date" t-options='{"widget": "datetime", "format": "dd.MM.yyyy"}'/>
                                         </t>
                                         <t t-else="">N/A</t>
                                     </span>
@@ -183,15 +183,15 @@
                             <t t-else="">
                                 <div class="info-item">
                                     <span class="info-label">Service:</span>
-                                    <span class="info-value"><t t-esc="service.name"/></span>
+                                    <span class="info-value"><t t-out="service.name"/></span>
                                 </div>
                                 <div class="info-item">
                                     <span class="info-label">Company:</span>
-                                    <span class="info-value"><t t-esc="service.company_id.name or 'N/A'"/></span>
+                                    <span class="info-value"><t t-out="service.company_id.name or 'N/A'"/></span>
                                 </div>
                                 <div class="info-item">
                                     <span class="info-label">Template:</span>
-                                    <span class="info-value"><t t-esc="service.label_template_id.name if service.label_template_id else 'Default (QR Code)'"/></span>
+                                    <span class="info-value"><t t-out="service.label_template_id.name if service.label_template_id else 'Default (QR Code)'"/></span>
                                 </div>
                                 <div class="info-item">
                                     <span class="info-label">Preview Type:</span>
@@ -211,7 +211,7 @@
                     
                     <div class="zpl-code-section">
                         <h2 class="section-title">ZPL Code</h2>
-                        <div class="zpl-code"><t t-esc="zpl_content"/></div>
+                        <div class="zpl-code"><t t-out="zpl_content"/></div>
                     </div>
                     
                     <div class="button-container">

@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-31 20:38+0000\n"
-"PO-Revision-Date: 2026-12-31 22:47\n"
+"PO-Revision-Date: 2027-01-02 00:41\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -99,6 +99,12 @@ msgstr ""
 "Anwendungen berechnet."
 
 #. module: hr_rfid_screen
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_res_partner__screen_note_offered
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_res_users__screen_note_offered
+msgid "Can Be Left a Note"
+msgstr "Kann eine Notiz erhalten"
+
+#. module: hr_rfid_screen
 #: model_terms:ir.ui.view,arch_db:hr_rfid_screen.hr_rfid_screen_view_form
 msgid "Choose the readers next to the screen"
 msgstr "Lesegeräte neben dem Display auswählen"
@@ -114,6 +120,7 @@ msgid "Company"
 msgstr "Unternehmen"
 
 #. module: hr_rfid_screen
+#: model:ir.model,name:hr_rfid_screen.model_res_partner
 #: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__contact_id
 msgid "Contact"
 msgstr "Kontakt"
@@ -138,6 +145,7 @@ msgstr "Verwerfen"
 #: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_message__display_name
 #: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__display_name
 #: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_webstack__display_name
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_res_partner__display_name
 msgid "Display Name"
 msgstr "Anzeigename"
 
@@ -196,6 +204,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_message__id
 #: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_screen_note__id
 #: model:ir.model.fields,field_description:hr_rfid_screen.field_hr_rfid_webstack__id
+#: model:ir.model.fields,field_description:hr_rfid_screen.field_res_partner__id
 msgid "ID"
 msgstr "ID"
 
@@ -655,6 +664,21 @@ msgid "Where It Stands"
 msgstr "Standort"
 
 #. module: hr_rfid_screen
+#: model:ir.model.fields,help:hr_rfid_screen.field_res_partner__screen_note_offered
+#: model:ir.model.fields,help:hr_rfid_screen.field_res_users__screen_note_offered
+msgid ""
+"Whether a note for the screen next to a door can be left for this contact: a"
+" person who is not an employee. Not for a company with people of its own, "
+"whose notes are left for each of them. Computed from the contact, its people"
+" and its employee."
+msgstr ""
+"Gibt an, ob für diesen Kontakt eine Notiz für den Bildschirm neben einer Tür"
+" hinterlassen werden kann: für eine Person, die kein Mitarbeiter ist. Nicht "
+"für ein Unternehmen mit eigenen Personen, deren Notizen für jede von ihnen "
+"einzeln hinterlassen werden. Wird aus dem Kontakt, seinen Personen und "
+"seinem Mitarbeiter berechnet."
+
+#. module: hr_rfid_screen
 #: model:ir.model.fields,help:hr_rfid_screen.field_hr_rfid_screen__say_refusal
 msgid ""
 "Whoever is refused at the readers of this screen reads why: outside the "
@@ -730,12 +754,12 @@ msgstr "z. B. Haupteingang"
 msgid "e.g. You have a parcel at the reception"
 msgstr "z. B. Am Empfang liegt ein Paket für Sie"
 
-#. module: base
+#. module: hr_rfid_screen
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_screen
 msgid "RFID Messages on the Screen Next to a Door"
 msgstr "RFID-Nachrichten auf dem Bildschirm neben einer Tür"
 
-#. module: base
+#. module: hr_rfid_screen
 #: model:ir.module.module,summary:base.module_hr_rfid_screen
 msgid "Why a card was refused, a note for the person, attendance recorded"
 msgstr ""

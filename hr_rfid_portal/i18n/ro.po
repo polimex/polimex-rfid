@@ -19,10 +19,10 @@ msgstr ""
 #. module: hr_rfid_portal
 #: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_barcode_table
 msgid ""
-"<i class=\"fa fa-download\"/>\n"
+"<i class=\"oi\" data-icon=\"download\"/>\n"
 "                                Download"
 msgstr ""
-"<i class=\"fa fa-download\"/>\n"
+"<i class=\"oi\" data-icon=\"download\"/>\n"
 "                                Descarcă"
 
 #. module: hr_rfid_portal
@@ -72,7 +72,7 @@ msgid "Download"
 msgstr "Descărcare"
 
 #. module: hr_rfid_portal
-#: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
+#: model:portal.entry,name:hr_rfid_portal.portal_entry_events
 msgid "Events"
 msgstr "Evenimente"
 
@@ -133,12 +133,12 @@ msgid "Report Action"
 msgstr "Acțiune raport"
 
 #. module: hr_rfid_portal
-#: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
+#: model:portal.entry,description:hr_rfid_portal.portal_entry_events
 msgid "Review all Events generated from you"
 msgstr "Vizualizați toate evenimentele generate de dumneavoastră"
 
 #. module: hr_rfid_portal
-#: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
+#: model:portal.entry,description:hr_rfid_portal.portal_entry_webcards
 msgid "Review all WebCards related to you"
 msgstr "Vizualizați toate WebCards asociate cu dumneavoastră"
 
@@ -198,7 +198,7 @@ msgid "Web Cards"
 msgstr "Carduri Web"
 
 #. module: hr_rfid_portal
-#: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
+#: model:portal.entry,name:hr_rfid_portal.portal_entry_webcards
 msgid "WebCards"
 msgstr "Carduri Web"
 
@@ -224,7 +224,7 @@ msgstr "Nu puteți %s %s câmpuri în card."
 msgid "You have not write access of %s field."
 msgstr "Nu aveți acces de scriere la câmpul %s."
 
-#. module: base
+#. module: hr_rfid_portal
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_portal
 msgid "RFID Portal Access"
 msgstr "Acces portal RFID"

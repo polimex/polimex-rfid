@@ -54,8 +54,8 @@ class RefusedModuleCase(ConversationCase):
         self.env.flush_all()
 
     def _keep_all_reports(self):
-        self.env["ir.config_parameter"].set_param(
-            "hr_rfid.save_webstack_communications", "True"
+        self.env["ir.config_parameter"].set_bool(
+            "hr_rfid.save_webstack_communications", True
         )
 
 

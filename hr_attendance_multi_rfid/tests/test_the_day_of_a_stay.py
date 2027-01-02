@@ -12,7 +12,7 @@ from datetime import date
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
-from .common import in_sofia
+from .common import in_sofia, set_core_extra_hours_aside, work_rows
 
 
 @tagged("post_install", "-at_install", "rfid_attendance_figures")
@@ -20,26 +20,14 @@ class TestTheDayOfAStay(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        set_core_extra_hours_aside(cls.env)
         # A night shift that starts on Monday at midnight - and nothing on
         # Sunday, so Sunday is worth no hours at all.
         cls.calendar = cls.env["resource.calendar"].create(
             {
                 "name": "Monday night (test)",
-                "tz": "Europe/Sofia",
                 "hours_per_day": 6.0,
-                "attendance_ids": [
-                    (
-                        0,
-                        0,
-                        {
-                            "name": "Monday night",
-                            "dayofweek": "0",
-                            "hour_from": 0,
-                            "hour_to": 6,
-                            "day_period": "morning",
-                        },
-                    )
-                ],
+                "attendance_ids": work_rows([0], (("morning", 0, 6),)),
             }
         )
         cls.person = cls.env["hr.employee"].create(

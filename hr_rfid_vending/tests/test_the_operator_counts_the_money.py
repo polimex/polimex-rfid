@@ -245,6 +245,18 @@ class TestTheOperatorCountsTheMoney(VendingMoneyCase):
 
         self.assertEqual(self._digest(), (0, 0, 0))
 
+    def test_the_figures_of_the_digest_lead_to_the_history(self):
+        settings = self.env["digest.digest"]._get_kpi_custom_settings(
+            self.company, self.operator
+        )
+        menu = self.env.ref("hr_rfid_vending.hr_rfid_vending_menu")
+        for figure in ("refill", "sale", "sale_count"):
+            self.assertEqual(
+                settings["kpi_action"][f"kpi_hr_rfid_vending_{figure}"],
+                "hr_rfid_vending.hr_rfid_vending_balance_history_action"
+                f"?menu_id={menu.id}",
+            )
+
     # ------------------------------------------------------------------
     # A balance set by hand
     # ------------------------------------------------------------------

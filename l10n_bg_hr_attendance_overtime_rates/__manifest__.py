@@ -2,7 +2,7 @@
 # Part of Polimex Modules. See LICENSE file for full copyright and licensing details.
 {
     'name': 'Bulgaria — Attendance Overtime Rates',
-    'version': '19.0.1.0.7',
+    'version': '20.0.1.0.7',
     'category': 'Human Resources/Attendances',
     'summary': 'Bulgarian statutory overtime/night coefficients and public holidays',
     'author': 'Polimex Dev Team',
@@ -15,10 +15,11 @@
     'depends': ['hr_attendance_late', 'hr_holidays'],
 
     'data': [
-        'security/ir.model.access.csv',
         'data/legal_rates.xml',
         'data/ir_cron.xml',
         'views/hr_public_holidays_views.xml',
+
+        'security/ir.access.csv',
     ],
 
     'demo': [

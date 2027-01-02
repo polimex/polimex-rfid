@@ -2,8 +2,8 @@
 id: spreadsheet_dashboard_hr_attendance_late
 title: Working Time Dashboard
 module: spreadsheet_dashboard_hr_attendance_late
-module_version: 19.0.1.0.3
-odoo_version: '19.0'
+module_version: 20.0.1.0.3
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Ready-made Dashboards KPI board for RFID working time
-last_updated: '2027-01-01'
-source_digest: sha256:f8f4abde010f2a39e4d3bd9021fb1afc86ffd3383170c0a0070811cdbd16ca29
+last_updated: '2027-01-02'
+source_digest: sha256:a8a8028661cd307e9a5acbadc8ff2936e041b2824b42dae2fe7bba347cd13645
 depends:
 - spreadsheet_dashboard
 - hr_attendance_late
@@ -62,7 +62,7 @@ chunking:
 ---
 
 
-# Working Time Dashboard - `spreadsheet_dashboard_hr_attendance_late` v19.0.1.0.3
+# Working Time Dashboard - `spreadsheet_dashboard_hr_attendance_late` v20.0.1.0.3
 
 Ready-made Dashboards KPI board for RFID working time
 
@@ -74,7 +74,7 @@ Ready-made Dashboards KPI board for RFID working time
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `spreadsheet_dashboard_hr_attendance_late`
-- **Version**: `19.0.1.0.3`
+- **Version**: `20.0.1.0.3`
 - **Category**: Human Resources/Dashboard
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -114,6 +114,14 @@ Configuration
 
 None. The dashboard is published on install and is visible to members of the
 *Attendance / Officer* group.
+
+Usage
+=====
+
+#. Open the *Dashboards* application and choose *Working Time* in the
+   *Human Resources* section.
+#. Choose the period at the top of the board; the cards and the charts follow it.
+#. Choose a department or a company to see only its people.
 
 Technical
 =========
@@ -210,6 +218,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `spreadsheet_dashboard_hr_attendance_late`
-- Source digest: `sha256:f8f4abde010f2a39e4d3bd9021fb1afc86ffd3383170c0a0070811cdbd16ca29`
-- Generated at: `2027-01-01T17:34:29+00:00`
+- Source digest: `sha256:a8a8028661cd307e9a5acbadc8ff2936e041b2824b42dae2fe7bba347cd13645`
+- Generated at: `2027-01-02T00:08:11+00:00`
 - Generator: `polimex_module_knowledge`

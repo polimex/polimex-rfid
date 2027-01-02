@@ -24,6 +24,10 @@ from .common import (
     site_script,
 )
 
+#: Where every tour begins. Odoo 20 does not go to the address a tour carries
+#: when a test starts it (web_tour/static/src/tour_plugin.js, startTour).
+SURVEYS = "/odoo/action-hr_rfid_hardware_import.hw_import_run_action"
+
 
 @tagged("post_install", "-at_install", "rfid_hw_import", "rfid_hw_import_tour")
 class TestSurveyTours(HttpCase):
@@ -85,7 +89,7 @@ class TestSurveyTours(HttpCase):
             wiz = self.env["hr.rfid.hw.import.names.wiz"].create(
                 {
                     "run_id": run.id,
-                    "file": base64.b64encode(NAMES_CSV.encode("utf-8")),
+                    "file": base64.b64encode(NAMES_CSV.encode("utf-8")).decode(),
                     "file_name": "names.csv",
                 }
             )
@@ -115,27 +119,27 @@ class TestSurveyTours(HttpCase):
     # ------------------------------------------------------------ the narratives
 
     def test_narrative_2_the_operator_adds_a_module_by_address(self):
-        self.start_tour("/odoo", "hw_import_survey_tour", login="admin")
+        self.start_tour(SURVEYS, "hw_import_survey_tour", login="admin")
 
     def test_narrative_9_the_operator_watches_a_reading_in_progress(self):
         self._seeded_run("reading")
-        self.start_tour("/odoo", "hw_import_progress_tour", login="admin")
+        self.start_tour(SURVEYS, "hw_import_progress_tour", login="admin")
 
     def test_narrative_7_the_operator_sees_what_kind_of_hardware_was_found(self):
         self._seeded_run("naming")
-        self.start_tour("/odoo", "hw_import_hardware_tour", login="admin")
+        self.start_tour(SURVEYS, "hw_import_hardware_tour", login="admin")
 
     def test_narrative_3_the_operator_reviews_the_people_of_the_names_file(self):
         self._seeded_run("naming", names=True)
-        self.start_tour("/odoo", "hw_import_names_tour", login="admin")
+        self.start_tour(SURVEYS, "hw_import_names_tour", login="admin")
 
     def test_narrative_4_the_operator_turns_a_generated_owner_into_an_employee(self):
         self._seeded_run("naming")
-        self.start_tour("/odoo", "hw_import_placeholders_tour", login="admin")
+        self.start_tour(SURVEYS, "hw_import_placeholders_tour", login="admin")
 
     def test_narrative_5_the_operator_resolves_a_schedule_conflict(self):
         self._seeded_run("grouping")
-        self.start_tour("/odoo", "hw_import_schedules_tour", login="admin")
+        self.start_tour(SURVEYS, "hw_import_schedules_tour", login="admin")
 
     def test_narrative_6_the_operator_decides_on_records_already_here(self):
         self.env["hr.rfid.webstack"].sudo().create(
@@ -156,20 +160,20 @@ class TestSurveyTours(HttpCase):
             }
         )
         self._seeded_run("grouping", include_known=True)
-        self.start_tour("/odoo", "hw_import_conflicts_tour", login="admin")
+        self.start_tour(SURVEYS, "hw_import_conflicts_tour", login="admin")
 
     def test_narrative_10_the_operator_renames_and_merges_groups(self):
         self._seeded_run("grouping")
-        self.start_tour("/odoo", "hw_import_groups_tour", login="admin")
+        self.start_tour(SURVEYS, "hw_import_groups_tour", login="admin")
 
     def test_narrative_1_the_operator_starts_the_import(self):
         self._seeded_run("grouping", resolved=True)
-        self.start_tour("/odoo", "hw_import_import_tour", login="admin")
+        self.start_tour(SURVEYS, "hw_import_import_tour", login="admin")
 
     def test_narrative_11_the_operator_takes_what_was_read_away_as_a_file(self):
         self._seeded_run("naming")
-        self.start_tour("/odoo", "hw_import_export_tour", login="admin")
+        self.start_tour(SURVEYS, "hw_import_export_tour", login="admin")
 
     def test_narrative_8_the_operator_hands_the_modules_over(self):
         self._seeded_run("done", resolved=True)
-        self.start_tour("/odoo", "hw_import_handover_tour", login="admin")
+        self.start_tour(SURVEYS, "hw_import_handover_tour", login="admin")

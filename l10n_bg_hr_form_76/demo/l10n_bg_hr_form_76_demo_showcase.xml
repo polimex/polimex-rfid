@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo>
-    <data noupdate="1">
+<odoo noupdate="1">
 
         <!--
             Form 76 showcase demo (single department, single month).
             Reproduce the sheet: open the "Form 76" wizard, pick department
             "Research & Development" (hr.dep_rd), year 2026, month April, and print.
 
-            All base master data (employees, department, 38h Mon-Fri calendar) is
+            All base master data (employees, department, Mon-Fri calendar) is
             reused from Odoo core HR demo. This file only adds:
               * corporate_internal_number on the three R&D employees,
               * three validated leaves keyed to this module's own leave types
@@ -37,7 +36,7 @@
              ============================================================ -->
         <record id="demo_f76_alloc_al_annual" model="hr.leave.allocation">
             <field name="name">Годишен отпуск 2026 (демо)</field>
-            <field name="holiday_status_id" ref="holiday_status_f76_1"/>
+            <field name="work_entry_type_id" ref="holiday_status_f76_1"/>
             <field name="number_of_days">20</field>
             <field name="employee_id" ref="hr.employee_al"/>
             <field name="state">confirm</field>
@@ -53,7 +52,7 @@
         <!-- Code O - paid annual leave, 3 working days (Apr 20-22) -->
         <record id="demo_f76_leave_al_annual" model="hr.leave">
             <field name="name">Платен годишен отпуск (демо)</field>
-            <field name="holiday_status_id" ref="holiday_status_f76_1"/>
+            <field name="work_entry_type_id" ref="holiday_status_f76_1"/>
             <field name="employee_id" ref="hr.employee_al"/>
             <field name="request_date_from">2026-04-20</field>
             <field name="request_date_to">2026-04-22</field>
@@ -63,7 +62,7 @@
         <!-- Code B - temporary incapacity (sick), 2 working days (Apr 6-7) -->
         <record id="demo_f76_leave_qdp_sick" model="hr.leave">
             <field name="name">Отпуск при временна неработоспособност (демо)</field>
-            <field name="holiday_status_id" ref="holiday_status_f76_2"/>
+            <field name="work_entry_type_id" ref="holiday_status_f76_2"/>
             <field name="employee_id" ref="hr.employee_qdp"/>
             <field name="request_date_from">2026-04-06</field>
             <field name="request_date_to">2026-04-07</field>
@@ -73,7 +72,7 @@
         <!-- Code D - civic / public duty, 1 working day (Apr 15) -->
         <record id="demo_f76_leave_han_civic" model="hr.leave">
             <field name="name">Отпуск за граждански задължения (демо)</field>
-            <field name="holiday_status_id" ref="holiday_status_f76_5"/>
+            <field name="work_entry_type_id" ref="holiday_status_f76_5"/>
             <field name="employee_id" ref="hr.employee_han"/>
             <field name="request_date_from">2026-04-15</field>
             <field name="request_date_to">2026-04-15</field>
@@ -404,5 +403,4 @@
             <field name="actual_work_time">8.0</field>
         </record>
 
-    </data>
 </odoo>

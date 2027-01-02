@@ -301,7 +301,7 @@
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_open_barcode_scans" type="object"
-                        class="oe_stat_button" icon="fa-barcode"
+                        class="oe_stat_button" icon="barcode"
                         invisible="not barcode_scan_count">
                     <field name="barcode_scan_count" widget="statinfo" string="Barcode scans"/>
                 </button>

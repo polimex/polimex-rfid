@@ -2,8 +2,8 @@
 id: hr_rfid_payroll_export_hermes
 title: RFID Payroll Export - HeRMeS
 module: hr_rfid_payroll_export_hermes
-module_version: 19.0.1.0.2
-odoo_version: '19.0'
+module_version: 20.0.1.0.2
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -13,7 +13,7 @@ companion_doc: llms.txt
 summary: The passes through the doors as the HeRMeS import file IMP_PA_CHECKINS.TXT - entries and exits
   with the person's number, replaced on every run
 last_updated: '2027-01-01'
-source_digest: sha256:c91f675292425c73ce030d1a82c7ce19b3492694d54baaf22c0fba1e3292ef41
+source_digest: sha256:c6907c51dc64bf99b6c1c415783b02c81d166e26ac058fb850e54c5fabe1c5b7
 depends:
 - hr_rfid_payroll_export
 entities:
@@ -67,7 +67,7 @@ chunking:
 ---
 
 
-# RFID Payroll Export - HeRMeS - `hr_rfid_payroll_export_hermes` v19.0.1.0.2
+# RFID Payroll Export - HeRMeS - `hr_rfid_payroll_export_hermes` v20.0.1.0.2
 
 The passes through the doors as the HeRMeS import file IMP_PA_CHECKINS.TXT - entries and exits with the person's number, replaced on every run
 
@@ -79,7 +79,7 @@ The passes through the doors as the HeRMeS import file IMP_PA_CHECKINS.TXT - ent
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_payroll_export_hermes`
-- **Version**: `19.0.1.0.2`
+- **Version**: `20.0.1.0.2`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -305,6 +305,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_payroll_export_hermes`
-- Source digest: `sha256:c91f675292425c73ce030d1a82c7ce19b3492694d54baaf22c0fba1e3292ef41`
-- Generated at: `2027-01-01T17:34:22+00:00`
+- Source digest: `sha256:c6907c51dc64bf99b6c1c415783b02c81d166e26ac058fb850e54c5fabe1c5b7`
+- Generated at: `2027-01-01T23:06:57+00:00`
 - Generator: `polimex_module_knowledge`

@@ -375,7 +375,7 @@ class TestAModuleOdooCallsItself(LostCommandCase):
         self.assertEqual(change.status, "Wait")
 
 
-@tagged("standard", "at_install", "rfid", "rfid_ws", "rfid_lost")
+@tagged("standard", "post_install", "-at_install", "rfid", "rfid_ws", "rfid_lost")
 class TestOverTheRealTimeChannel(RFIDAppCase):
     def setUp(self):
         super().setUp()

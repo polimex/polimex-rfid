@@ -38,13 +38,33 @@ function refusedOnce(field) {
     ];
 }
 
-registry.category("web_tour.tours").add("ipcam_picture_term_settings_tour", {
-    steps: () => [
+/** On a phone the applications are in a menu, on a wide screen - beside the settings. */
+function openAccessControl(content) {
+    return [
         {
-            content: "Open the settings of the access control",
+            content,
+            isActive: ["desktop"],
             trigger: ".settings_tab .tab[data-key='hr_rfid']",
             run: "click",
         },
+        {
+            content: "Open the list of applications",
+            isActive: ["mobile"],
+            trigger: ".settings_tab .o-dropdown-caret",
+            run: "click",
+        },
+        {
+            content,
+            isActive: ["mobile"],
+            trigger: ".o-dropdown--menu .o-dropdown-item:contains(RFID System)",
+            run: "click",
+        },
+    ];
+}
+
+registry.category("web_tour.tours").add("ipcam_picture_term_settings_tour", {
+    steps: () => [
+        ...openAccessControl("Open the settings of the access control"),
         {
             content: "The days of the pictures are under the days of the events",
             trigger: `#s_event_lifetime + ${SETTING}:contains(only the picture is deleted)`,
@@ -65,11 +85,7 @@ registry.category("web_tour.tours").add("ipcam_picture_term_settings_tour", {
             run: "click",
             expectUnloadPage: true,
         },
-        {
-            content: "The page is loaded again: back to the access control",
-            trigger: ".settings_tab .tab[data-key='hr_rfid']",
-            run: "click",
-        },
+        ...openAccessControl("The page is loaded again: back to the access control"),
         {
             content: "The new value is there",
             trigger: `${IN_SETTINGS}:value(/^45$/)`,
@@ -125,12 +141,21 @@ function readOldEvent(timeField) {
     return [
         {
             content: "The events of today are shown",
-            trigger: ".o_list_view, .o_view_nocontent",
+            trigger: ".o_list_view .o_data_row",
+        },
+        {
+            content: "The oldest first: a database that worked has pages of newer ones",
+            trigger: `.o_list_view th[data-name='${timeField}']`,
+            run: "click",
+        },
+        {
+            content: "They are in that order",
+            trigger: `.o_list_view th[data-name='${timeField}'] [data-icon='arrow_upward']`,
         },
         {
             content: "On a phone the search is behind a button",
             isActive: ["mobile"],
-            trigger: ".o_control_panel button:has(.fa-search)",
+            trigger: ".o_control_panel button:has([data-icon='search'])",
             run: "click",
         },
         {

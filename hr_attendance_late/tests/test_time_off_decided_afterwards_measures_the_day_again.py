@@ -137,14 +137,12 @@ class TestTimeOffDecidedAfterwards(TestAttendanceLateCommon):
             {
                 "name": "Nights",
                 "company_id": self.company.id,
-                "tz": "UTC",
                 "attendance_ids": [
                     (5, 0, 0),
                     (
                         0,
                         0,
                         {
-                            "name": "Evening",
                             "dayofweek": "0",
                             "hour_from": 22,
                             "hour_to": 24,
@@ -154,7 +152,6 @@ class TestTimeOffDecidedAfterwards(TestAttendanceLateCommon):
                         0,
                         0,
                         {
-                            "name": "Morning",
                             "dayofweek": "1",
                             "hour_from": 0,
                             "hour_to": 6,
@@ -663,24 +660,39 @@ class TestTimeOffDecidedAfterwards(TestAttendanceLateCommon):
             company_ids=[(6, 0, self.company.ids)],
             tz="UTC",
         )
-        kind = self.env["hr.leave.type"].create(
+        kind = self.env["hr.work.entry.type"].create(
             {
                 "name": "Whole days",
+                "code": "TESTWHOLE",
+                "country_id": False,
+                "count_as": "absence",
+                "request_unit": "day",
+                "unit_of_measure": "day",
                 "requires_allocation": False,
-                "company_id": self.company.id,
                 "leave_validation_type": "hr",
             }
         )
         self.employee.update_extra_attendance_data(
             MONDAY, MONDAY, overwrite_existing=True
         )
+        # Asked for by the person: what an officer enters for somebody else is
+        # approved at once in Odoo 20 (hr.leave._process_auto_approve_activities).
+        person = new_test_user(
+            self.env,
+            "asks_for_time_off",
+            groups="hr_holidays.group_hr_holidays_employee",
+            company_id=self.company.id,
+            company_ids=[(6, 0, self.company.ids)],
+            tz="UTC",
+        )
+        self.employee.user_id = person
         leave = (
             self.env["hr.leave"]
-            .with_user(approver)
+            .with_user(person)
             .create(
                 {
                     "employee_id": self.employee.id,
-                    "holiday_status_id": kind.id,
+                    "work_entry_type_id": kind.id,
                     "request_date_from": MONDAY,
                     "request_date_to": MONDAY,
                 }
@@ -688,6 +700,7 @@ class TestTimeOffDecidedAfterwards(TestAttendanceLateCommon):
         )
         self.assertTrue(self._row(), "asked for, not yet approved: still an absence")
 
+        leave = leave.with_user(approver)
         leave.action_approve()
         self.assertEqual(leave.state, "validate")
         self.assertFalse(self._row())

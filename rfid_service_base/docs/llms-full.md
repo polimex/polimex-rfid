@@ -2,8 +2,8 @@
 id: rfid_service_base
 title: RFID Service system Base
 module: rfid_service_base
-module_version: 19.0.0.12.16
-odoo_version: '19.0'
+module_version: 20.0.0.12.17
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: "\n        Base module for visitor management and temporary RFID access control\n    "
 last_updated: '2027-01-01'
-source_digest: sha256:a4202f970fd6755135497165663d43e08c51438804a2f15145c1974727a6cbd9
+source_digest: sha256:12420d5cd1d715c4a456695ace028de3a1f9679b063e4c9275e6ccd271f6e2fa
 depends:
 - hr_rfid
 - onboarding
@@ -78,7 +78,7 @@ chunking:
 ---
 
 
-# RFID Service system Base - `rfid_service_base` v19.0.0.12.16
+# RFID Service system Base - `rfid_service_base` v20.0.0.12.17
 
 
         Base module for visitor management and temporary RFID access control
@@ -92,7 +92,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_service_base`
-- **Version**: `19.0.0.12.16`
+- **Version**: `20.0.0.12.17`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -142,7 +142,7 @@ RFID Service Base provides the infrastructure for managing temporary access serv
 
 ##### 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - hr_rfid module installed
 - Python 3.8+
 
@@ -615,7 +615,7 @@ Python class `ServiceTags` in `models/rfid_service.py:290`.  Model.  Description
 | `company_id` | Many2one → \`res.company\` | Company |  | ✓ | Company that owns this tag. Tags are isolated per company so each tenant can build its own catalog taxonomy. |
 
 ### `rfid.service.sale` <a id='model-rfid-service-sale'></a>
-Python class `BaseRFIDService` in `models/rfid_service_sale.py:14`.  Model.  Inherits: `mail.thread`.  Description: *RFID Service Sales*.  Default order: `create_date desc`.
+Python class `BaseRFIDService` in `models/rfid_service_sale.py:19`.  Model.  Inherits: `mail.thread`.  Description: *RFID Service Sales*.  Default order: `create_date desc`.
 
 #### Fields
 
@@ -656,7 +656,7 @@ Python class `BaseRFIDService` in `models/rfid_service_sale.py:14`.  Model.  Inh
   - touches: `rfid.service.sale`
 
 ### `rfid.service.sale.wiz` <a id='model-rfid-service-sale-wiz'></a>
-Python class `RfidServiceBaseSaleWiz` in `models/rfid_service_sale_wiz.py:18`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Base RFID Service Sale Wizard*.
+Python class `RfidServiceBaseSaleWiz` in `models/rfid_service_sale_wiz.py:21`.  TransientModel (wizard).  Inherits: `balloon.mixin`.  Description: *Base RFID Service Sale Wizard*.
 
 #### Fields
 
@@ -676,7 +676,6 @@ Python class `RfidServiceBaseSaleWiz` in `models/rfid_service_sale_wiz.py:18`.  
 | `offered_start_date` | Datetime | Offered Start Date |  | ✓ | The start the wizard offered last. A start that differs from it was typed by hand and is kept. |
 | `end_date` | Datetime | Service end |  | ✓ | Moment the card stops working. Calculated from start + the service's time interval; for Fixed Time services it snaps to the daily cut-off. |
 | `offered_end_date` | Datetime | Offered End Date |  | ✓ | The end the wizard offered last. While the start and the service stay the same, an end typed by hand is kept. |
-| `card_number` | Char | The card number | ✓ | ✓ | The RFID number or generated barcode the visitor will carry. For RFID services, type or scan the printed number; for barcode services, the value is generated automatically. |
 | `visits` | Integer | Visits |  | - | How many times the customer can come in on this service. A service sold for a period only has no limit and shows 0. Set on the service, not here. |
 
 #### Notable methods
@@ -700,6 +699,10 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 - **`CANCELLED_LASTS`** *(expression)* = `timedelta(seconds=1)`  - line 6
 - **`VISIT_FIELDS`** *(collection)* = `{'visits_counting', 'permitted_visits', 'visits_counter'}`  - line 7
+
+### `models/rfid_service_sale.py`
+
+- **`CUSTOMERS`** *(collection)* = `[('type', '=', 'contact'), ('child_ids', 'not any', [('type', '=', 'contact')])]`  - line 16
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -741,35 +744,34 @@ Who can do what. Answer access-related questions from this section.
 **Groups defined**: `group_card_user`, `group_card_manager`
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `rfid_service_base.access_service.user` | `rfid_service_base.model_rfid_service` | `rfid_service_base.group_card_user` | ✓ |  |  |  |
+#### `rfid.service`
 
-| `rfid_service_base.access_service.manager` | `rfid_service_base.model_rfid_service` | `rfid_service_base.group_card_manager` | ✓ | ✓ | ✓ |  |
+- **Grant** to `rfid_service_base.group_card_user`: read, all records (`rfid_service_base.access_service.user`)
+- **Grant** to `rfid_service_base.group_card_manager`: create, read, update, all records (`rfid_service_base.access_service.manager`)
+- **Grant** to `base.group_erp_manager`: create, read, update, delete, all records (`rfid_service_base.access_service.erp.manager`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids)]` (`ir_rule_rfid_service_multi_company`)
 
-| `rfid_service_base.access_service.erp.manager` | `rfid_service_base.model_rfid_service` | `base.group_erp_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `rfid.service.tags`
 
-| `rfid_service_base.access_rfid_service_tags_user` | `rfid_service_base.model_rfid_service_tags` | `rfid_service_base.group_card_user` | ✓ |  |  |  |
+- **Grant** to `rfid_service_base.group_card_user`: read, all records (`access_rfid_service_tags_user`)
+- **Grant** to `rfid_service_base.group_card_manager`: create, read, update, delete, all records (`access_rfid_service_tags_manager`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids + [False])]` (`ir_rule_rfid_service_tag_multi_company`)
 
-| `rfid_service_base.access_rfid_service_tags_manager` | `rfid_service_base.model_rfid_service_tags` | `rfid_service_base.group_card_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `rfid.service.sale`
 
-| `rfid_service_base.access_service_sale.user` | `rfid_service_base.model_rfid_service_sale` | `rfid_service_base.group_card_user` | ✓ |  |  |  |
+- **Grant** to `rfid_service_base.group_card_user`: read, all records (`rfid_service_base.access_service_sale.user`)
+- **Grant** to `rfid_service_base.group_card_manager`: read, update, all records (`rfid_service_base.access_service_sale.manager`)
+- **Grant** to `base.group_erp_manager`: read, update, delete, all records (`rfid_service_base.access_service_sale.erp.manager`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids)]` (`ir_rule_rfid_service_sale_multi_company`)
 
-| `rfid_service_base.access_service_sale.manager` | `rfid_service_base.model_rfid_service_sale` | `rfid_service_base.group_card_manager` | ✓ | ✓ |  |  |
+#### `rfid.service.sale.wiz`
 
-| `rfid_service_base.access_service_sale.erp.manager` | `rfid_service_base.model_rfid_service_sale` | `base.group_erp_manager` | ✓ | ✓ |  | ✓ |
+- **Grant** to `rfid_service_base.group_card_user`: create, read, update, delete, all records (`rfid_service_base.access_service_sale_wiz.user`)
 
-| `rfid_service_base.access_service_sale_wiz.user` | `rfid_service_base.model_rfid_service_sale_wiz` | `rfid_service_base.group_card_user` | ✓ | ✓ | ✓ | ✓ |
-
-
-### Record rules (ir.rule)
-
-- **`ir_rule_rfid_service_multi_company`** on `model_rfid_service` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`ir_rule_rfid_service_sale_multi_company`** on `model_rfid_service_sale` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`ir_rule_rfid_service_tag_multi_company`** on `model_rfid_service_tags` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids + [False])]`
 
 
 ## Data & Automation <a id='data'></a>
@@ -925,6 +927,6 @@ Commit `9fe5aa23d7` (2023-09-26): fix demo data
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_service_base`
-- Source digest: `sha256:a4202f970fd6755135497165663d43e08c51438804a2f15145c1974727a6cbd9`
-- Generated at: `2027-01-01T17:34:27+00:00`
+- Source digest: `sha256:12420d5cd1d715c4a456695ace028de3a1f9679b063e4c9275e6ccd271f6e2fa`
+- Generated at: `2027-01-01T23:07:01+00:00`
 - Generator: `polimex_module_knowledge`

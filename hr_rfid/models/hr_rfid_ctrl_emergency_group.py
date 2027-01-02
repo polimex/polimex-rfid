@@ -137,10 +137,5 @@ class EmergencyGroup(models.Model):
             message=_("This will take time. For more information check controller's commands")
         ))
 
-    def _and_show_the_new_state(self, balloon):
-        """A balloon alone leaves the screen as it was before the button."""
-        balloon['params']['next'] = {'type': 'ir.actions.act_window_close'}
-        return balloon
-
     def _internal_state_change_call(self, state):
         pass

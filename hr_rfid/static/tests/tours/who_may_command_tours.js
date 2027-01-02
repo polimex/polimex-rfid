@@ -31,7 +31,10 @@ const told = (title) => [
     },
     {
         content: "Close the message",
-        trigger: `.o_notification:contains(${title}) .o_notification_close`,
+        // With "body": over an open window a tour looks for the button in the
+        // first .o_notification_manager only (web_tour/static/src/tour_step.js),
+        // and that can be the one of the uploads of html_editor.
+        trigger: `body .o_notification:contains(${title}) .o_notification_close`,
         run: "click",
     },
     { content: "It is gone", trigger: "body:not(:has(.o_notification))" },
@@ -134,14 +137,19 @@ tours.add("hr_rfid_commands_siren_tour", {
         sirenPage,
         {
             content: "Sound the siren",
-            trigger: ".o_field_widget[name='siren_state'] input:enabled:not(:checked)",
+            trigger: "button[name='siren_on']",
             run: "click",
         },
         {
-            content: "It sounds",
-            trigger: ".o_field_widget[name='siren_state'] input:checked",
+            content: "It sounds, and there is a button to silence it",
+            trigger: ".o_form_view:has(.o_field_widget[name='siren_state'] input:checked) button[name='siren_off']",
+            run: "click",
         },
-        { content: "And it is kept", trigger: ".o_form_view .o_form_saved" },
+        {
+            content: "It is silent again, and the other button is back",
+            trigger:
+                ".o_form_view:has(.o_field_widget[name='siren_state'] input:not(:checked)) button[name='siren_on']",
+        },
     ],
 });
 
@@ -189,7 +197,8 @@ tours.add("hr_rfid_no_command_siren_tour", {
         sirenPage,
         {
             content: "The siren is shown and cannot be touched",
-            trigger: ".o_field_widget[name='siren_state'].o_readonly_modifier input:disabled",
+            trigger:
+                ".o_form_view:not(:has(button[name='siren_on'], button[name='siren_off'])) .o_field_widget[name='siren_state'].o_readonly_modifier input:disabled",
         },
     ],
 });

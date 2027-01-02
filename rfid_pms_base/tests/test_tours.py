@@ -29,7 +29,7 @@ class TestRfidPmsRoomTours(HttpCase):
         })
         cls.webstack = cls.env["hr.rfid.webstack"].create({
             "name": "TourStack",
-            "serial": "TOUR001",
+            "serial": "TOUR00",
             "company_id": cls.company.id,
             "available": "a",
             "tz": "Europe/Sofia",

@@ -1,14 +1,5 @@
 from odoo import fields, models, api, _
-from datetime import datetime, timedelta, date, time, timezone
 from odoo.exceptions import UserError, ValidationError
-from odoo.addons.base.models.ir_cron import _intervalTypes
-from odoo.tools.date_utils import float_to_time
-from pytz import timezone, UTC
-import requests
-
-import logging
-
-_logger = logging.getLogger(__name__)
 
 
 class RfidServiceBaseSaleWiz(models.TransientModel):
@@ -37,7 +28,8 @@ class RfidServiceBaseSaleWiz(models.TransientModel):
             raise UserError(_('The partner must have an email address to share the card.'))
         
         act = card_id.action_share()
-        act['name'] = _('Share web card %s to %s' % (sale_id.name, partner_id.name))
+        act['name'] = self.env._(
+            'Share web card %(sale)s to %(customer)s', sale=sale_id.name, customer=partner_id.name)
         act['company_dependent'] = True
         act['context'] = {
             'active_id': card_id.id,

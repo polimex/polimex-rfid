@@ -72,7 +72,7 @@ class TestAnprWebhookAuth(HttpCase):
     def test_verification_off_allows_any_source(self):
         """With the system parameter disabled (NAT escape hatch), any source is
         accepted (identification falls back to deviceUUID)."""
-        self.env['ir.config_parameter'].sudo().set_param(
+        self.env['ir.config_parameter'].sudo().set_str(
             'polimex_ip_cam.anpr_verify_source_ip', '0')
         cam = self._make_camera('10.0.0.99')  # != source, but verification off
         before = self._events_for(cam)

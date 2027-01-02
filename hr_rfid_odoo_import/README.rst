@@ -6,21 +6,21 @@ RFID Odoo Data Import
    :target: https://polimex.co
    :alt: License: AGPL-3
 
-Import RFID access control data from older Odoo instances (v14-v18) into Odoo 19
+Import RFID access control data from older Odoo instances (v14-v19) into Odoo 20
 via XML-RPC API.
 
 Overview
 ========
 
 This module provides a multi-step wizard for migrating RFID access control data
-from older Odoo instances into Odoo 19. It connects to the source Odoo via
+from older Odoo instances into Odoo 20. It connects to the source Odoo via
 XML-RPC API, reads configuration and historical data, and recreates it in the
 target database.
 
 Features
 ========
 
-* **XML-RPC connection** - works with any Odoo instance (local or remote, v14-v18)
+* **XML-RPC connection** - works with any Odoo instance (local or remote, v14-v19)
 * **Version-tolerant reads** - each phase names the fields it wants and checks
   them against the source with ``fields_get()``, so a field that only exists in
   some versions is used where present and skipped where absent
@@ -203,6 +203,22 @@ as negative; your leave types are not changed. An absence that was still
 waiting for approval is different: it is not accepted until the person has a
 balance that covers it.
 
+**Which absences do not come across?** The refused and the cancelled ones, and
+drafts. A request entered for a whole company or department, and not for a
+person, does not come either: if it still waits for approval, enter it again.
+
+**Who can choose the kinds of leave that came across?** In Odoo 20 a kind of
+leave is a time type, and it belongs to a country, not to a company. A company is
+offered the time types of its country, or, when its country has none, the ones
+without a country. A kind that came therefore gets a country only when that
+country already has time types here, or when no company here is in it; otherwise
+it stays without one, next to the paid time off of Odoo. Fill in the country of
+every company before the transfer: a company without one is not offered the kinds
+of its country, and the line of the time off types names it. The same line says
+which kinds cannot be chosen in some companies - duplicate such a kind and give
+the copy the country of that company - and which can now be chosen in more
+companies than before.
+
 **Some absences and balances did not come with an earlier transfer. What now?**
 Up to version 19.0.3.1.27 the absences and balances of the time off types that
 Odoo itself brings, such as Paid Time Off, were left out. Run the transfer again
@@ -273,13 +289,15 @@ Hours" in the protocol says how many were put right.
 
 - Days from before a person was set up here (their first contract version)
   get their hours worked, and no overtime: there is no working schedule for
-  them yet, so nothing can be extra. This is also where Odoo's own
-  "Regenerate overtimes" stops.
-- Days from after that also get their extra and regular hours. Overtime a
-  manager has already approved or refused on another day keeps that decision.
-  A day, or a week under a weekly rule, that holds both a transferred stay and
-  one recorded here is worked out again as a whole, as Odoo does whenever a
-  stay of that day changes.
+  them yet, so nothing can be extra.
+- Days from after that also go through the time rules of this system, which
+  put the extra hours in attendances of their own. Extra hours a manager has
+  already approved or refused on another day keep that decision. A day, or a
+  week under a weekly rule, that holds both a transferred stay and one recorded
+  here is worked out again as a whole, as Odoo does whenever a stay of that day
+  changes.
+- The lunch hour the other system left out of the hours worked becomes the
+  break of the attendance, so the day reads the same hours as there.
 - Records already right are not changed.
 
 If the hours of some people cannot be worked out, the same line names them,

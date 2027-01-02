@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-06 16:55+0000\n"
-"PO-Revision-Date: 2026-12-25 20:49\n"
+"PO-Revision-Date: 2027-01-02 00:58\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -19,19 +19,19 @@ msgstr ""
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
 msgid ""
-"<i class=\"fa fa-home me-2\" role=\"img\" aria-label=\"Enterprise\" "
-"title=\"Enterprise\"/>"
+"<i class=\"oi me-2\" data-icon=\"home\" role=\"img\" aria-"
+"label=\"Enterprise\" title=\"Enterprise\"/>"
 msgstr ""
-"<i class=\"fa fa-home me-2\" role=\"img\" aria-label=\"Enterprise\" "
-"title=\"Enterprise\"/>"
+"<i class=\"oi me-2\" data-icon=\"home\" role=\"img\" aria-"
+"label=\"Enterprise\" title=\"Enterprise\"/>"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_form
 msgid ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                            Tip: rooms sharing the same Group value cluster together in the Hotel Rooms kanban. Use it to split the kanban by floor or wing (e.g. \"Floor 3\" / \"Suites\" / \"Annex\")."
 msgstr ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                            Consejo: las habitaciones con el mismo valor de Grupo se agrupan en el kanban de Habitaciones del hotel. Úsalo para dividir el kanban por planta o ala (p. ej., \"Planta 3\" / \"Suites\" / \"Anexo\")."
 
 #. module: rfid_pms_base
@@ -276,7 +276,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room__display_name
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_room_move_wiz__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -534,6 +534,11 @@ msgstr "Nueva reserva"
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__reservation
 msgid "New Reservation Number"
 msgstr "Número de la nueva reserva"
+
+#. module: rfid_pms_base
+#: model:res.groups.privilege,placeholder:rfid_pms_base.res_groups_privilege_pms
+msgid "No"
+msgstr "No"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -1016,7 +1021,7 @@ msgstr "rfid_pms_base_room_form"
 msgid "room_move_wiz_form"
 msgstr "room_move_wiz_form"
 
-#. module: base
+#. module: rfid_pms_base
 #: model:ir.module.module,summary:base.module_rfid_pms_base
 msgid "RFID PMS system Base structures"
 msgstr "Estructuras base del sistema RFID PMS"

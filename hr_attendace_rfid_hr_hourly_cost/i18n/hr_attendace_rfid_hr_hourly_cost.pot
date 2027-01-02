@@ -122,7 +122,7 @@ msgstr ""
 msgid "Overtime Cost"
 msgstr ""
 
-#. module: base
+#. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.module.module,shortdesc:base.module_hr_attendace_rfid_hr_hourly_cost
 msgid "RFID Hourly Cost"
 msgstr ""

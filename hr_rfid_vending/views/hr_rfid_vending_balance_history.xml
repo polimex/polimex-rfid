@@ -109,7 +109,7 @@
                         <filter string="Item Sold" name="item_sold" domain="[]" context="{'group_by':'item_id'}"/>
                     </group>
                     <searchpanel>
-                        <field name="department_id" string="by Department" icon="fa-users" color="#875A7B"/>
+                        <field name="department_id" string="by Department" icon="group" icon_class="oi-filled" color="#875A7B"/>
                     </searchpanel>
                 </search>
             </field>

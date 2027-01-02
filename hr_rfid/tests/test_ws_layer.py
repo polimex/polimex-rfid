@@ -20,7 +20,7 @@ import logging
 _logger = logging.getLogger(__name__)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_ws')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_ws')
 class TestWsLayer(RFIDAppCase):
     """Channel naming, publish helper, presence, provisioning, a new key."""
 

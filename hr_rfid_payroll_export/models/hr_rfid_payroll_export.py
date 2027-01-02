@@ -8,13 +8,13 @@ import secrets
 import shutil
 import tempfile
 from contextlib import contextmanager
-from datetime import datetime, time, timedelta
-
-from pytz import timezone, utc
+from datetime import UTC, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
+from odoo.sql_db import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
+from odoo.tools.binary import BinaryBytes
 
 _logger = logging.getLogger(__name__)
 
@@ -587,9 +587,9 @@ class HrRfidPayrollExport(models.Model):
         return selection.get(self.employee_identifier, self.employee_identifier)
 
     def _profile_tz(self):
-        """The zone the company's days are counted in: its working hours' zone.
+        """The zone the company's days are counted in: the one of the company.
 
-        Without working hours, the zone of the company's own contact, then UTC
+        Without it, the zone of the company's own contact, then UTC
         - never the zone of whoever presses the button or of the scheduler's
         user, so the same export counts the same days for everyone. The daily
         hour and "today" of the schedule are read here. The days of each person
@@ -597,16 +597,16 @@ class HrRfidPayrollExport(models.Model):
         """
         self.ensure_one()
         company = self.company_id
-        name = company.resource_calendar_id.tz or company.partner_id.tz or "UTC"
-        return timezone(name)
+        return ZoneInfo(company.tz or company.partner_id.tz or "UTC")
 
     @staticmethod
     def _employee_tz(employee):
         """A person's own zone - the rule of the whole set (hr.employee._local_tz)."""
-        return timezone(employee._local_tz())
+        return ZoneInfo(employee._local_tz())
 
     def _local_now(self):
-        return utc.localize(fields.Datetime.now()).astimezone(self._profile_tz())
+        now = fields.Datetime.now().replace(tzinfo=UTC)
+        return now.astimezone(self._profile_tz())
 
     def _period(self):
         """The days the file covers: ``days_back`` whole days and today."""
@@ -681,7 +681,7 @@ class HrRfidPayrollExport(models.Model):
 
     @staticmethod
     def _to_local(moment, tz):
-        return utc.localize(moment).astimezone(tz).replace(tzinfo=None)
+        return moment.replace(tzinfo=UTC).astimezone(tz).replace(tzinfo=None)
 
     # ------------------------------------------------------------------
     # Rows
@@ -768,7 +768,8 @@ class HrRfidPayrollExport(models.Model):
         The day is the one the attendance of the set gives the stay
         (hr.employee._day_of_a_stay): the local day of the check-in, or the day
         of the daily figures where they are installed. The arrival may then
-        carry the date before it - in at 23:50 for a shift from midnight.
+        carry the date before it - in at 23:50 for a shift from midnight. The
+        hours core's time rules cut off a stay are of the day it began.
         """
         self.ensure_one()
         start, end = self._query_window(date_from, date_to)
@@ -794,7 +795,7 @@ class HrRfidPayrollExport(models.Model):
             # As everybody else asks it: an archived version of the contract is
             # no schedule of theirs.
             day = employee.with_context(active_test=True)._day_of_a_stay(
-                attendance.check_in
+                attendance._whole_stay().check_in
             )
             if not date_from <= day <= date_to:
                 continue
@@ -906,7 +907,7 @@ class HrRfidPayrollExport(models.Model):
                 "row_count": len(rows),
                 "skipped_count": len(skipped),
                 "skipped_note": note or False,
-                "file": base64.b64encode(content),
+                "file": BinaryBytes(content),
                 "file_name": filename,
                 "state": "done",
                 "scheduled": scheduled,
@@ -1337,16 +1338,20 @@ class HrRfidPayrollExport(models.Model):
         """
         self.ensure_one()
         tz = self._profile_tz()
-        now = self._local_now()
         # 23:59 at most: run_hour is below 24, but rounding may reach it.
         hour, minute = divmod(min(round(self.run_hour * 60), 24 * 60 - 1), 60)
-        day = now.date()
-        moment = tz.localize(datetime.combine(day, time(hour, minute)))
-        if moment > now:
-            moment = tz.localize(
-                datetime.combine(day - timedelta(days=1), time(hour, minute))
-            )
-        return moment.astimezone(utc).replace(tzinfo=None)
+        day = self._local_now().date()
+
+        def at_the_hour(day):
+            local = datetime.combine(day, time(hour, minute), tzinfo=tz)
+            return local.astimezone(UTC).replace(tzinfo=None)
+
+        # Compared in UTC: two moments of one zone are compared by the clock on
+        # the wall, which shows an hour twice when summer time ends.
+        moment = at_the_hour(day)
+        if moment > fields.Datetime.now():
+            moment = at_the_hour(day - timedelta(days=1))
+        return moment
 
     def _is_due(self):
         """No file was handed over since the daily hour last passed.

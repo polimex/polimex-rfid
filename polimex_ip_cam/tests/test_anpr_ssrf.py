@@ -21,7 +21,7 @@ class TestAnprSsrf(HttpCase):
         # These tests target the body-IP overwrite (SSRF), not the source-IP
         # webhook auth - disable the latter so the request reaches parse_event
         # regardless of the test client's source IP.
-        self.env['ir.config_parameter'].sudo().set_param(
+        self.env['ir.config_parameter'].sudo().set_str(
             'polimex_ip_cam.anpr_verify_source_ip', '0')
         self.stored_ip = '10.99.0.5'
         self.camera = self.env['cctv.camera'].create({

@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="hr.view_employee_form"/>
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
-                <button name="%(hr_rfid_screen_note_action_write)d" type="action" string="Write a Note" class="oe_stat_button" icon="fa-sticky-note-o" context="{'default_employee_id': id}" invisible="not id" groups="hr_rfid.hr_rfid_group_officer"/>
+                <button name="%(hr_rfid_screen_note_action_write)d" type="action" string="Write a Note" class="oe_stat_button" icon="sticky_note_2" context="{'default_employee_id': id}" invisible="not id" groups="hr_rfid.hr_rfid_group_officer"/>
             </div>
         </field>
     </record>

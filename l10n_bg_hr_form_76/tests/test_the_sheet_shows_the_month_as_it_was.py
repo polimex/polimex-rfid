@@ -58,12 +58,11 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
     def test_the_morning_after_the_last_night_is_a_day_off(self):
         """Five nights a week: Saturday holds only the end of Friday's, and is
         no day the person failed to come."""
-        rows = [(d, "afternoon", 22, 24) for d in range(5)]
-        rows += [(d, "morning", 0, 6) for d in range(1, 6)]
+        rows = [(d, 22, 24) for d in range(5)]
+        rows += [(d, 0, 6) for d in range(1, 6)]
         nights = self.env["resource.calendar"].create(
             {
                 "name": "Weeknights",
-                "tz": "Europe/Sofia",
                 "attendance_ids": [
                     (5, 0, 0),
                     *(
@@ -71,14 +70,12 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
                             0,
                             0,
                             {
-                                "name": f"{day} {period}",
                                 "dayofweek": str(day),
                                 "hour_from": start,
                                 "hour_to": stop,
-                                "day_period": period,
                             },
                         )
-                        for day, period, start, stop in rows
+                        for day, start, stop in rows
                     ),
                 ],
             }
@@ -151,13 +148,15 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
     # -- Time off from the Bulgarian catalog ---------------------------------
 
     def _catalog_type(self, letter):
-        if "l10n_bg_form76_code" not in self.env["hr.leave.type"]._fields:
+        if "l10n_bg_form76_code" not in self.env["hr.work.entry.type"]._fields:
             self.skipTest("the Bulgarian time-off catalog is not installed")
-        return self.env["hr.leave.type"].create(
+        return self.env["hr.work.entry.type"].create(
             {
                 "name": "Catalog time off %s" % letter,
+                "code": "F76T5%s" % (letter or ""),
+                "count_as": "absence",
+                "unit_of_measure": "day",
                 "requires_allocation": False,
-                "company_id": self.company.id,
                 "l10n_bg_form76_code": letter,
             }
         )
@@ -166,7 +165,7 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
         leave = self.env["hr.leave"].create(
             {
                 "employee_id": self.employee_1.id,
-                "holiday_status_id": leave_type.id,
+                "work_entry_type_id": leave_type.id,
                 "request_date_from": day_from,
                 "request_date_to": day_to,
             }
@@ -191,11 +190,13 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
         """HR types "O" on an English keyboard for paid leave: the type keeps
         the Cyrillic "О" of the legend, and the sheet counts those days under
         "О" - not printed alike and counted nowhere."""
-        leave_type = self.env["hr.leave.type"].create(
+        leave_type = self.env["hr.work.entry.type"].create(
             {
                 "name": "Paid leave typed in Latin",
+                "code": "F76T6",
+                "count_as": "absence",
+                "unit_of_measure": "day",
                 "requires_allocation": False,
-                "company_id": self.company.id,
                 "form76_code": "O",
             }
         )
@@ -227,7 +228,7 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
     def _store_code(self, leave_type, code):
         self.env.flush_all()
         self.env.cr.execute(
-            "UPDATE hr_leave_type SET form76_code = %s WHERE id = %s",
+            "UPDATE hr_work_entry_type SET form76_code = %s WHERE id = %s",
             [code, leave_type.id],
         )
         self.env.invalidate_all()
@@ -236,14 +237,18 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
         """A type that holds a Latin "A" from before is counted under "А"
         after the upgrade; a letter that is not a look-alike stays, and so
         does "NA", the type without a letter."""
-        leave_type = self.env["hr.leave.type"].create(
-            {"name": "Old Latin letter", "company_id": self.company.id}
+        leave_type = self.env["hr.work.entry.type"].create(
+            {"name": "Old Latin letter", "code": "F76T7", "count_as": "absence"}
         )
-        other = self.env["hr.leave.type"].create(
-            {"name": "Not a letter of the legend", "company_id": self.company.id}
+        other = self.env["hr.work.entry.type"].create(
+            {
+                "name": "Not a letter of the legend",
+                "code": "F76T8",
+                "count_as": "absence",
+            }
         )
-        without_letter = self.env["hr.leave.type"].create(
-            {"name": "No letter", "company_id": self.company.id}
+        without_letter = self.env["hr.work.entry.type"].create(
+            {"name": "No letter", "code": "F76T9", "count_as": "absence"}
         )
         self.assertEqual(without_letter.form76_code, "NA")
         self._store_code(leave_type, "A")
@@ -255,16 +260,98 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
         self.assertEqual(other.form76_code, "Z")
         self.assertEqual(without_letter.form76_code, "NA")
 
+    def _run_upgrade_to_20(self):
+        for phase in ("pre", "post"):
+            path = file_path(
+                f"l10n_bg_hr_form_76/migrations/20.0.1.0.19/{phase}-migrate.py"
+            )
+            spec = importlib.util.spec_from_file_location(f"form76_20_{phase}", path)
+            script = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(script)
+            self.env.flush_all()
+            script.migrate(self.env.cr, "19.0.1.0.19")
+            self.env.invalidate_all()
+
+    def _types_of_odoo_19(self, rows):
+        """The table of time off types as OpenUpgrade leaves it."""
+        self.env.cr.execute("DROP TABLE IF EXISTS hr_leave_type")
+        self.env.cr.execute(
+            "CREATE TABLE hr_leave_type (id serial, openupgrade_type_id integer,"
+            " form76_code varchar, form76_law_reason varchar, form76_description text)"
+        )
+        for row in rows:
+            self.env.cr.execute(
+                "INSERT INTO hr_leave_type (openupgrade_type_id, form76_code,"
+                " form76_law_reason, form76_description) VALUES (%s, %s, %s, %s)",
+                row,
+            )
+
+    def _type(self, code):
+        return self.env["hr.work.entry.type"].create(
+            {"name": code, "code": code, "count_as": "absence"}
+        )
+
+    def test_the_letters_of_odoo_19_come_over(self):
+        """HR gave its types letters and grounds in Odoo 19: they read the
+        same after the upgrade, and a type without an old one is left alone."""
+        paid, merged, new = (
+            self._type("F76M1"),
+            self._type("F76M2"),
+            self._type("F76M3"),
+        )
+        new.form76_code = "М"
+        self._types_of_odoo_19(
+            [
+                (paid.id, "О", "чл. 155", "Бележка"),
+                (merged.id, "NA", "чл. 1", None),
+                (merged.id, "Б", "чл. 162", None),
+                (None, "Д", "чл. 157", None),
+            ]
+        )
+
+        self._run_upgrade_to_20()
+
+        self.assertEqual(
+            (paid.form76_code, paid.form76_law_reason, paid.form76_description),
+            ("О", "чл. 155", "Бележка"),
+        )
+        self.assertEqual(
+            (merged.form76_code, merged.form76_law_reason), ("Б", "чл. 162")
+        )
+        self.assertEqual(new.form76_code, "М")
+
+    def test_without_the_old_types_ours_get_their_letters_back(self):
+        """The old table is gone: the types of the module have their letters
+        from it, what HR wrote stays, and HR's own are named in the log."""
+        self.env.cr.execute("DROP TABLE IF EXISTS hr_leave_type")
+        paid = self.env.ref("l10n_bg_hr_form_76.holiday_status_f76_1")
+        sick = self.env.ref("l10n_bg_hr_form_76.holiday_status_f76_3")
+        letter = sick.form76_code
+        self.assertNotEqual(letter, "NA")
+        paid.write({"form76_code": "Д", "name": "Named by HR"})
+        sick.form76_code = "NA"
+        own = self._type("F76M4")
+
+        with self.assertLogs(level="WARNING") as caught:
+            self._run_upgrade_to_20()
+
+        self.assertEqual((paid.form76_code, paid.name), ("Д", "Named by HR"))
+        self.assertEqual(sick.form76_code, letter)
+        self.assertEqual(own.form76_code, "NA")
+        self.assertIn(str(own.id), "".join(caught.output))
+
     def test_na_made_half_cyrillic_by_the_upgrade_is_given_back(self):
         """The upgrade to 19.0.1.0.11 made "NA" an "N" and a Cyrillic "А";
         the next one gives "NA" back and leaves real letters alone."""
-        broken = self.env["hr.leave.type"].create(
-            {"name": "Half Cyrillic", "company_id": self.company.id}
+        broken = self.env["hr.work.entry.type"].create(
+            {"name": "Half Cyrillic", "code": "F76T10", "count_as": "absence"}
         )
-        letter = self.env["hr.leave.type"].create(
+        letter = self.env["hr.work.entry.type"].create(
             {
                 "name": "Real letter",
-                "company_id": self.company.id,
+                "code": "F76T11",
+                "count_as": "absence",
+                "unit_of_measure": "day",
                 "form76_code": "\u0410",
             }
         )
@@ -278,8 +365,8 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
     def test_the_sheets_own_letter_is_hidden_where_the_catalog_has_one(self):
         """On the time-off type form HR sees one letter: the catalog's when it
         is filled in, the sheet's own when the catalog's is empty."""
-        view = self.env.ref("hr_holidays.edit_holiday_status_form")
-        arch = self.env["hr.leave.type"].get_view(view.id, "form")["arch"]
+        view = self.env.ref("hr_holidays.hr_work_entry_type_view_form")
+        arch = self.env["hr.work.entry.type"].get_view(view.id, "form")["arch"]
         node = etree.fromstring(arch).xpath("//field[@name='form76_code']")
         self.assertEqual(len(node), 1)
         invisible = node[0].get("invisible")
@@ -637,7 +724,7 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
             leave = self.env["hr.leave"].create(
                 {
                     "employee_id": self.employee_1.id,
-                    "holiday_status_id": self.leave_type_regular.id,
+                    "work_entry_type_id": self.leave_type_regular.id,
                     "request_date_from": "2026-03-12",
                     "request_date_to": "2026-03-12",
                 }
@@ -647,19 +734,23 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
 
         self.assertEqual(line["days"][10:13], ["3", "О", ""])
 
-    def test_whoever_chooses_their_hours_misses_no_day(self):
-        """A flexible schedule, or none: no hours are expected on any one day."""
-        flexible = self.env["resource.calendar"].create(
+    def _own_hours(self, name, hours_per_day, hours_per_week):
+        """A schedule without fixed hours."""
+        return self.env["resource.calendar"].create(
             {
-                "name": "Forty hours a week",
-                "tz": "Europe/Sofia",
+                "name": name,
                 "company_id": self.company.id,
-                "flexible_hours": True,
-                "hours_per_day": 8,
-                "hours_per_week": 40,
+                "calendar_type": "undefined",
+                "hours_per_day": hours_per_day,
+                "hours_per_week": hours_per_week,
             }
         )
-        for schedule in (flexible, self.env["resource.calendar"]):
+
+    def test_whoever_chooses_their_hours_misses_no_day(self):
+        """A flexible schedule, or none: no hours are expected on any one day."""
+        flexible = self._own_hours("Forty hours a week", 8, 40)
+        none = self._own_hours("No hours said", 0, 0)
+        for schedule in (flexible, none):
             with self.subTest(schedule=schedule.name):
                 self.employee_1.resource_calendar_id = schedule
                 self.env["hr.attendance.extra"].search(
@@ -671,7 +762,7 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
 
                 self.assertEqual(line["samootluchka"], 0)
                 self.assertEqual(line["days"][8:11], ["", "6", ""])
-                if not schedule:
+                if schedule == none:
                     self.assertEqual(
                         line["days"][13:16], ["Н", "Н", ""], "the company's days off"
                     )
@@ -687,18 +778,7 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
         self.employee_1.create_version(
             {
                 "date_version": date(2026, 3, 11),
-                "resource_calendar_id": self.env["resource.calendar"]
-                .create(
-                    {
-                        "name": "Own hours",
-                        "tz": "Europe/Sofia",
-                        "company_id": self.company.id,
-                        "flexible_hours": True,
-                        "hours_per_day": 8,
-                        "hours_per_week": 40,
-                    }
-                )
-                .id,
+                "resource_calendar_id": self._own_hours("Own hours", 8, 40).id,
             }
         )
 
@@ -727,24 +807,18 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
                 0,
                 0,
                 {
-                    "name": "%s %s" % (day, period),
                     "dayofweek": str(day),
                     "hour_from": hour_from,
                     "hour_to": hour_to,
-                    "day_period": period,
                 },
             )
             for day in range(6)
-            for period, hour_from, hour_to in (
-                ("morning", 8, 12),
-                ("afternoon", 13, 17),
-            )
+            for hour_from, hour_to in ((8, 12), (13, 17))
         ]
         six_days = self.env["resource.calendar"].create(
             {
                 "name": "Six days a week F76",
                 "company_id": self.company.id,
-                "tz": "Europe/Sofia",
                 "attendance_ids": attendances,
             }
         )
@@ -784,12 +858,13 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
     # -- Hours not worked on a day the person came ---------------------------
 
     def _hourly_type(self):
-        return self.env["hr.leave.type"].create(
+        return self.env["hr.work.entry.type"].create(
             {
                 "name": "Hourly time off F76",
+                "code": "F76T12",
+                "count_as": "absence",
                 "requires_allocation": False,
                 "request_unit": "hour",
-                "company_id": self.company.id,
             }
         )
 
@@ -797,10 +872,10 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
         leave = self.env["hr.leave"].create(
             {
                 "employee_id": self.employee_1.id,
-                "holiday_status_id": leave_type.id,
+                "work_entry_type_id": leave_type.id,
                 "request_date_from": day,
                 "request_date_to": day,
-                "request_unit_hours": True,
+                "request_duration": "specific",
                 "request_hour_from": hour_from,
                 "request_hour_to": hour_to,
             }
@@ -879,21 +954,22 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
     def test_half_a_day_off_is_four_partial_hours(self):
         """Approved the morning off as half a day, at work in the afternoon:
         four partial hours."""
-        half_day = self.env["hr.leave.type"].create(
+        half_day = self.env["hr.work.entry.type"].create(
             {
                 "name": "Half-day time off F76",
+                "code": "F76T13",
+                "count_as": "absence",
                 "requires_allocation": False,
                 "request_unit": "half_day",
-                "company_id": self.company.id,
             }
         )
         leave = self.env["hr.leave"].create(
             {
                 "employee_id": self.employee_1.id,
-                "holiday_status_id": half_day.id,
+                "work_entry_type_id": half_day.id,
                 "request_date_from": "2026-03-10",
                 "request_date_to": "2026-03-10",
-                "request_unit_half": True,
+                "request_duration": "am",
                 "request_date_from_period": "am",
                 "request_date_to_period": "am",
             }
@@ -914,10 +990,9 @@ class TestTheSheetShowsTheMonthAsItWas(TestForm76Common):
         leave = self.env["hr.leave"].create(
             {
                 "employee_id": self.employee_1.id,
-                "holiday_status_id": self._hourly_type().id,
+                "work_entry_type_id": self._hourly_type().id,
                 "request_date_from": "2026-03-10",
                 "request_date_to": "2026-03-11",
-                "request_unit_hours": True,
                 "request_hour_from": 13,
                 "request_hour_to": 12,
             }

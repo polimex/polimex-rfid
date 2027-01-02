@@ -88,8 +88,8 @@ msgstr "Κλείσιμο Προεπισκόπησης"
 
 #. module: rfid_service_zpl_labels
 #: model:ir.model,name:rfid_service_zpl_labels.model_res_company
-msgid "Companies"
-msgstr "Εταιρίες"
+msgid "Company"
+msgstr "Εταιρία"
 
 #. module: rfid_service_zpl_labels
 #: model_terms:ir.ui.view,arch_db:rfid_service_zpl_labels.label_preview_template
@@ -448,7 +448,7 @@ msgstr "Η ετικέτα βραχιολακιού στάλθηκε στον ε�
 msgid "ZPL Code"
 msgstr "Κώδικας ZPL"
 
-#. module: base
+#. module: rfid_service_zpl_labels
 #: model:ir.module.module,shortdesc:base.module_rfid_service_zpl_labels
 msgid "Services ZPL Labels"
 msgstr "Ετικέτες ZPL υπηρεσιών"

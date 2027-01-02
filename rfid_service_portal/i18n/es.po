@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-06 13:24+0000\n"
-"PO-Revision-Date: 2026-11-16 16:15\n"
+"PO-Revision-Date: 2027-01-02 01:07\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -24,7 +24,7 @@ msgstr "Asistente de venta de servicio RFID base"
 #. module: rfid_service_portal
 #: model:ir.model.fields,field_description:rfid_service_portal.field_rfid_service_sale_wiz__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: rfid_service_portal
 #. odoo-python
@@ -58,10 +58,15 @@ msgstr ""
 "formulario."
 
 #. module: rfid_service_portal
+#: model:portal.entry,name:rfid_service_portal.portal_rfid_services
 #: model_terms:ir.ui.view,arch_db:rfid_service_portal.portal_layout
-#: model_terms:ir.ui.view,arch_db:rfid_service_portal.portal_my_home
 msgid "RFID Services"
 msgstr "Servicios RFID"
+
+#. module: rfid_service_portal
+#: model:ir.module.module,shortdesc:base.module_rfid_service_portal
+msgid "RFID Services Portal"
+msgstr "Portal de Servicios RFID"
 
 #. module: rfid_service_portal
 #: model_terms:ir.ui.view,arch_db:rfid_service_portal.portal_rfid_service_sale_table
@@ -74,7 +79,7 @@ msgid "Remaining Visits"
 msgstr "Visitas restantes"
 
 #. module: rfid_service_portal
-#: model_terms:ir.ui.view,arch_db:rfid_service_portal.portal_my_home
+#: model:portal.entry,description:rfid_service_portal.portal_rfid_services
 msgid "Review your RFID services"
 msgstr "Revise sus servicios RFID"
 
@@ -87,6 +92,12 @@ msgstr "Servicio"
 #: model_terms:ir.ui.view,arch_db:rfid_service_portal.sale_wiz_form_inherit
 msgid "Share"
 msgstr "Compartir"
+
+#. module: rfid_service_portal
+#. odoo-python
+#: code:addons/rfid_service_portal/models/rfid_service_sale_wiz.py:0
+msgid "Share web card %(sale)s to %(customer)s"
+msgstr "Compartir la tarjeta Web %(sale)s con %(customer)s"
 
 #. module: rfid_service_portal
 #: model_terms:ir.ui.view,arch_db:rfid_service_portal.portal_rfid_service_sale_table
@@ -122,3 +133,8 @@ msgstr ""
 "acceso al portal justo después de emitirse la tarjeta. Luego podrá iniciar "
 "sesión en /my y ver la validez de la tarjeta, el historial de escaneos y el "
 "código de barras para la página de acceso."
+
+#. module: base
+#: model:ir.module.module,summary:base.module_rfid_service_portal
+msgid "RFID Service System Portal plugin"
+msgstr "Complemento de portal para el sistema de Servicio RFID"

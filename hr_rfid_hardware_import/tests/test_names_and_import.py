@@ -97,7 +97,7 @@ class TestNamesAndImport(HwImportCase):
         wiz = self.env["hr.rfid.hw.import.names.wiz"].create(
             {
                 "run_id": run.id,
-                "file": base64.b64encode(buffer.getvalue()),
+                "file": base64.b64encode(buffer.getvalue()).decode(),
                 "file_name": "names.xlsx",
             }
         )
@@ -917,7 +917,9 @@ class TestNamesAndImport(HwImportCase):
         wiz = self.env["hr.rfid.hw.import.names.wiz"].create(
             {
                 "run_id": run.id,
-                "file": base64.b64encode(b"First,Last,Card\nDemo,Three,100003\n"),
+                "file": base64.b64encode(
+                    b"First,Last,Card\nDemo,Three,100003\n"
+                ).decode(),
                 "file_name": "names.csv",
             }
         )

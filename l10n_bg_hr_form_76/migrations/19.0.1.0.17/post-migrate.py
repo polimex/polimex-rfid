@@ -14,9 +14,9 @@ from odoo.addons.hr_rfid.translations import forget_translations
 
 # What reads otherwise since this version.
 CHANGED = (
-    ("hr.leave.type", "form76_code", ("string", "help")),
-    ("hr.leave.type", "form76_law_reason", ("string", "help")),
-    ("hr.leave.type", "form76_description", ("string", "help")),
+    ("hr.work.entry.type", "form76_code", ("string", "help")),
+    ("hr.work.entry.type", "form76_law_reason", ("string", "help")),
+    ("hr.work.entry.type", "form76_description", ("string", "help")),
     ("hr.employee", "corporate_internal_number", ("help",)),
     ("hr.attendance.form76.wizard", "report_year", ("help",)),
     ("hr.attendance.form76.wizard", "report_month", ("help",)),

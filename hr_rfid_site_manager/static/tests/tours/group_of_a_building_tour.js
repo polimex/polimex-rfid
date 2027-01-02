@@ -107,7 +107,7 @@ registry.category("web_tour.tours").add("hr_rfid_group_of_a_building_tour", {
         },
         {
             content: "Open its access groups",
-            trigger: "button[name='open_access_group_list_action']",
+            trigger: ".o_form_view button[name='open_access_group_list_action']",
             run: "click",
         },
         {
@@ -149,7 +149,7 @@ registry.category("web_tour.tours").add("hr_rfid_group_of_a_building_tour", {
         },
         {
             content: "Open the actions of the floor",
-            trigger: ".o_form_view .o_cp_action_menus button:has(.fa-cog)",
+            trigger: ".o_form_view .o_cp_action_menus button:has([data-icon='more_vert'])",
             run: "click",
         },
         {

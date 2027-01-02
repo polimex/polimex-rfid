@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-12-25 20:04\n"
+"PO-Revision-Date: 2027-01-02 00:27\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -227,6 +227,11 @@ msgid "Attendance records"
 msgstr "Εγγραφές παρουσίας"
 
 #. module: hr_attendance_multi_rfid
+#: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance__break_by_schedule
+msgid "Break By Schedule"
+msgstr "Διάλειμμα βάσει προγράμματος"
+
+#. module: hr_attendance_multi_rfid
 #: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.view_hr_attendance_records_recompute_wizard
 msgid "Cancel"
 msgstr "Ακύρωση"
@@ -281,14 +286,10 @@ msgstr "Διαγράφηκε, δεν επανατοποθετήθηκε τίπο
 
 #. module: hr_attendance_multi_rfid
 #: model:ir.model,name:hr_attendance_multi_rfid.model_res_company
-msgid "Companies"
-msgstr "Εταιρίες"
-
-#. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_log__company_id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__company_id
 msgid "Company"
-msgstr "Εταιρεία"
+msgstr "Εταιρία"
 
 #. module: hr_attendance_multi_rfid
 #: model:ir.model,name:hr_attendance_multi_rfid.model_res_config_settings
@@ -357,11 +358,6 @@ msgid "Department"
 msgstr "Τμήμα"
 
 #. module: hr_attendance_multi_rfid
-#: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.hr_attendance_view_filter_inherit
-msgid "Departments"
-msgstr "Τμήματα"
-
-#. module: hr_attendance_multi_rfid
 #: model:ir.model.fields.selection,name:hr_attendance_multi_rfid.selection__hr_rfid_event_user__no_attendance_reason__direction_unknown
 msgid "Direction unknown"
 msgstr "Άγνωστη κατεύθυνση"
@@ -372,6 +368,7 @@ msgstr "Άγνωστη κατεύθυνση"
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_wizard__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_door__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_event_user__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_zone__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_res_company__display_name
@@ -379,6 +376,11 @@ msgstr "Άγνωστη κατεύθυνση"
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_resource_calendar__display_name
 msgid "Display Name"
 msgstr "Εμφάνιση Ονόματος"
+
+#. module: hr_attendance_multi_rfid
+#: model:ir.model,name:hr_attendance_multi_rfid.model_hr_rfid_door
+msgid "Door"
+msgstr "Πόρτα"
 
 #. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_log__event_count
@@ -505,6 +507,20 @@ msgid "Hours for a Forgotten Badge"
 msgstr "Ώρες για ξεχασμένη κάρτα"
 
 #. module: hr_attendance_multi_rfid
+#: model:ir.model.fields,help:hr_attendance_multi_rfid.field_hr_attendance__break_by_schedule
+msgid ""
+"Hours of unpaid break the person's working schedule holds between the check-"
+"in and the check-out, e.g. 1 for a lunch hour. Calculated, not saved. While "
+"somebody edits the times, a break that differs from it was entered by them "
+"and is left as it is."
+msgstr ""
+"Ώρες διαλείμματος χωρίς αποδοχές που προβλέπει το πρόγραμμα εργασίας του "
+"εργαζομένου μεταξύ της ώρας προσέλευσης και της ώρας αποχώρησης, π.χ. 1 για "
+"διάλειμμα μεσημεριανού γεύματος. Υπολογίζεται και δεν αποθηκεύεται. Όσο "
+"κάποιος επεξεργάζεται τις ώρες, ένα διάλειμμα που διαφέρει από αυτήν την "
+"τιμή έχει καταχωριστεί από τον ίδιο και παραμένει ως έχει."
+
+#. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,help:hr_attendance_multi_rfid.field_res_company__forgotten_badge_penalty_hours
 #: model:ir.model.fields,help:hr_attendance_multi_rfid.field_res_config_settings__forgotten_badge_penalty_hours
 msgid ""
@@ -570,6 +586,7 @@ msgstr "Πόσα άτομα καλύπτει αυτή η ανακατασκευ�
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_wizard__id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_employee__id
+#: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_door__id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_event_user__id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_zone__id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_res_company__id
@@ -585,6 +602,7 @@ msgstr "Εάν είναι επιλεγμένο, τα νέα μηνύματα α�
 
 #. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,help:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__message_has_error
+#: model:ir.model.fields,help:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Εάν είναι επιλεγμένο, ορισμένα μηνύματα έχουν σφάλμα παράδοσης."
 
@@ -948,6 +966,11 @@ msgid "Run"
 msgstr "Εκτέλεση"
 
 #. module: hr_attendance_multi_rfid
+#: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Σφάλμα παράδοσης SMS"
+
+#. module: hr_attendance_multi_rfid
 #: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.view_hr_attendance_records_recompute_wizard
 msgid "Select Date Range"
 msgstr "Επιλογή εύρους ημερομηνιών"
@@ -1264,16 +1287,6 @@ msgid "Waiting to start"
 msgstr "Αναμονή έναρξης"
 
 #. module: hr_attendance_multi_rfid
-#: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__website_message_ids
-msgid "Website Messages"
-msgstr "Μηνύματα Ιστότοπου"
-
-#. module: hr_attendance_multi_rfid
-#: model:ir.model.fields,help:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__website_message_ids
-msgid "Website communication history"
-msgstr "Ιστορικό επικοινωνίας ιστότοπου"
-
-#. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__log_ids
 #: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.hr_attendance_recalc_run_form
 msgid "What happened"
@@ -1384,12 +1397,12 @@ msgstr "Επεξεργασία σε εξέλιξη"
 msgid "Zone"
 msgstr "Ζώνη"
 
-#. module: base
+#. module: hr_attendance_multi_rfid
 #: model:ir.module.module,shortdesc:base.module_hr_attendance_multi_rfid
 msgid "RFID Attendance"
 msgstr "Παρουσίες RFID"
 
-#. module: base
+#. module: hr_attendance_multi_rfid
 #: model:ir.module.module,summary:base.module_hr_attendance_multi_rfid
 msgid "Manage employee attendance"
 msgstr "Διαχείριση παρουσιών εργαζομένων"

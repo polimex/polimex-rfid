@@ -49,6 +49,12 @@ When both `rfid_service_zpl_labels` and `base_report_to_label_printer` are insta
    - Update printers from server
    - Each user sets their default label printer in preferences
 
+## Usage
+
+1. Choose a label printer in your user preferences.
+2. Print the label of a service as before: it goes to the queue of that printer.
+3. Use the **Test CUPS Printer** button of a service to check the printer.
+
 ## Technical Details
 
 ### Method Override

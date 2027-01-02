@@ -449,6 +449,7 @@ msgstr "Ако е отметнато, новите съобщения изиск
 
 #. module: hr_rfid_payroll_export
 #: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_error
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Ако е отметнато, някои съобщения имат грешка при доставката."
 
@@ -833,6 +834,11 @@ msgid "SFTP user"
 msgstr "SFTP потребител"
 
 #. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Грешка при доставяне на SMS"
+
+#. module: hr_rfid_payroll_export
 #. odoo-python
 #: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
 msgid ""
@@ -1126,16 +1132,6 @@ msgid "User name for the SFTP server."
 msgstr "Потребителско име за SFTP сървъра."
 
 #. module: hr_rfid_payroll_export
-#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__website_message_ids
-msgid "Website Messages"
-msgstr "Съобщения в уебсайта"
-
-#. module: hr_rfid_payroll_export
-#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__website_message_ids
-msgid "Website communication history"
-msgstr "История на комуникацията в уебсайта"
-
-#. module: hr_rfid_payroll_export
 #: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
 msgid "What goes into the file"
 msgstr "Какво влиза във файла"
@@ -1261,12 +1257,12 @@ msgstr "няма %s"
 msgid "has no card in the system for this pass"
 msgstr "няма карта в системата за това преминаване"
 
-#. module: base
+#. module: hr_rfid_payroll_export
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_payroll_export
 msgid "RFID Payroll Export"
 msgstr "RFID износ към ТРЗ"
 
-#. module: base
+#. module: hr_rfid_payroll_export
 #: model:ir.module.module,summary:base.module_hr_rfid_payroll_export
 msgid ""
 "Hand the passes through the doors or the attendance of each day to a payroll"

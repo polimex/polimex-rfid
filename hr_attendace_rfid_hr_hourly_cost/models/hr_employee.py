@@ -33,10 +33,9 @@ class HrEmployee(models.Model):
     def _hourly_cost_changes(self):
         """The history of the hourly cost, as core tracks it.
 
-        The field is tracked (hr_hourly_cost/models/hr_employee.py:9-10); a
-        monetary one is kept in old_value_float and new_value_float
-        (mail/models/mail_tracking_value.py:94-99), its moment is the date of
-        the message.
+        The field is tracked (hr/models/hr_employee.py); mail_tracking keeps a
+        monetary one in old_value_float and new_value_float, its moment is the
+        date of the message.
 
         :return: {employee id: [(naive UTC moment, old, new)]}, in order
         """

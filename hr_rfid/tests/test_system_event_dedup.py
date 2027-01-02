@@ -71,6 +71,26 @@ class TestSystemEventDedup(TransactionCase):
         self.assertEqual(first.occurrences, 2)
         self.assertEqual(first.last_occurrence, self.now - timedelta(seconds=60))
 
+    def test_the_list_by_last_time_starts_with_the_newest(self):
+        """One that does not say when it was last is never above the new ones;
+        any other column is sorted as everywhere in Odoo, the empty first."""
+        unknown, new, old = rows = self.env['hr.rfid.event.system'].concat(
+            self._make(self.now - timedelta(days=3), self.door1),
+            self._make(self.now, self.door2),
+            self._make(self.now - timedelta(days=1)))
+        unknown.last_occurrence = False
+        unknown.door_id, new.door_id = self.door2, self.door1
+
+        def listed(order):
+            return rows.browse().search([('id', 'in', rows.ids)], order=order)
+
+        self.assertEqual(listed('last_occurrence desc').ids, [new.id, old.id, unknown.id])
+        self.assertEqual(listed('last_occurrence').ids, [old.id, new.id, unknown.id])
+        rows.flush_recordset()
+        self.env.cr.execute(
+            'UPDATE hr_rfid_event_system SET error_description = %s WHERE id = %s', ['known', new.id])
+        self.assertEqual(listed('error_description desc, id')[2:], new)
+
     def test_different_door_new_row(self):
         self._make(self.now - timedelta(seconds=120), self.door1)
         self._make(self.now - timedelta(seconds=60), self.door2)

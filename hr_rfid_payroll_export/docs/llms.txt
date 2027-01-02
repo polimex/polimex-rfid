@@ -8,7 +8,7 @@ audience:
 summary: Hand the passes through the doors or the attendance of each day to a payroll system as a file
   - kept for download, written to a folder or sent over SFTP, by hand or every day at a set hour
 last_updated: '2027-01-01'
-source_digest: sha256:ae320ddb4ff0d86a2e0dd03d5f54a70adc7d32354e3ecdd7cdb5c13299775731
+source_digest: sha256:36b1cd02c7b2834a103ec4f0a764647a0c22c0629d3ed7c74b05591c1a27f516
 companion_doc: llms-full.md
 ---
 
@@ -60,8 +60,8 @@ created.
      export asks for another choice;
    - *Days back*: how many full days before today the file holds, together
      with today until the moment it is made - from 1 to 366;
-   - *Run every day* and the hour, in the company's time zone: the time zone
-     of the company's working hours, else of the company's own contact, else
+   - *Run every day* and the hour, in the company's time zone: its own
+     zone, else the one of the company's own contact, else
      UTC - never the zone of the person who presses a button;
    - *Where the file goes*: kept for download only, a folder on the Odoo
      server, or an SFTP server.

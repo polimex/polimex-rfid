@@ -2,8 +2,8 @@
 id: hr_rfid_leave_block
 title: RFID Access Block on Leave
 module: hr_rfid_leave_block
-module_version: 19.0.1.0.9
-odoo_version: '19.0'
+module_version: 20.0.1.0.9
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Suspend RFID cards while an employee is on approved leave
 last_updated: '2027-01-01'
-source_digest: sha256:5e6b7fc7ceec976b496895956ea7ea4b7b46a6aeea323c04424e2f6351de9868
+source_digest: sha256:ac2cff7180b8f409597380acf887924bf566d74d27a80d59ef8c0126deb72ee7
 depends:
 - hr_rfid
 - hr_holidays
@@ -63,7 +63,7 @@ chunking:
 ---
 
 
-# RFID Access Block on Leave - `hr_rfid_leave_block` v19.0.1.0.9
+# RFID Access Block on Leave - `hr_rfid_leave_block` v20.0.1.0.9
 
 Suspend RFID cards while an employee is on approved leave
 
@@ -75,7 +75,7 @@ Suspend RFID cards while an employee is on approved leave
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_leave_block`
-- **Version**: `19.0.1.0.9`
+- **Version**: `20.0.1.0.9`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -89,7 +89,7 @@ Technical overview - module identity, license, dependencies and entry points. Th
 #### RFID Access Block on Leave
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Version](https://img.shields.io/badge/Version-19.0.1.0.0-green.svg)](https://apps.odoo.com)
+[![Version](https://img.shields.io/badge/Version-20.0.1.0.9-green.svg)](https://apps.odoo.com)
 
 Suspend an employee's RFID cards automatically while their approved time off goes on, and restore them when the leave ends.
 
@@ -108,7 +108,7 @@ When an approved time off begins, this module deactivates the employee's current
 
 ##### 📋 Requirements
 
-- Odoo 19.0+
+- Odoo 20.0
 - `hr_rfid`
 - `hr_holidays`
 
@@ -229,23 +229,16 @@ List of `ir.ui.view` records created or extended by this module.
 Who can do what. Answer access-related questions from this section.
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `access_hr_rfid_leave_block_user` | `model_hr_rfid_leave_block` | `hr_holidays.group_hr_holidays_user` | ✓ |  |  |  |
+#### `hr.rfid.leave.block`
 
-| `access_hr_rfid_leave_block_manager` | `model_hr_rfid_leave_block` | `hr_holidays.group_hr_holidays_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_holidays.group_hr_holidays_user`: read, all records (`access_hr_rfid_leave_block_user`)
+- **Grant** to `hr_holidays.group_hr_holidays_manager`: create, read, update, delete, all records (`access_hr_rfid_leave_block_manager`)
+- **Restriction** for everyone: create, read, update, delete, condition `[ '|', ('company_id', 'in', company_ids), ('company_id', '=', False), ]` (`ir_rule_hr_rfid_leave_block_multi_company`)
 
-
-### Record rules (ir.rule)
-
-- **`ir_rule_hr_rfid_leave_block_multi_company`** on `model_hr_rfid_leave_block` - perms=`RWCD`, groups=`global`, domain=`[
-                '|', ('company_id', 'in', company_ids),
-                ('company_id', '=', False),
-                ]
-            `
 
 
 ## Data & Automation <a id='data'></a>
@@ -308,6 +301,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_leave_block`
-- Source digest: `sha256:5e6b7fc7ceec976b496895956ea7ea4b7b46a6aeea323c04424e2f6351de9868`
-- Generated at: `2027-01-01T17:34:19+00:00`
+- Source digest: `sha256:ac2cff7180b8f409597380acf887924bf566d74d27a80d59ef8c0126deb72ee7`
+- Generated at: `2027-01-01T23:06:54+00:00`
 - Generator: `polimex_module_knowledge`

@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <odoo>
-    <data>
 
         <template id="hr_holiday_request">
             <t t-call="web.html_container">
@@ -11,8 +10,8 @@
         </template>
 
         <template id="hr_holidays_request_document">
-            <t t-call="web.external_layout">
-                <div class="oe_structure">
+            <t t-call="web.external_layout" company="doc.employee_id.company_id.sudo()">
+                <div class="oe_structure" id="oe_structure_hr_holidays_request">
                     <div class="d_block mt8 mb8" style="text-align: right;">
                         <span>До Управителя на</span><br/>
                          <span class="report-well" t-field="doc.employee_id.company_id"/>
@@ -44,7 +43,7 @@
                     </div>
                     <div class="row">
                                 <p class="report-well" >
-                                    На основание <span t-field="doc.holiday_status_id.form76_law_reason"/>, моля да ми разрешите да ползвам <span class="report-well fs-2 fw-bold" t-field="doc.holiday_status_id"/> за периода: от <span class="report-well fs-2 fw-bold" t-field="doc.request_date_from"/> до <span class="report-well fs-2 fw-bold" t-field="doc.request_date_to"/> ( <span t-esc="' %.2f '%(doc.number_of_days)"/> работни дни).
+                                    На основание <span t-field="doc.work_entry_type_id.form76_law_reason"/>, моля да ми разрешите да ползвам <span class="report-well fs-2 fw-bold" t-field="doc.work_entry_type_id"/> за периода: от <span class="report-well fs-2 fw-bold" t-field="doc.request_date_from"/> до <span class="report-well fs-2 fw-bold" t-field="doc.request_date_to"/> ( <span t-out="' %.2f '%(doc.number_of_days)"/> работни дни).
                                 </p>
                     </div>
                     <br/>
@@ -81,7 +80,7 @@
                             <div class="col-12">
                                 <div class="mb8 mt8 s_block">
                                     <p class="report-well">
-                                        На основание <span t-field="doc.holiday_status_id.form76_law_reason"/>
+                                        На основание <span t-field="doc.work_entry_type_id.form76_law_reason"/>
                                     </p>
                                 </div>
                             </div>
@@ -105,11 +104,11 @@
                                 <span class="report-well" t-field="doc.employee_id.job_id"/>
                                 в <span class="report-well" t-field="doc.employee_id.company_id"/>, да ползва
                                 <strong>
-                                    <span class="report-well" t-field="doc.holiday_status_id"/>
+                                    <span class="report-well" t-field="doc.work_entry_type_id"/>
                                 </strong>
                                 в размер на
                                 <strong>
-                                    <span t-esc="' %.2f '%(doc.number_of_days)"/>
+                                    <span t-out="' %.2f '%(doc.number_of_days)"/>
                                 </strong>
                                 работни дни, считано от <span class="fs-2 fw-bold" t-field="doc.request_date_from"/> до <span class="fs-2 fw-bold" t-field="doc.request_date_to"/>
 
@@ -141,5 +140,4 @@
             <field name="binding_type">report</field>
         </record>
 
-    </data>
 </odoo>

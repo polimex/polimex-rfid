@@ -1,6 +1,8 @@
 from odoo import fields
 from odoo.tests.common import TransactionCase, tagged
 
+from .common import set_core_extra_hours_aside
+
 
 @tagged("post_install", "-at_install", "rfid_attendance_zone")
 class TestAttendanceZone(TransactionCase):
@@ -11,6 +13,7 @@ class TestAttendanceZone(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        set_core_extra_hours_aside(cls.env)
         cls.company = cls.env.company
         cls.tag = cls.env["hr.employee.category"].create({
             "name": "Attendance Tag",

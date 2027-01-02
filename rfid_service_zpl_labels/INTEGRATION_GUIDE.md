@@ -1,6 +1,6 @@
 # Integration Guide for RFID Service ZPL Labels
 
-This guide explains how to integrate the `rfid_service_zpl_labels` module with various printing solutions in Odoo 18.
+This guide explains how to integrate the `rfid_service_zpl_labels` module with various printing solutions in Odoo 20.
 
 ## Overview
 
@@ -8,7 +8,7 @@ The `rfid_service_zpl_labels` module generates ZPL (Zebra Programming Language) 
 
 ## Prerequisites
 
-- Odoo 18.0
+- Odoo 20.0
 - `rfid_service_base` module installed
 - Zebra ZPL-compatible label printer
 - Network or USB connection to the printer
@@ -80,8 +80,8 @@ class RfidServiceSaleWiz(models.TransientModel):
         zpl_content, _ = report._render([self.id])
         
         # Send to printer
-        printer_ip = self.env['ir.config_parameter'].sudo().get_param('rfid.label.printer.ip', '192.168.1.100')
-        printer_port = int(self.env['ir.config_parameter'].sudo().get_param('rfid.label.printer.port', '9100'))
+        printer_ip = self.env['ir.config_parameter'].sudo().get_str('rfid.label.printer.ip', '192.168.1.100')
+        printer_port = self.env['ir.config_parameter'].sudo().get_int('rfid.label.printer.port', 9100)
         
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         sock.connect((printer_ip, printer_port))

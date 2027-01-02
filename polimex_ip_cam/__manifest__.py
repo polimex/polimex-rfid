@@ -1,6 +1,6 @@
 {
     'name': "IP Camera Management",
-    'version': '19.0.1.21.6',
+    'version': '20.0.1.21.6',
     'summary': "Module for managing IP cameras via manufacturers integration integration",
     'author': "Polimex Dev Team",
     'website': "https://polimex.co",
@@ -10,7 +10,6 @@
 
     'data': [
         'security/security.xml',
-        'security/ir.model.access.csv',
         'security/multi_company_related.xml',
         'data/ir_cron.xml',
         'data/mail_activity_type.xml',
@@ -26,6 +25,8 @@
         'views/res_company.xml',
         'views/res_config_settings_views.xml',
         'views/cctv_camera_diagnostic.xml',
+
+        'security/ir.access.csv',
     ],
     # 'images': ['static/images/main_screenshot.png'],
 

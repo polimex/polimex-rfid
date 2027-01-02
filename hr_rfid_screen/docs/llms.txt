@@ -7,7 +7,7 @@ audience:
 - user
 summary: Why a card was refused, a note for the person, attendance recorded
 last_updated: '2027-01-01'
-source_digest: sha256:78b119e8268f2ddca285543087df1d38d04b654eceea730f28c423a298e289bc
+source_digest: sha256:7cae495702c8220d9cedb873f482a714931e2123ee03af1a48593f17febcbaa2
 companion_doc: llms-full.md
 ---
 

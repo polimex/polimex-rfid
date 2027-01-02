@@ -87,10 +87,10 @@ class TestAPersonAnswersForTheirOwnDoors(TransactionCase):
             }
         )
         # Somebody who holds Front twice, from the days it was only logged.
-        cls.Settings.set_param("hr_rfid.raise_if_duplicate_doors", "False")
+        cls.Settings.set_bool("hr_rfid.raise_if_duplicate_doors", False)
         cls.colleague = cls._employee("Colleague Of Old", cls.office | cls.cleaners)
         cls.visitor_of_old = cls._contact("Visitor Of Old", cls.office | cls.cleaners)
-        cls.Settings.set_param("hr_rfid.raise_if_duplicate_doors", "True")
+        cls.Settings.set_bool("hr_rfid.raise_if_duplicate_doors", True)
 
     @classmethod
     def _employee(cls, name, groups):

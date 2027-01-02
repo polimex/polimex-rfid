@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_hr_rfid_payroll_export_manager,hr.rfid.payroll.export manager,hr.rfid.payroll.export,hr_rfid.hr_rfid_group_manager,crud,
+ir_rule_hr_rfid_payroll_export_multi_company,Payroll export profile: multi-company,hr.rfid.payroll.export,,crud,"[('company_id', 'in', company_ids)]"
+access_hr_rfid_payroll_export_run_manager,hr.rfid.payroll.export.run manager,hr.rfid.payroll.export.run,hr_rfid.hr_rfid_group_manager,r,
+ir_rule_hr_rfid_payroll_export_run_multi_company,Payroll export run: multi-company,hr.rfid.payroll.export.run,,crud,"[('company_id', 'in', company_ids)]"

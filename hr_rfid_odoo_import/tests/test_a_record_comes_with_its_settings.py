@@ -602,7 +602,14 @@ class TestARecordComesWithItsSettings(TransferCase):
         """NEGATIVE: a later transfer completes, it does not overrule."""
         self._left()
         left = self.here("hr.employee", PERSON)
-        left.departure_date = "2026-05-06"
+        left.version_ids.date_version = "2026-01-01"
+        mine = self.env["hr.employee.departure"].create(
+            {
+                "employee_id": left.id,
+                "dismissal_date": "2026-05-06",
+                "departure_reason_id": self.env.ref("hr.departure_resigned").id,
+            }
+        )
         there = {
             "departure_date": "2026-03-04",
             "departure_reason_id": [FIRED, "Fired"],
@@ -610,25 +617,90 @@ class TestARecordComesWithItsSettings(TransferCase):
 
         line = self._left(**there)
         self.assertEqual(left.departure_date, fields.Date.to_date("2026-05-06"))
-        self.assertFalse(left.departure_reason_id)
+        self.assertEqual(
+            left.departure_reason_id, self.env.ref("hr.departure_resigned")
+        )
         self.assertEqual(line["imported_count"], 0)
 
-        left.departure_date = False
+        mine.unlink()
         left.active = True
         self._left(**there)
         self.assertFalse(left.departure_date)
 
     def test_who_came_without_it_gets_it_from_a_later_transfer(self):
         self._left()
-        self._left(departure_date="2026-03-04")
+        self._left(departure_date="2026-03-04", departure_reason_id=[FIRED, "Fired"])
 
         self.assertEqual(
             self.here("hr.employee", PERSON).departure_date,
             fields.Date.to_date("2026-03-04"),
         )
 
+    def test_a_leaving_told_by_half_is_said_and_gets_no_invented_reason(self):
+        """NEGATIVE: this system keeps the day and the reason together only."""
+        for half in (
+            {"departure_date": "2026-03-04"},
+            {"departure_reason_id": [FIRED, "Fired"]},
+        ):
+            with self.subTest(half=list(half)):
+                line = self._left(**half)
+
+                left = self.here("hr.employee", PERSON)
+                self.assertFalse(left.active)
+                self.assertFalse(left.departure_id)
+                self.assertFalse(left.departure_reason_id)
+                self.assertEqual(line["imported_count"], 0)
+                self.assertIn("both its day and its reason", line["error"])
+
+    def test_the_daily_job_does_not_apply_an_old_leaving_again(self):
+        """Somebody back at work here must not be archived by it, nor their user."""
+        self._left(departure_date="2026-03-04", departure_reason_id=[FIRED, "Fired"])
+        left = self.here("hr.employee", PERSON)
+        left.active = True
+
+        self.env["hr.employee.departure"]._cron_apply_departure()
+
+        self.assertTrue(left.active)
+        self.assertTrue(left.version_ids)
+        self.assertEqual(
+            left.departure_id.action_date, fields.Date.to_date("2026-03-05")
+        )
+
+    def test_the_leaving_of_who_worked_here_before_it_is_taken_as_it_is(self):
+        self._left()
+        left = self.here("hr.employee", PERSON)
+        left.version_ids.write(
+            {"date_version": "2026-01-01", "contract_date_start": "2026-01-01"}
+        )
+
+        self._left(departure_date="2026-03-04", departure_reason_id=[FIRED, "Fired"])
+
+        day = fields.Date.to_date("2026-03-04")
+        self.assertEqual(left.departure_date, day)
+        self.assertEqual(left.version_id.contract_date_end, day)
+
+    def test_a_contract_begun_here_after_the_leaving_is_not_ended(self):
+        """NEGATIVE: the two disagree - a person decides, the protocol says so."""
+        self._left()
+        left = self.here("hr.employee", PERSON)
+        left.version_ids.write(
+            {"date_version": "2026-06-01", "contract_date_start": "2026-06-01"}
+        )
+
+        line = self._left(
+            departure_date="2026-03-04", departure_reason_id=[FIRED, "Fired"]
+        )
+
+        self.assertFalse(left.departure_id)
+        self.assertFalse(left.version_id.contract_date_end)
+        self.assertEqual((line["imported_count"], line["skipped_count"]), (0, 1))
+
     def test_the_reason_of_an_odoo_14_comes_too(self):
-        """There it is a choice of three, not a record."""
+        """There it is a choice of three, not a record.
+
+        A leaving without its day, or with a reason not known here, cannot be
+        kept by this system: the line names those people.
+        """
         data = self._site()
         data["hr.employee"] = [
             self.person(
@@ -652,12 +724,11 @@ class TestARecordComesWithItsSettings(TransferCase):
         self.assertEqual(
             left.departure_reason_id, self.env.ref("hr.departure_resigned")
         )
-        self.assertEqual(
-            retired.departure_reason_id, self.env.ref("hr.departure_retired")
-        )
-        self.assertEqual(moved.departure_date, fields.Date.to_date("2026-03-05"))
-        self.assertFalse(moved.departure_reason_id)
+        self.assertFalse(retired.departure_id)
+        self.assertFalse(moved.departure_id)
+        self.assertEqual((line["imported_count"], line["skipped_count"]), (1, 2))
         self.assertIn("moved", line["error"])
+        self.assertIn("Left 1", line["error"])
 
     def test_no_second_fired_is_made_when_the_other_system_does_not_answer(self):
         """NEGATIVE: the step gives up and says so; the next transfer does it."""

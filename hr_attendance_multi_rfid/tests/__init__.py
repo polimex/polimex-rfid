@@ -24,3 +24,4 @@ from . import test_a_passage_does_not_repeat_a_refusal
 from . import test_what_a_passage_did_to_the_attendance
 from . import test_the_filter_of_today
 from . import test_a_person_without_a_schedule
+from . import test_a_stay_cut_by_the_time_rules

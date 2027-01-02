@@ -36,7 +36,7 @@
                         person with several cards - those people are marked for review.
                     </p>
                     <p class="text-muted">
-                        <i class="fa fa-lightbulb-o" role="img"/>
+                        <i class="oi" data-icon="lightbulb" role="img"/>
                         Tip: uploading a file again starts the names step over; splits made by hand are lost.
                     </p>
                     <group>

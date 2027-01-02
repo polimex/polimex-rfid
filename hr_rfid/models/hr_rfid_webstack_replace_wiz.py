@@ -70,7 +70,7 @@ class HrRfidWebstackReplaceWiz(models.TransientModel):
         self.source_webstack_id.active = False
         self.destination_webstack_id.active = self.destination_active_state
         self.destination_webstack_id._ws_publish_next_command()
-        base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url')
+        base_url = self.env['ir.config_parameter'].sudo().get_str('web.base.url')
 
         link = f"{base_url}/web#id={self.destination_webstack_id.id}&model=hr.rfid.webstack&view_type=form"
         message = _("Controllers moved to <a href='%s'>Module %s</a>", link, self.destination_webstack_id.display_name)

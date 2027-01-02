@@ -21,7 +21,7 @@ from lxml import etree
 
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Command
-from odoo.service.model import get_public_method
+from odoo.models import get_public_method
 from odoo.tests import HttpCase
 from odoo.tests.common import new_test_user, tagged
 
@@ -268,11 +268,11 @@ class TestWhoMayCommandTheDoors(CommandedHardwareCase):
 
     def test_the_siren_is_sounded_only_with_the_right(self):
         for user in (self.guard, self.officer, self.manager, self.doorman):
-            for record in (self.door, self.line):
+            for record in (self.door, self.line, self.lobby):
                 for name in ("siren_on", "siren_off"):
                     with self.subTest(user=user.login, record=record._name, call=name):
                         self._refuses(getattr(record.with_user(user), name), ARM_DISARM)
-        for record in (self.door, self.line):
+        for record in (self.door, self.line, self.lobby):
             with self.subTest(record=record._name):
                 self._sends(record.with_user(self.alarmist).siren_on, "0a0100")
                 self._sends(record.with_user(self.alarmist).siren_off, "0a0000")
@@ -828,6 +828,7 @@ class TestWhoMayCommandTheDoors(CommandedHardwareCase):
                 "siren_off",
                 "hr_rfid.hr_rfid_door_open_close_wiz_action",
             },
+            "hr.rfid.ctrl": {"siren_on", "siren_off"},
             "hr.rfid.ctrl.alarm": {"arm", "disarm"},
             "hr.rfid.ctrl.alarm.group": {"arm", "disarm"},
             "hr.rfid.ctrl.emergency.group": {"emergency_on", "emergency_off"},
@@ -880,6 +881,7 @@ class TestWhoMayCommandTheDoors(CommandedHardwareCase):
                 ),
             ),
             (self.line, ("arm", "disarm", "siren_on", "siren_off")),
+            (self.lobby, ("siren_on", "siren_off")),
             (self.alarm_group, ("arm", "disarm")),
             (self.emergency_group, ("emergency_on", "emergency_off")),
         ):
@@ -922,7 +924,14 @@ class TestWhoMayCommandTheDoors(CommandedHardwareCase):
                     raise
 
 
-@tagged("standard", "at_install", "rfid", "rfid_security", "rfid_command_right")
+@tagged(
+    "standard",
+    "post_install",
+    "-at_install",
+    "rfid",
+    "rfid_security",
+    "rfid_command_right",
+)
 class TestTheHardwareNeedsNoRight(SharedModuleCase, HttpCase):
     """What the controller reports goes the way of every report of a module:
     nobody is logged in there."""

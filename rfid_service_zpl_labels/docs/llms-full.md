@@ -2,8 +2,8 @@
 id: rfid_service_zpl_labels
 title: Services ZPL Labels
 module: rfid_service_zpl_labels
-module_version: 19.0.1.0.8
-odoo_version: '19.0'
+module_version: 20.0.1.0.9
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: "\n        ZPL wristband printing for RFID services with direct network printing\n    "
 last_updated: '2027-01-01'
-source_digest: sha256:806352d5c6c02217edf1446d37f29d7791a82d021c0236a2334671fc62b5ca8a
+source_digest: sha256:becea7447707feb5344ecc003e426332a03ed85910f8b79f20046688fd84a81f
 depends:
 - rfid_service_base
 - hr_rfid
@@ -72,7 +72,7 @@ chunking:
 ---
 
 
-# Services ZPL Labels - `rfid_service_zpl_labels` v19.0.1.0.8
+# Services ZPL Labels - `rfid_service_zpl_labels` v20.0.1.0.9
 
 
         ZPL wristband printing for RFID services with direct network printing
@@ -86,7 +86,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `rfid_service_zpl_labels`
-- **Version**: `19.0.1.0.8`
+- **Version**: `20.0.1.0.9`
 - **Category**: Generic Modules/Property Management System
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -470,7 +470,7 @@ Installation requirements and configuration entry points. Use this section to an
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
 ### `res.company` <a id='model-res-company'></a>
-Python class `Company` in `models/res_company.py:8`.  Model.  Inherits: `res.company`.
+Python class `Company` in `models/res_company.py:7`.  Model.  Inherits: `res.company`.
 
 #### Fields
 
@@ -672,6 +672,6 @@ Commit `74349691f3` (2025-06-13): Fix variable name in ZPL content rendering
 ## Source provenance <a id='provenance'></a>
 
 - Module: `rfid_service_zpl_labels`
-- Source digest: `sha256:806352d5c6c02217edf1446d37f29d7791a82d021c0236a2334671fc62b5ca8a`
-- Generated at: `2027-01-01T17:34:28+00:00`
+- Source digest: `sha256:becea7447707feb5344ecc003e426332a03ed85910f8b79f20046688fd84a81f`
+- Generated at: `2027-01-01T23:07:02+00:00`
 - Generator: `polimex_module_knowledge`

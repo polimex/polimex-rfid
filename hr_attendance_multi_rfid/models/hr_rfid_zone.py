@@ -98,7 +98,7 @@ class HrRfidZone(models.Model):
             ('check_out', '>=', moment),
         ], order='check_in', limit=1)
         today = person._local_day(now)
-        from_date = person._local_day(holding.check_in or moment)
+        from_date = person._local_day(holding._whole_stay().check_in if holding else moment)
         if (today - from_date).days > self._late_passage_replay_days:
             _logger.info(
                 'Passage %s of %s is reported more than %s days late: its days '
@@ -308,7 +308,9 @@ class HrRfidZone(models.Model):
                             # before the write meant every exit that reopened
                             # nothing still read as one.
                             event._mark_attendance('out')
-                            last_att_id.with_context(from_event=True, no_validity_check=True).write({
+                            last_att_id.with_context(
+                                from_event=True, no_validity_check=True,
+                            )._as_one_record().write({
                                 'check_out': event.event_time
                             })
                         else:
@@ -335,7 +337,9 @@ class HrRfidZone(models.Model):
                     # Update the last attendance if zone allows it. When a day
                     # was missed since, core's mark of it is the last one, and
                     # the stay before that day did not last until now.
-                    person.last_attendance_id.with_context(from_event=True, no_validity_check=True).write({
+                    person.last_attendance_id.with_context(
+                        from_event=True, no_validity_check=True,
+                    )._as_one_record().write({
                         'check_out': fields.Datetime.now()
                     })
                     

@@ -7,7 +7,7 @@ audience:
 - user
 summary: "\n        Base module for visitor management and temporary RFID access control\n    "
 last_updated: '2027-01-01'
-source_digest: sha256:a4202f970fd6755135497165663d43e08c51438804a2f15145c1974727a6cbd9
+source_digest: sha256:12420d5cd1d715c4a456695ace028de3a1f9679b063e4c9275e6ccd271f6e2fa
 companion_doc: llms-full.md
 ---
 
@@ -68,7 +68,7 @@ RFID Service Base provides the infrastructure for managing temporary access serv
 
 #### 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - hr_rfid module installed
 - Python 3.8+
 

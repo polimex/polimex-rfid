@@ -2,8 +2,8 @@
 id: hr_rfid_andromeda_import
 title: RFID Andromeda Data Import
 module: hr_rfid_andromeda_import
-module_version: 19.0.1.4.5
-odoo_version: '19.0'
+module_version: 20.0.1.4.6
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Import access control data from Polimex Andromeda Database
 last_updated: '2027-01-01'
-source_digest: sha256:c34265987385574bf715aaf56d0d4ebae09a30c3844ab00e834e16f09c7921a5
+source_digest: sha256:4491c89f5e08cbe0c3bd2b218b828f5ca3a1ae0d365d2453cbd8b452a0f9380a
 depends:
 - hr_rfid
 entities:
@@ -65,7 +65,7 @@ chunking:
 ---
 
 
-# RFID Andromeda Data Import - `hr_rfid_andromeda_import` v19.0.1.4.5
+# RFID Andromeda Data Import - `hr_rfid_andromeda_import` v20.0.1.4.6
 
 Import access control data from Polimex Andromeda Database
 
@@ -77,7 +77,7 @@ Import access control data from Polimex Andromeda Database
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_andromeda_import`
-- **Version**: `19.0.1.4.5`
+- **Version**: `20.0.1.4.6`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex
@@ -351,23 +351,25 @@ List of `ir.ui.view` records created or extended by this module.
 Who can do what. Answer access-related questions from this section.
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `access_hr_rfid_andromeda_welcome_wiz` | `model_hr_rfid_andromeda_welcome_wiz` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.andromeda.welcome.wiz`
 
-| `access_hr_rfid_andromeda_import_wiz` | `model_hr_rfid_andromeda_import_wiz` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_andromeda_welcome_wiz`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('create_uid', '=', user.id)]` (`andromeda_welcome_wiz_own_rule`)
 
-| `access_hr_rfid_andromeda_import_users` | `model_hr_rfid_andromeda_import_users` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.andromeda.import.wiz`
 
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_andromeda_import_wiz`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('create_uid', '=', user.id)]` (`andromeda_import_wiz_own_rule`)
 
-### Record rules (ir.rule)
+#### `hr.rfid.andromeda.import.users`
 
-- **`andromeda_welcome_wiz_own_rule`** on `model_hr_rfid_andromeda_welcome_wiz` - perms=`RWCD`, groups=`global`, domain=`[('create_uid', '=', user.id)]`
-- **`andromeda_import_wiz_own_rule`** on `model_hr_rfid_andromeda_import_wiz` - perms=`RWCD`, groups=`global`, domain=`[('create_uid', '=', user.id)]`
-- **`andromeda_import_users_own_rule`** on `model_hr_rfid_andromeda_import_users` - perms=`RWCD`, groups=`global`, domain=`[('create_uid', '=', user.id)]`
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_andromeda_import_users`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('create_uid', '=', user.id)]` (`andromeda_import_users_own_rule`)
+
 
 
 ## Data & Automation <a id='data'></a>
@@ -526,6 +528,6 @@ Commit `8a074b5388` (2022-05-12): fix from 14.0
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_andromeda_import`
-- Source digest: `sha256:c34265987385574bf715aaf56d0d4ebae09a30c3844ab00e834e16f09c7921a5`
-- Generated at: `2027-01-01T17:34:18+00:00`
+- Source digest: `sha256:4491c89f5e08cbe0c3bd2b218b828f5ca3a1ae0d365d2453cbd8b452a0f9380a`
+- Generated at: `2027-01-01T23:06:52+00:00`
 - Generator: `polimex_module_knowledge`

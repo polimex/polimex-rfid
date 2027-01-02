@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-07 17:29+0000\n"
-"PO-Revision-Date: 2026-12-25 20:02\n"
+"PO-Revision-Date: 2027-01-02 00:41\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -452,6 +452,7 @@ msgstr "Si está marcado, hay nuevos mensajes que requieren su atención."
 
 #. module: hr_rfid_payroll_export
 #: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_error
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Si está marcado, algunos mensajes tienen un error de entrega."
 
@@ -838,6 +839,11 @@ msgid "SFTP user"
 msgstr "Usuario SFTP"
 
 #. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Error de entrega del SMS"
+
+#. module: hr_rfid_payroll_export
 #. odoo-python
 #: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
 msgid ""
@@ -1135,16 +1141,6 @@ msgid "User name for the SFTP server."
 msgstr "Nombre de usuario para el servidor SFTP."
 
 #. module: hr_rfid_payroll_export
-#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__website_message_ids
-msgid "Website Messages"
-msgstr "Mensajes del sitio web"
-
-#. module: hr_rfid_payroll_export
-#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__website_message_ids
-msgid "Website communication history"
-msgstr "Historial de comunicación del sitio web"
-
-#. module: hr_rfid_payroll_export
 #: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
 msgid "What goes into the file"
 msgstr "Qué se incluye en el archivo"
@@ -1270,12 +1266,12 @@ msgstr "no tiene %s"
 msgid "has no card in the system for this pass"
 msgstr "no tiene ninguna tarjeta en el sistema para este paso"
 
-#. module: base
+#. module: hr_rfid_payroll_export
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_payroll_export
 msgid "RFID Payroll Export"
 msgstr "Exportación de nóminas RFID"
 
-#. module: base
+#. module: hr_rfid_payroll_export
 #: model:ir.module.module,summary:base.module_hr_rfid_payroll_export
 msgid ""
 "Hand the passes through the doors or the attendance of each day to a payroll"

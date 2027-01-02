@@ -26,7 +26,14 @@ from odoo.tests.common import TransactionCase, tagged
 from odoo.tools import mute_logger
 from odoo.tools.safe_eval import safe_eval
 
-from .common import in_sofia, one_door, passage
+from .common import (
+    in_sofia,
+    one_door,
+    passage,
+    set_core_extra_hours_aside,
+    set_public_holidays_aside,
+    work_rows,
+)
 
 MULTI_RFID_LOG = "odoo.addons.hr_attendance_multi_rfid.models.hr_attendance"
 
@@ -39,6 +46,8 @@ class ForgottenBadgeCase(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.company = cls.env.company
+        set_core_extra_hours_aside(cls.env)
+        set_public_holidays_aside(cls.env)
         # Eight hours of work and an unpaid hour between them, every day, with
         # two hours of tolerance: a stay is past its limit after ten hours, and
         # a credited day runs from the check-in for nine.
@@ -82,7 +91,7 @@ class ForgottenBadgeCase(TransactionCase):
     def _every_day_calendar(cls, name, periods, **values):
         """A schedule with the same day, Monday to Sunday.
 
-        :param periods: (day_period, hour_from, hour_to) of that day
+        :param periods: (what it is, hour_from, hour_to) of that day
         """
         return cls._weekly_calendar(name, {"0123456": periods}, **values)
 
@@ -95,20 +104,10 @@ class ForgottenBadgeCase(TransactionCase):
             {
                 "name": name,
                 "company_id": cls.company.id,
-                "tz": cls.time_zone,
                 "attendance_ids": [
-                    Command.create(
-                        {
-                            "name": "%s %s" % (day, period),
-                            "dayofweek": day,
-                            "hour_from": start,
-                            "hour_to": stop,
-                            "day_period": period,
-                        }
-                    )
+                    row
                     for week_days, periods in days.items()
-                    for day in week_days
-                    for period, start, stop in periods
+                    for row in work_rows(week_days, periods)
                 ],
                 **values,
             }
@@ -124,6 +123,13 @@ class ForgottenBadgeCase(TransactionCase):
                 "resource_calendar_id": (calendar or cls.calendar).id,
                 **values,
             }
+        )
+
+    @staticmethod
+    def _notes(messages):
+        """What was written to the person, without Odoo's own list of changes."""
+        return messages.filtered(
+            lambda message: message.message_type != "tracking" and message.body
         )
 
     def at(self, day, hours):
@@ -413,15 +419,17 @@ class TestTheLivePassage(ForgottenBadgeCase):
         """The door opened, so the passage is recorded, whatever the data says.
 
         A stay that cannot be settled leaves things exactly as they were. The
-        failure is the one measured on a customer database: core's overtime
-        engine raises this on a day with overlapping stays.
+        failure is the one measured on a customer database: core's engine of extra
+        hours raised this on a day with overlapping stays.
         """
         stuck = self._machine_stay(self.at(self.monday, 8))
 
         def refuse(*_args, **_kwargs):
             raise ValueError("Expected singleton: hr.attendance(1, 2)")
 
-        with patch.object(type(self.env["hr.attendance"]), "_update_overtime", refuse):
+        with patch.object(
+            type(self.env["hr.attendance"]), "_trigger_time_rules", refuse
+        ):
             entry = self._in(self.at(self.tuesday, 8))
 
         self.assertTrue(entry.exists())
@@ -443,7 +451,7 @@ class TestTheLivePassage(ForgottenBadgeCase):
 
         with (
             patch.object(
-                type(self.env["hr.attendance"]), "_update_overtime", lose_the_race
+                type(self.env["hr.attendance"]), "_trigger_time_rules", lose_the_race
             ),
             self.assertRaises(errors.SerializationFailure),
         ):
@@ -501,25 +509,15 @@ class TestTheRebuild(ForgottenBadgeCase):
             {
                 "name": "Weekdays Sofia",
                 "company_id": self.company.id,
-                "tz": "Europe/Sofia",
                 "hours_per_day": 8.0,
-                "attendance_ids": [
-                    Command.create(
-                        {
-                            "name": "%s %s" % (day, period),
-                            "dayofweek": day,
-                            "hour_from": start,
-                            "hour_to": stop,
-                            "day_period": period,
-                        }
-                    )
-                    for day in "01234"
-                    for period, start, stop in (
+                "attendance_ids": work_rows(
+                    "01234",
+                    (
                         ("morning", 8.0, 12.0),
                         ("lunch", 12.0, 13.0),
                         ("afternoon", 13.0, 17.0),
-                    )
-                ],
+                    ),
+                ),
             }
         )
         self.employee.write({"tz": "Europe/Sofia", "resource_calendar_id": calendar.id})
@@ -704,7 +702,7 @@ class TestTheScheduledTask(ForgottenBadgeCase):
 
         self.assertEqual(stay.check_out, self.at(self.monday, 17))
         self.assertFalse(
-            (stay.message_ids - messages).filtered("body"),
+            self._notes(stay.message_ids - messages),
             "nothing was moved: the stay was simply closed",
         )
 
@@ -766,7 +764,7 @@ class TestTheScheduledTask(ForgottenBadgeCase):
 
         with (
             patch.object(
-                type(self.env["hr.attendance"]), "_update_overtime", lose_the_race
+                type(self.env["hr.attendance"]), "_trigger_time_rules", lose_the_race
             ),
             self.assertRaises(errors.SerializationFailure),
         ):
@@ -887,7 +885,7 @@ class TestTheScheduledTask(ForgottenBadgeCase):
         stay = self._machine_stay(self.at(self.monday, 8), self.at(self.monday, 17.5))
         stay.in_mode = "rfid"
         self.employee.resource_calendar_id.attendance_ids.filtered(
-            lambda line: line.day_period == "afternoon"
+            lambda line: line.hour_from == 13.0
         ).hour_to = 18.0
 
         self.env["hr.attendance"].check_for_incomplete_attendances()
@@ -910,7 +908,7 @@ class TestTheScheduledTask(ForgottenBadgeCase):
 
         self.assertEqual(long_one.check_out, long_one.check_in)
         self.assertTrue(long_one.forgotten_badge)
-        self.assertTrue((long_one.message_ids - messages).filtered("body"))
+        self.assertTrue(self._notes(long_one.message_ids - messages))
 
     def test_a_closed_stay_under_count_nothing_keeps_its_times(self):
         """NEGATIVE: the setting says nothing is counted, not that the times change.
@@ -1013,20 +1011,8 @@ class TestTheScheduledTask(ForgottenBadgeCase):
             {
                 "name": "Weekdays",
                 "company_id": self.company.id,
-                "tz": "UTC",
                 "hours_per_day": 8.0,
-                "attendance_ids": [
-                    Command.create(
-                        {
-                            "name": day,
-                            "dayofweek": day,
-                            "hour_from": 8.0,
-                            "hour_to": 16.0,
-                            "day_period": "morning",
-                        }
-                    )
-                    for day in "01234"
-                ],
+                "attendance_ids": work_rows("01234", (("morning", 8.0, 16.0),)),
             }
         )
         self.employee.resource_calendar_id = weekdays

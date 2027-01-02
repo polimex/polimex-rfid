@@ -1,6 +1,6 @@
 {
     "name": "RFID Hardware Import",
-    "version": "19.0.1.2.14",
+    "version": "20.0.1.2.14",
     "category": "HR",
     "summary": "Survey a running access control system without changing it and import it",
     "author": "Polimex Dev Team",
@@ -8,8 +8,6 @@
     "license": "AGPL-3",
     "depends": ["hr_rfid", "base_import"],
     "data": [
-        "security/ir.model.access.csv",
-        "security/hw_import_security.xml",
         "data/ir_cron.xml",
         "wizards/hw_import_wizard_views.xml",
         "views/hw_import_module_views.xml",
@@ -21,6 +19,7 @@
         "views/hw_import_issue_views.xml",
         "views/hw_import_cmd_log_views.xml",
         "views/hw_import_run_views.xml",
+        "security/ir.access.csv",
     ],
     "demo": [
         "demo/hr_rfid_hardware_import_demo_showcase.xml",

@@ -104,7 +104,7 @@ class TestTheOldCloudAddressIsServed(ConversationCase):
 
     def test_a_module_nobody_registered_is_refused_there(self):
         """NEGATIVE: the old address registers nobody the usual one would not."""
-        self.env["ir.config_parameter"].sudo().set_param("hr_rfid.save_new_webstacks", "False")
+        self.env["ir.config_parameter"].sudo().set_bool("hr_rfid.save_new_webstacks", False)
 
         reply = self._post({"FW": "1.44", "heartbeat": 1}, serial="499001", key="E5F6")
 

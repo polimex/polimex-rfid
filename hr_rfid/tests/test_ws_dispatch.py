@@ -35,7 +35,7 @@ _logger = logging.getLogger(__name__)
 F0_ICON110 = '0006000400000704000000030000030201050208000200010502060003000506'
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_ws')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_ws')
 class TestWsDispatch(RFIDAppCase):
 
     def _ws(self):
@@ -412,7 +412,7 @@ class TestWsDispatch(RFIDAppCase):
         row. When they meet, PostgreSQL refuses the second writer as the
         message's changes are sent to it, which is where the handler's
         savepoint begins. Odoo replays a message that ends this way
-        (odoo/service/model.py, retrying), so the clash has to come out of the
+        (odoo/http/retrying.py), so the clash has to come out of the
         dispatch: it is not a message the device got wrong."""
         ws = self._enable()
         self._say('hello', ctrl=[5])

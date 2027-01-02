@@ -51,6 +51,13 @@ class TestValidityTimesSpeakTheCameraClock(TransactionCase):
         self.assertEqual(info['createTime'], '2026-05-01T13:00:00')
         self.assertEqual(info['effectiveTime'], '2026-05-01T21:30:00')
 
+    def test_a_camera_without_a_time_zone_is_told_the_time_in_utc(self):
+        info = _cam(tz=False)._lp_record_info({
+            'plateNum': 'CB5803CM', 'listType': '0',
+            'startTime': '2026-05-01T12:00:00+02:00',
+        })
+        self.assertEqual(info['createTime'], '2026-05-01T10:00:00')
+
     def test_naive_times_pass_through_untouched(self):
         """Час без зона е нечий избор - не го местим втори път."""
         info = _cam()._lp_record_info({

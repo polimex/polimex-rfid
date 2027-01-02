@@ -26,7 +26,7 @@ def _group(case, name, **vals):
     )
 
 
-@tagged("standard", "at_install", "rfid", "rfid_events")
+@tagged("standard", "post_install", "-at_install", "rfid", "rfid_events")
 class TestAControllerWithoutCardsAsksOdoo(RFIDController, HttpCase):
     """A controller that keeps no cards (external database) asks Odoo about
     every card shown to it. The owner's need (gap analysis of 09.11.2026,
@@ -231,7 +231,7 @@ class TestAControllerWithoutCardsAsksOdoo(RFIDController, HttpCase):
                 )
 
 
-@tagged("standard", "at_install", "rfid", "rfid_events")
+@tagged("standard", "post_install", "-at_install", "rfid", "rfid_events")
 class TestARelayControllerOpensOnlyTheDoorsGivenNow(RFIDController, HttpCase):
     """A relay controller answers one card with several doors at once. It
     must release only the doors the card opens now, not every door the
@@ -294,7 +294,7 @@ class TestARelayControllerOpensOnlyTheDoorsGivenNow(RFIDController, HttpCase):
         self.assertEqual(ctrl.output_states, 5)
 
 
-@tagged("standard", "at_install", "rfid", "rfid_events")
+@tagged("standard", "post_install", "-at_install", "rfid", "rfid_events")
 class TestARelayICON115OpensByTheReaderItAsked(RFIDController, HttpCase):
     """A relay iCON115 (or an iCON EL elevator, hardware 31) that keeps no
     cards asks Odoo about each card. Its firmware (command_db, builds 7.39 -
@@ -599,7 +599,7 @@ class TestARelayICON115OpensByTheReaderItAsked(RFIDController, HttpCase):
         self._keeps_the_old_answer(32)
 
 
-@tagged("standard", "at_install", "rfid", "rfid_events")
+@tagged("standard", "post_install", "-at_install", "rfid", "rfid_events")
 class TestTheSirenShowsWhatWasSwitched(RFIDController, HttpCase):
     """The operator switches the siren from the controller's screen; the
     screen shows it the way it was switched, and other outputs keep theirs."""
@@ -629,7 +629,7 @@ class TestTheSirenShowsWhatWasSwitched(RFIDController, HttpCase):
         )
 
 
-@tagged("standard", "at_install", "rfid", "rfid_time_schedules")
+@tagged("standard", "post_install", "-at_install", "rfid", "rfid_time_schedules")
 class TestAWorkingTimeIsReadAsWritten(RFIDController):
     """The working time the operator saves is what the doors follow."""
 

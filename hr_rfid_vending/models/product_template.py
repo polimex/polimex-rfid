@@ -2,6 +2,10 @@ from odoo import models
 
 from .hr_rfid_ctrl import PRICES_FOLLOWED
 
+# What a save of the product may change the price of a slot with. The product
+# form keeps the fixed rules of the price lists beside the price.
+PRICES = {'list_price', 'pricelist_rule_ids', 'fixed_pricelist_rule_ids'}
+
 
 class ProductTemplate(models.Model):
     _name = 'product.template'
@@ -20,8 +24,7 @@ class ProductTemplate(models.Model):
         ]).controller_id
 
     def write(self, vals):
-        # The product form keeps the rules of the price lists beside the price.
-        if 'list_price' not in vals and 'pricelist_rule_ids' not in vals:
+        if PRICES.isdisjoint(vals):
             return super().write(vals)
 
         together = self.with_context(**{PRICES_FOLLOWED: True})

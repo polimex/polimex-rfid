@@ -77,8 +77,8 @@ class TestAModuleSaysHowItIs(ConditionCase):
 
     def test_what_it_did_by_itself_is_written_once(self):
         # What the module sent is kept only where the site asked for it.
-        self.env["ir.config_parameter"].set_param(
-            "hr_rfid.save_webstack_communications", "True"
+        self.env["ir.config_parameter"].set_bool(
+            "hr_rfid.save_webstack_communications", True
         )
         for event, text, ago in (
             (STALL, STALL_TEXT, 35),

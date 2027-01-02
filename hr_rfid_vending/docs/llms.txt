@@ -7,7 +7,7 @@ audience:
 - user
 summary: Manage EXECUTIVE based vending machines
 last_updated: '2027-01-01'
-source_digest: sha256:4f462095b11b0d65dd46c64252feec6b53ee4d8e80df70862f7d9b1615ec2b83
+source_digest: sha256:1e90fa911d47a9cc218ae8b20ee7b99e467ecdd40ad4d13c0aab5eb0964f8caa
 companion_doc: llms-full.md
 ---
 

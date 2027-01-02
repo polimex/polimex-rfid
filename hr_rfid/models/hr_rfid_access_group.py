@@ -193,9 +193,7 @@ class HrRfidAccessGroup(models.Model):
             doors=', '.join(d.name for d in duplicates),
             groups=', '.join(through.mapped('name')),
         )
-        if self.env['ir.config_parameter'].sudo().get_param('hr_rfid.raise_if_duplicate_doors') in ['true',
-                                                                                                    'True',
-                                                                                                    '1']:
+        if self.env['ir.config_parameter'].sudo().get_bool('hr_rfid.raise_if_duplicate_doors'):
             raise exceptions.ValidationError(message)
         _logger.error('%s', message)
         return message + '\n'
@@ -891,9 +889,9 @@ class HrRfidAccessGroupRelations(models.AbstractModel):
         """Those whose visits are not used up (active_for_visits), asked of the
         database: a gym keeps years of used passes with no end date, and all of
         them were read every minute only to be left as they are."""
-        def to_sql(model, alias, query):
+        def to_sql(table):
             def value(field_name, default):
-                return SQL('COALESCE(%s, %s)', model._field_to_sql(alias, field_name, query), default)
+                return SQL('COALESCE(%s, %s)', table[field_name], default)
 
             permitted = value('permitted_visits', 0)
             return SQL(

@@ -184,6 +184,12 @@ msgid "Activity Exception Decoration"
 msgstr "Decorare excepție activitate"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__activity_plans_ids
+#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__activity_plans_ids
+msgid "Activity Plans"
+msgstr "Planuri de activitate"
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__activity_state
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__activity_state
 msgid "Activity State"
@@ -2617,10 +2623,6 @@ msgstr "Comenzi din ziua de azi"
 
 #. module: polimex_ip_cam
 #: model:ir.model,name:polimex_ip_cam.model_res_company
-msgid "Companies"
-msgstr "Companii"
-
-#. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__company_id
 msgid "Company"
 msgstr "Companie"
@@ -3473,12 +3475,6 @@ msgid "Followers (Partners)"
 msgstr "Urmăritori (parteneri)"
 
 #. module: polimex_ip_cam
-#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__activity_type_icon
-#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__activity_type_icon
-msgid "Font awesome icon e.g. fa-tasks"
-msgstr "Pictogramă Font Awesome, de ex. fa-tasks"
-
-#. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__waiting_told
 msgid ""
 "For which reason somebody was already told that this change does not reach "
@@ -3703,8 +3699,8 @@ msgstr "Dacă este bifat, mesajele noi necesită atenția dumneavoastră."
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__message_has_error
-#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__message_has_error
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__message_has_sms_error
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__message_has_error
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Dacă este bifat, unele mesaje au o eroare de livrare."
@@ -3974,6 +3970,12 @@ msgid "Manager"
 msgstr "Manager"
 
 #. module: polimex_ip_cam
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__activity_type_icon
+#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__activity_type_icon
+msgid "Material Symbols icon e.g. checklist"
+msgstr "Pictogramă Material Symbols, de ex. checklist"
+
+#. module: polimex_ip_cam
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__message_has_error
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__message_has_error
 msgid "Message Delivery error"
@@ -4102,6 +4104,11 @@ msgstr "Tipul următoarei activități"
 #: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__retry_on
 msgid "Next Try"
 msgstr "Următoarea încercare"
+
+#. module: polimex_ip_cam
+#: model:res.groups.privilege,placeholder:polimex_ip_cam.res_groups_privilege_cctv
+msgid "No"
+msgstr "Nu"
 
 #. module: polimex_ip_cam
 #: model:ir.model.fields.selection,name:polimex_ip_cam.selection__cctv_camera_command__waiting_told__silent
@@ -5765,18 +5772,6 @@ msgid "Waiting Since"
 msgstr "În așteptare din"
 
 #. module: polimex_ip_cam
-#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera__website_message_ids
-#: model:ir.model.fields,field_description:polimex_ip_cam.field_cctv_camera_command__website_message_ids
-msgid "Website Messages"
-msgstr "Mesaje website"
-
-#. module: polimex_ip_cam
-#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__website_message_ids
-#: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera_command__website_message_ids
-msgid "Website communication history"
-msgstr "Istoric comunicare website"
-
-#. module: polimex_ip_cam
 #: model:ir.model.fields,help:polimex_ip_cam.field_cctv_camera__lp_record_shape
 msgid ""
 "What a plate record sent to this camera may contain. Filled in "
@@ -6250,12 +6245,12 @@ msgstr ""
 "înregistrările dvs. reale au aceleași câmpuri ca cea minimă - nimic altceva "
 "de comparat"
 
-#. module: base
+#. module: polimex_ip_cam
 #: model:ir.module.module,shortdesc:base.module_polimex_ip_cam
 msgid "IP Camera Management"
 msgstr "Gestionare camere IP"
 
-#. module: base
+#. module: polimex_ip_cam
 #: model:ir.module.module,summary:base.module_polimex_ip_cam
 msgid ""
 "Module for managing IP cameras via manufacturers integration integration"

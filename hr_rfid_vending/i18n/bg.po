@@ -38,10 +38,10 @@ msgstr ""
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                                Tip: Fixed type sets the balance to the amount every cron run (good for a fixed daily allowance). Top-up type adds the amount until Max balance is reached (good for an \"up to N\" credit)."
 msgstr ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                                Съвет: Тип „Фиксиран“ задава баланса на посочената сума при всяко изпълнение на крон задачата (подходящо за фиксирана дневна квота). Тип „Захранване“ добавя сумата, докато се достигне максималният баланс (подходящо за кредит „до N“)."
 
 #. module: hr_rfid_vending
@@ -472,15 +472,11 @@ msgstr "Команди от Днес"
 
 #. module: hr_rfid_vending
 #: model:ir.model,name:hr_rfid_vending.model_res_company
-msgid "Companies"
-msgstr "Фирми"
-
-#. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__company_id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__company_id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__company_id
 msgid "Company"
-msgstr "Компании"
+msgstr "Фирма"
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_employee__currency_id
@@ -879,6 +875,7 @@ msgstr "Ако е отметнато, новите съобщения изиск
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__message_has_error
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Ако е отметнато, някои съобщения имат грешка при доставка."
 
@@ -1154,6 +1151,11 @@ msgstr "Дата на следващото изпълнение"
 #: model:ir.model.fields,help:hr_rfid_vending.field_res_company__refill_nextcall
 msgid "Next planned execution date for this refill."
 msgstr "Следващата планирана дата за изпълнение на това зареждане."
+
+#. module: hr_rfid_vending
+#: model:res.groups.privilege,placeholder:hr_rfid_vending.res_groups_privilege_vending
+msgid "No"
+msgstr "Не"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.actions.act_window,help:hr_rfid_vending.hr_rfid_vending_auto_refill_action
@@ -1671,6 +1673,11 @@ msgstr ""
 "Индекс на реда в мрежата на вендинг машината (започва от 1). Всеки ред "
 "съдържа 4 слота за артикули; глобалният номер на артикула е (row_num - 1) * "
 "4 + слот."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Грешка при доставяне на SMS"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_event_graph
@@ -2458,16 +2465,6 @@ msgid "Vending settings:"
 msgstr "Вендинг Настройки:"
 
 #. module: hr_rfid_vending
-#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__website_message_ids
-msgid "Website Messages"
-msgstr "Уебсайт съобщения"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__website_message_ids
-msgid "Website communication history"
-msgstr "История на уебсайт комуникацията"
-
-#. module: hr_rfid_vending
 #: model:ir.model.fields.selection,name:hr_rfid_vending.selection__res_company__refill_interval_type__weeks
 msgid "Weeks"
 msgstr "Седмици"
@@ -2538,12 +2535,12 @@ msgstr "_списък"
 msgid "by Department"
 msgstr "по отдел"
 
-#. module: base
+#. module: hr_rfid_vending
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_vending
 msgid "RFID Vending Control"
 msgstr "RFID управление на Вендинг"
 
-#. module: base
+#. module: hr_rfid_vending
 #: model:ir.module.module,summary:base.module_hr_rfid_vending
 msgid "Manage EXECUTIVE based vending machines"
 msgstr "Управление на вендинг машини, базирани на EXECUTIVE"

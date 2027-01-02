@@ -2,8 +2,8 @@
 id: hr_rfid_hardware_import
 title: RFID Hardware Import
 module: hr_rfid_hardware_import
-module_version: 19.0.1.2.1
-odoo_version: '19.0'
+module_version: 20.0.1.2.14
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:

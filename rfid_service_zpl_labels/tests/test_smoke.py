@@ -6,13 +6,13 @@ class TestRfidZplLabelsSmoke(TransactionCase):
     """Smoke coverage — config parameters and report registration."""
 
     def test_printer_ip_config_parameter_exists(self):
-        param = self.env["ir.config_parameter"].sudo().get_param(
+        param = self.env["ir.config_parameter"].sudo().get_str(
             "rfid.label.printer.ip"
         )
         self.assertEqual(param, "192.168.1.100")
 
     def test_printer_port_config_parameter_exists(self):
-        param = self.env["ir.config_parameter"].sudo().get_param(
+        param = self.env["ir.config_parameter"].sudo().get_str(
             "rfid.label.printer.port"
         )
         self.assertEqual(param, "9100")

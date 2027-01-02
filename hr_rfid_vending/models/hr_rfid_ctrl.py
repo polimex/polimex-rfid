@@ -412,7 +412,7 @@ Leave empty to use default product prices."""
         for machine, before in old_prices.items():
             now = machine._vending_item_prices(machine._vending_items())
             changed = machine.env['product.template'].union(
-                *(item for item, price in before.items() if now.get(item) != price))
+                item for item, price in before.items() if now.get(item) != price)
             if changed:
                 machine._vending_prices_window()._write_price_table(changed=changed)
 

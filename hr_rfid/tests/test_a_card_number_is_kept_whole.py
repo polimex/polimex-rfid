@@ -19,7 +19,7 @@ from odoo.addons.hr_rfid.tests.common import RFIDAppCase
 SEVEN_BYTES_AS_A_NUMBER = str(int("04A1B2C3D4E5F6", 16))
 
 
-@tagged("standard", "at_install", "rfid", "rfid_card")
+@tagged("standard", "post_install", "-at_install", "rfid", "rfid_card")
 class TestACardNumberIsKeptWhole(RFIDAppCase):
     def _card(self, number, **more):
         return self.env["hr.rfid.card"].create(

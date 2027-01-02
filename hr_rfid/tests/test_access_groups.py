@@ -16,7 +16,7 @@ from odoo.addons.hr_rfid.tests.hardware import one_door
 _logger = logging.getLogger(__name__)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_access_group')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_access_group')
 class TestAccessGroupBasic(RFIDAppCase):
     """Test basic access group CRUD operations."""
 
@@ -115,7 +115,7 @@ class TestAccessGroupBasic(RFIDAppCase):
             'With delay 60 the same-second granted event must be found')
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_access_group')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_access_group')
 class TestAccessGroupInheritance(RFIDAppCase):
     """Test access group inheritance and circular reference detection."""
 
@@ -167,7 +167,7 @@ class TestAccessGroupInheritance(RFIDAppCase):
             ag_a.write({'inherited_ids': [(4, ag_c.id)]})
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_access_group')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_access_group')
 class TestAccessGroupEmployeeRel(RFIDAppCase):
     """Test access group ↔ employee relationships."""
 
@@ -226,7 +226,7 @@ class TestAccessGroupEmployeeRel(RFIDAppCase):
             })
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_access_group')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_access_group')
 class TestAccessGroupContactRel(RFIDAppCase):
     """Test access group ↔ contact relationships."""
 
@@ -346,7 +346,7 @@ class TestATemporaryAccessStaysTemporary(TransactionCase):
         for group in both:
             group.add_doors(door)
         self.office.hr_rfid_allowed_access_groups |= both
-        self.env['ir.config_parameter'].set_param('hr_rfid.raise_if_duplicate_doors', 'True')
+        self.env['ir.config_parameter'].set_bool('hr_rfid.raise_if_duplicate_doors', True)
         for person in (self.employee, self.contact):
             person.add_acc_gr(both[0])
             with self.assertRaises(ValidationError):
@@ -362,12 +362,12 @@ class TestATemporaryAccessStaysTemporary(TransactionCase):
         others = self.env['hr.rfid.access.group'].create([{'name': 'One'}, {'name': 'Two'}])
         self.office.hr_rfid_allowed_access_groups |= others
         settings = self.env['ir.config_parameter']
-        settings.set_param('hr_rfid.raise_if_duplicate_doors', 'False')
+        settings.set_bool('hr_rfid.raise_if_duplicate_doors', False)
         for other in others:
             other.add_doors(twice)
         self.employee.add_acc_gr(others)
         self.contact.add_acc_gr(others)
-        settings.set_param('hr_rfid.raise_if_duplicate_doors', 'True')
+        settings.set_bool('hr_rfid.raise_if_duplicate_doors', True)
         cards = self.env['hr.rfid.card'].create([
             {'number': '0717700001', 'employee_id': self.employee.id},
             {'number': '0717700002', 'contact_id': self.contact.id}])

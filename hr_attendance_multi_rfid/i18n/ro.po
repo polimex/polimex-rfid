@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-12-25 20:00\n"
+"PO-Revision-Date: 2027-01-02 00:29\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -223,6 +223,11 @@ msgid "Attendance records"
 msgstr "Înregistrări de prezență"
 
 #. module: hr_attendance_multi_rfid
+#: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance__break_by_schedule
+msgid "Break By Schedule"
+msgstr "Pauză conform programului"
+
+#. module: hr_attendance_multi_rfid
 #: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.view_hr_attendance_records_recompute_wizard
 msgid "Cancel"
 msgstr "Anulare"
@@ -276,10 +281,6 @@ msgstr "Ștearsă, nimic repus"
 
 #. module: hr_attendance_multi_rfid
 #: model:ir.model,name:hr_attendance_multi_rfid.model_res_company
-msgid "Companies"
-msgstr "Companii"
-
-#. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_log__company_id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__company_id
 msgid "Company"
@@ -352,11 +353,6 @@ msgid "Department"
 msgstr "Departament"
 
 #. module: hr_attendance_multi_rfid
-#: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.hr_attendance_view_filter_inherit
-msgid "Departments"
-msgstr "Departamente"
-
-#. module: hr_attendance_multi_rfid
 #: model:ir.model.fields.selection,name:hr_attendance_multi_rfid.selection__hr_rfid_event_user__no_attendance_reason__direction_unknown
 msgid "Direction unknown"
 msgstr "Direcție necunoscută"
@@ -367,6 +363,7 @@ msgstr "Direcție necunoscută"
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_wizard__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_door__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_event_user__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_zone__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_res_company__display_name
@@ -374,6 +371,11 @@ msgstr "Direcție necunoscută"
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_resource_calendar__display_name
 msgid "Display Name"
 msgstr "Nume afișat"
+
+#. module: hr_attendance_multi_rfid
+#: model:ir.model,name:hr_attendance_multi_rfid.model_hr_rfid_door
+msgid "Door"
+msgstr "Ușă"
 
 #. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_log__event_count
@@ -500,6 +502,20 @@ msgid "Hours for a Forgotten Badge"
 msgstr "Ore pentru un card uitat"
 
 #. module: hr_attendance_multi_rfid
+#: model:ir.model.fields,help:hr_attendance_multi_rfid.field_hr_attendance__break_by_schedule
+msgid ""
+"Hours of unpaid break the person's working schedule holds between the check-"
+"in and the check-out, e.g. 1 for a lunch hour. Calculated, not saved. While "
+"somebody edits the times, a break that differs from it was entered by them "
+"and is left as it is."
+msgstr ""
+"Orele de pauză neplătită pe care programul de lucru al persoanei le cuprinde"
+" între check-in și check-out, de ex. 1 pentru o pauză de prânz. Se "
+"calculează, nu se salvează. În timp ce cineva modifică orele, o pauză care "
+"diferă de aceasta a fost introdusă de persoana respectivă și este lăsată așa"
+" cum este."
+
+#. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,help:hr_attendance_multi_rfid.field_res_company__forgotten_badge_penalty_hours
 #: model:ir.model.fields,help:hr_attendance_multi_rfid.field_res_config_settings__forgotten_badge_penalty_hours
 msgid ""
@@ -564,6 +580,7 @@ msgstr "Câte persoane acoperă această reconstruire."
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_wizard__id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_employee__id
+#: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_door__id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_event_user__id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_zone__id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_res_company__id
@@ -579,6 +596,7 @@ msgstr "Dacă este bifat, mesajele noi necesită atenția dumneavoastră."
 
 #. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,help:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__message_has_error
+#: model:ir.model.fields,help:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Dacă este bifat, unele mesaje au o eroare de livrare."
 
@@ -795,7 +813,7 @@ msgstr "Deschide sarcina programată"
 #. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance__out_mode
 msgid "Out Mode"
-msgstr "Mod Ieșire"
+msgstr "Mod de ieșire"
 
 #. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_zone__overwrite_check_in
@@ -949,6 +967,11 @@ msgstr "Timpul Lucru Resurse"
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_log__run_id
 msgid "Run"
 msgstr "Rulare"
+
+#. module: hr_attendance_multi_rfid
+#: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Eroare la livrarea SMS-ului"
 
 #. module: hr_attendance_multi_rfid
 #: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.view_hr_attendance_records_recompute_wizard
@@ -1261,16 +1284,6 @@ msgid "Waiting to start"
 msgstr "În așteptare pentru pornire"
 
 #. module: hr_attendance_multi_rfid
-#: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__website_message_ids
-msgid "Website Messages"
-msgstr "Mesaje website"
-
-#. module: hr_attendance_multi_rfid
-#: model:ir.model.fields,help:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__website_message_ids
-msgid "Website communication history"
-msgstr "Istoric comunicare website"
-
-#. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__log_ids
 #: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.hr_attendance_recalc_run_form
 msgid "What happened"
@@ -1384,12 +1397,12 @@ msgstr "Se lucrează la"
 msgid "Zone"
 msgstr "Zonă"
 
-#. module: base
+#. module: hr_attendance_multi_rfid
 #: model:ir.module.module,shortdesc:base.module_hr_attendance_multi_rfid
 msgid "RFID Attendance"
 msgstr "Prezență RFID"
 
-#. module: base
+#. module: hr_attendance_multi_rfid
 #: model:ir.module.module,summary:base.module_hr_attendance_multi_rfid
 msgid "Manage employee attendance"
 msgstr "Gestionați prezența angajaților"

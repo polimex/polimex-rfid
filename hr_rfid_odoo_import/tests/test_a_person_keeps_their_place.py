@@ -235,7 +235,9 @@ class TestAPersonKeepsTheirPlace(TransferCase):
         self.assertEqual(job.company_id, self.company)
         self.assertEqual(job.department_id, self.here("hr.department", DEPARTMENT))
         self.assertIn("Fits.", job.description)
-        self.assertFalse(job.user_id, "whoever ran the transfer became the recruiter")
+        self.assertFalse(
+            job.recruiter_id, "whoever ran the transfer became the recruiter"
+        )
 
     def test_a_job_already_kept_here_is_not_merged_by_name(self):
         """The same job made here by hand: said, and people come without it."""

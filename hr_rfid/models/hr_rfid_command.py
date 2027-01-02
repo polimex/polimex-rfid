@@ -9,6 +9,7 @@ from odoo.fields import Domain
 from enum import Enum
 
 from .command_right_mixin import RIGHT_ARM_DISARM
+from .cut_char import CutChar
 
 import logging
 
@@ -278,7 +279,7 @@ class HrRfidCommands(models.Model):
         string='Pin Code (debug info)',
         help='PIN code associated with the card for this command. Used for debugging purposes.',
     )
-    ts_code = fields.Char(
+    ts_code = CutChar(
         string='TS Code (debug info)', 
         size=8,
         help='Time Schedule code that defines when the card has access. Used for debugging purposes.',
@@ -1417,8 +1418,7 @@ class HrRfidCommands(models.Model):
             ('emergency_not_confirmed', '=', True)]).read_status()
 
     def _check_save_comms(self, vals):
-        save_comms = self.env['ir.config_parameter'].sudo().get_param('hr_rfid.save_webstack_communications') in [
-            'true', 'True']
+        save_comms = self.env['ir.config_parameter'].sudo().get_bool('hr_rfid.save_webstack_communications')
         if not save_comms:
             if 'request' in vals:
                 vals.pop('request')

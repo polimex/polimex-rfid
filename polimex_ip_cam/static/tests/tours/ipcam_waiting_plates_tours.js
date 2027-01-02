@@ -147,7 +147,7 @@ registry.category("web_tour.tours").add("ipcam_reload_whitelist_tour", {
     steps: () => [
         {
             content: "Open the actions of the camera",
-            trigger: ".o_form_view .o_cp_action_menus button:has(.fa-cog)",
+            trigger: ".o_form_view .o_cp_action_menus button[aria-label='Actions menu']",
             run: "click",
         },
         {

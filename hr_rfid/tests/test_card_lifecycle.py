@@ -13,7 +13,7 @@ from psycopg2.errors import SerializationFailure
 from odoo import Command, fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.sql_db import db_connect
-from odoo.tests.common import Form, TransactionCase, tagged
+from odoo.tests import Form, TransactionCase, tagged
 
 from odoo.addons.hr_rfid.models.each_by_itself import each_by_itself
 from odoo.addons.hr_rfid.tests.common import RFIDAppCase, read_english
@@ -22,7 +22,7 @@ from odoo.addons.hr_rfid.tests.hardware import one_door, run_post_migration
 _logger = logging.getLogger(__name__)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_card')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_card')
 class TestCardCreation(RFIDAppCase):
     """Test card creation with various formats and ownership rules."""
 
@@ -110,7 +110,7 @@ class TestCardCreation(RFIDAppCase):
             })
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_card')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_card')
 class TestCardActivation(RFIDAppCase):
     """Test card activation/deactivation with time windows."""
 
@@ -152,7 +152,7 @@ class TestCardActivation(RFIDAppCase):
                         'Card should have a card type')
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_card')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_card')
 class TestCardOwnerChange(RFIDAppCase):
     """Test card ownership changes and their effects."""
 
@@ -181,7 +181,7 @@ class TestCardOwnerChange(RFIDAppCase):
                          'W34 internal number should equal card number')
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_card')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_card')
 class TestPlateNumberEntry(RFIDAppCase):
     """Номерът на табелата трябва да е равен на това, което камерата ще
     разпознае - иначе събитието никога не намира картата.

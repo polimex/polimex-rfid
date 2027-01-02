@@ -2,7 +2,7 @@
 # Part of Polimex Modules. See LICENSE file for full copyright and licensing details.
 from datetime import date, timedelta
 
-from odoo.tests import HttpCase, tagged
+from odoo.tests import HttpCase, new_test_user, tagged
 
 
 @tagged("post_install", "-at_install", "rfid_leave_block", "rfid_leave_block_tour")
@@ -26,6 +26,13 @@ class TestLeaveBlockTour(HttpCase):
         cls.employee = cls.env["hr.employee"].create({
             "name": "LeaveBlock Tester",
             "company_id": cls.company.id,
+            # Asks for the time off: what an officer enters for somebody else
+            # is approved at once in Odoo 20.
+            "user_id": new_test_user(
+                cls.env,
+                "leave_block_tester",
+                groups="hr_holidays.group_hr_holidays_employee",
+            ).id,
         })
         cls.card = cls.env["hr.rfid.card"].create({
             "number": "9000000777",
@@ -35,23 +42,26 @@ class TestLeaveBlockTour(HttpCase):
         })
         # A leave type that approves in a single step and needs no allocation,
         # so the only remaining action is the UI "Approve" click.
-        cls.leave_type = cls.env["hr.leave.type"].create({
+        cls.leave_type = cls.env["hr.work.entry.type"].create({
             "name": "LeaveBlock Paid Off",
             "requires_allocation": False,
+            "code": "LEAVEBLOCK",
+            "count_as": "absence",
+            "request_unit": "day",
+            "unit_of_measure": "day",
             "leave_validation_type": "hr",
-            "company_id": cls.company.id,
         })
         # A leave going on now (from yesterday to tomorrow), approved late:
         # its approval stops the cards at once. A leave that begins later
         # stops them when it begins (tests/test_leave_block.py).
         today = date.today()
-        cls.leave = cls.env["hr.leave"].create({
+        cls.leave = cls.env["hr.leave"].with_user(cls.employee.user_id).create({
             "name": "LeaveBlock holiday",
             "employee_id": cls.employee.id,
-            "holiday_status_id": cls.leave_type.id,
+            "work_entry_type_id": cls.leave_type.id,
             "request_date_from": today - timedelta(days=1),
             "request_date_to": today + timedelta(days=1),
-        })
+        }).with_user(cls.env.user)
         if cls.leave.state == "draft":
             cls.leave.action_confirm()
 

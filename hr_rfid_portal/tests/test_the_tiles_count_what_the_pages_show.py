@@ -73,9 +73,11 @@ class TestTheTilesCountWhatThePagesShow(HttpCase):
             )
 
     def _counts(self, login):
+        """Each in full: of an ordinary tile Odoo only asks whether there is any."""
         self.authenticate(login, login)
+        counters = ("barcode_count", "card_count", "event_count")
         return self.make_jsonrpc_request(
-            "/my/counters", {"counters": ["barcode_count", "card_count", "event_count"]}
+            "/my/counters", {"counters": dict.fromkeys(counters, "alert")}
         )
 
     def _counted(self, counters):
@@ -93,6 +95,13 @@ class TestTheTilesCountWhatThePagesShow(HttpCase):
 
     def test_the_counters_of_a_visitor_stay_as_they_were(self):
         self.assertEqual(self._counted(self._counts("tiles_visitor")), (1, 0, 3))
+
+    def test_a_tile_of_another_module_does_not_count_passages(self):
+        self.authenticate("tiles_visitor", "tiles_visitor")
+        counted = self.make_jsonrpc_request(
+            "/my/counters", {"counters": {"tiles_of_others_count": "alert"}}
+        )
+        self.assertEqual(counted, {"tiles_of_others_count": 0})
 
     def test_a_badge_shows_the_company_that_issued_it(self):
         issuer = self.env["res.company"].create(

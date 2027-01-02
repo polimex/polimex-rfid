@@ -155,14 +155,14 @@
                                     id="hr_rfid_access_group_add_doors_btn"
                                     type="action"
                                     class="oe_stat_button"
-                                    icon="fa-plus-square"
+                                    icon="add_box" icon_class="oi-filled"
                                     modifiers="{}"
                                     options="{}"
                                     string="Add Doors"/>
                             <button name="%(hr_rfid_access_group_del_doors_wiz_action)d"
                                     id="hr_rfid_access_group_del_doors_btn" type="action"
                                     class="oe_stat_button"
-                                    icon="fa-minus-square"
+                                    icon="indeterminate_check_box" icon_class="oi-filled"
                                     modifiers="{}"
                                     options="{}"
                                     string="Remove Doors"/>
@@ -417,15 +417,15 @@
                             </div>
                             <div class="d-flex flex-wrap gap-3 mt-2">
                                 <span class="text-nowrap">
-                                    <i class="fa fa-sign-in me-1" role="img" aria-label="Doors" title="Doors"/>
+                                    <i class="oi me-1" data-icon="login" role="img" aria-label="Doors" title="Doors"/>
                                     <span>Doors</span> <field name="door_count" class="fw-bold"/>
                                 </span>
                                 <span class="text-nowrap">
-                                    <i class="fa fa-users me-1" role="img" aria-label="Employees" title="Employees"/>
+                                    <i class="oi oi-filled me-1" data-icon="group" role="img" aria-label="Employees" title="Employees"/>
                                     <span>Employees</span> <field name="employee_count" class="fw-bold"/>
                                 </span>
                                 <span class="text-nowrap">
-                                    <i class="fa fa-address-card-o me-1" role="img" aria-label="Contacts" title="Contacts"/>
+                                    <i class="oi me-1" data-icon="contact_mail" role="img" aria-label="Contacts" title="Contacts"/>
                                     <span>Contacts</span> <field name="contact_count" class="fw-bold"/>
                                 </span>
                             </div>
@@ -451,7 +451,7 @@
             <field name="name">hr.rfid.access.group.tree.hierarchy</field>
             <field name="model">hr.rfid.access.group.tree</field>
             <field name="arch" type="xml">
-                <hierarchy child_field="child_ids" create="0" edit="0" delete="0" icon="fa-sitemap">
+                <hierarchy child_field="child_ids" create="0" edit="0" delete="0">
                     <field name="name"/>
                     <field name="group_id"/>
                     <field name="door_count"/>
@@ -469,23 +469,23 @@
                             </div>
                             <div class="o_hierarchy_node_body d-flex flex-column p-2">
                                 <span>
-                                    <i class="fa fa-sign-in me-1" role="img" aria-label="Doors" title="Doors"/>
+                                    <i class="oi me-1" data-icon="login" role="img" aria-label="Doors" title="Doors"/>
                                     <span>Doors</span> <b t-out="record.door_count.raw_value"/>
                                     <span class="text-muted" t-if="record.door_count.raw_value != record.own_door_count.raw_value">
                                         (<t t-out="record.own_door_count.raw_value"/> own)
                                     </span>
                                 </span>
                                 <span t-if="record.employee_count.raw_value">
-                                    <i class="fa fa-users me-1" role="img" aria-label="Employees" title="Employees"/>
+                                    <i class="oi oi-filled me-1" data-icon="group" role="img" aria-label="Employees" title="Employees"/>
                                     <span>Employees</span> <b t-out="record.employee_count.raw_value"/>
                                 </span>
                                 <span t-if="record.contact_count.raw_value">
-                                    <i class="fa fa-address-card-o me-1" role="img" aria-label="Contacts" title="Contacts"/>
+                                    <i class="oi me-1" data-icon="contact_mail" role="img" aria-label="Contacts" title="Contacts"/>
                                     <span>Contacts</span> <b t-out="record.contact_count.raw_value"/>
                                 </span>
                                 <span class="text-muted small" t-if="record.place_count.raw_value > 1"
                                       title="This group inherits several groups and is shown under each of them">
-                                    <i class="fa fa-clone me-1" role="img" aria-label="Shown in several places"/>
+                                    <i class="oi me-1" data-icon="content_copy" role="img" aria-label="Shown in several places"/>
                                     Shown in <t t-out="record.place_count.raw_value"/> places
                                 </span>
                             </div>

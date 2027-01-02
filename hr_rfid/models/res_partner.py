@@ -4,6 +4,8 @@ from datetime import datetime
 
 from odoo import _, api, exceptions, fields, models
 
+from .cut_char import CutChar
+
 
 
 def widened_period(old_start, old_end, start=None, end=None):
@@ -57,7 +59,7 @@ class ResPartner(models.Model):
 
     company_id = fields.Many2one('res.company', default=lambda self: self._default_rfid_company())
 
-    hr_rfid_pin_code = fields.Char(
+    hr_rfid_pin_code = CutChar(
         string='RFID PIN Code',
         help='4-digit PIN code for secure door access. Use this along with an RFID card for '
              'high-security areas. Default "0000" means no PIN required - the card alone grants access. '

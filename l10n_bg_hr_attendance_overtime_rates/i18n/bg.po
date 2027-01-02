@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-06-03 07:59+0000\n"
-"PO-Revision-Date: 2026-11-19 18:16\n"
+"PO-Revision-Date: 2027-01-02 00:52\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: Polimex Dev Team <odoo@polimex.co>\n"
 "Language: bg\n"
@@ -40,10 +40,6 @@ msgstr "Отказ"
 
 #. module: l10n_bg_hr_attendance_overtime_rates
 #: model:ir.model,name:l10n_bg_hr_attendance_overtime_rates.model_res_company
-msgid "Companies"
-msgstr "Фирми"
-
-#. module: l10n_bg_hr_attendance_overtime_rates
 #: model:ir.model.fields,field_description:l10n_bg_hr_attendance_overtime_rates.field_l10n_bg_generate_holidays_wizard__company_id
 msgid "Company"
 msgstr "Фирма"
@@ -132,14 +128,20 @@ msgstr "Официални празници %s"
 msgid "Year"
 msgstr "Година"
 
-#. module: base
+#. module: l10n_bg_hr_attendance_overtime_rates
 #: model:ir.module.module,shortdesc:base.module_l10n_bg_hr_attendance_overtime_rates
 msgid "Bulgaria — Attendance Overtime Rates"
 msgstr "България - ставки за извънреден труд"
 
-#. module: base
+#. module: l10n_bg_hr_attendance_overtime_rates
 #: model:ir.module.module,summary:base.module_l10n_bg_hr_attendance_overtime_rates
 msgid "Bulgarian statutory overtime/night coefficients and public holidays"
 msgstr ""
 "Законовите коефициенти за извънреден и нощен труд и официалните празници в "
 "България"
+
+#. module: l10n_bg_hr_attendance_overtime_rates
+#. odoo-python
+#: code:addons/l10n_bg_hr_attendance_overtime_rates/tests/test_public_holidays.py:0
+msgid "the time off on it does not fit any more"
+msgstr "отпускът по него вече не се побира"

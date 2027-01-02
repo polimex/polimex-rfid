@@ -2,8 +2,8 @@
 id: hr_rfid
 title: RFID Access Control
 module: hr_rfid
-module_version: 19.0.2.38.39
-odoo_version: '19.0'
+module_version: 20.0.2.38.40
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage employee access control
 last_updated: '2027-01-01'
-source_digest: sha256:68a36414c766b55aba3963446ec6e8c1ca27102bf09a1ae640db35195e5146bc
+source_digest: sha256:5466478ff58c7cb7c3e92105a6d9a95fadbbaa14c4dee4cdff23115f26fcd852
 depends:
 - hr
 - contacts
@@ -59,7 +59,7 @@ auto_install: false
 counts:
   models: 72
   views: 110
-  access_rules: 85
+  access_rules: 83
   record_rules: 46
   crons: 11
   images: 8
@@ -112,7 +112,7 @@ chunking:
 ---
 
 
-# RFID Access Control - `hr_rfid` v19.0.2.38.39
+# RFID Access Control - `hr_rfid` v20.0.2.38.40
 
 Manage employee access control
 
@@ -124,7 +124,7 @@ Manage employee access control
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid`
-- **Version**: `19.0.2.38.39`
+- **Version**: `20.0.2.38.40`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -138,7 +138,7 @@ Technical overview - module identity, license, dependencies and entry points. Th
 #### HR RFID Access Control
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Version](https://img.shields.io/badge/Version-19.0.2.2.1-green.svg)](https://apps.odoo.com)
+[![Version](https://img.shields.io/badge/Version-20.0.2.38.40-green.svg)](https://apps.odoo.com)
 
 The main RFID Access Control module for Odoo, providing comprehensive hardware integration and access management capabilities.
 
@@ -188,7 +188,7 @@ HR RFID is the core module of the Polimex RFID Suite, offering enterprise-grade 
 
 ##### 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - Python 3.8+
 - PostgreSQL 12+
 - Compatible RFID hardware
@@ -311,13 +311,20 @@ says so.
 1. **Issue New Card**
    - Go to RFID → Cards → Create
    - Enter card number (or scan)
-   - Assign to employee/partner
+   - Assign to employee/partner. Any contact may hold a card, also one with a
+     VAT number: people who work for themselves have one too
    - Select access groups
 
 2. **Bulk Import**
    - RFID → Cards → Import
    - Use Excel template provided
    - Map columns and import
+
+###### Switches on a Form
+
+A switch on a form (an active card, the anti-passback of a controller, a module
+behind NAT) is kept when you press **Save**, like every other field. What has to
+happen at once has a button: opening a door, arming, the emergency and the siren.
 
 ###### Other Hours on Public Holidays
 
@@ -651,6 +658,8 @@ Python class `AliasMixin` in `models/balloon_mixin.py:4`.  AbstractModel.  Descr
 - **`balloon_danger_sticky(self, title, message, links=None)`** - decorators: `@api.model`
 - **`balloon(self, title, message, links=None, type='success', sticky=False)`** - decorators: `@api.model`
   - Return action for message in balloon. Required: title, message Optional: links like: [{'label': cmd_id.name, 'model': 'hr.rfid.command', 'res_id': cmd.id, 'action': 'hr_rfid.hr_rfid_command_action'…
+- **`_and_show_the_new_state(self, balloon)`** - decorators: `@api.model`
+  - A balloon alone leaves the screen as it was before the button.
 
 ### `hr.rfid.command.right.mixin` <a id='model-hr-rfid-command-right-mixin'></a>
 Python class `CommandRightMixin` in `models/command_right_mixin.py:9`.  AbstractModel.  Description: *Right to command doors, alarm lines and emergencies*.
@@ -725,7 +734,7 @@ Python class `HrDepartmentDefAccGrWizard` in `models/hr_department.py:128`.  Tra
 - **`change_and_apply_def_acc_gr(self)`** - decorators: -
 
 ### `hr.department.mass.wiz` <a id='model-hr-department-mass-wiz'></a>
-Python class `HrDepartmentMassAccGrsWiz` in `models/hr_department.py:182`.  TransientModel (wizard).  Description: *Bulk Access Group Management for Department*.
+Python class `HrDepartmentMassAccGrsWiz` in `models/hr_department.py:180`.  TransientModel (wizard).  Description: *Bulk Access Group Management for Department*.
 
 #### Fields
 
@@ -742,7 +751,7 @@ Python class `HrDepartmentMassAccGrsWiz` in `models/hr_department.py:182`.  Tran
 - **`remove_acc_grs(self)`** - decorators: -
 
 ### `hr.department.add.def.acc.grs` <a id='model-hr-department-add-def-acc-grs'></a>
-Python class `HrDepartmentAddDefAccGrWizard` in `models/hr_department.py:240`.  TransientModel (wizard).  Description: *Add and Set Default Access Group*.
+Python class `HrDepartmentAddDefAccGrWizard` in `models/hr_department.py:238`.  TransientModel (wizard).  Description: *Add and Set Default Access Group*.
 
 #### Fields
 
@@ -756,7 +765,7 @@ Python class `HrDepartmentAddDefAccGrWizard` in `models/hr_department.py:240`.  
 - **`add_and_set_default_access_group(self)`** - decorators: -
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:12`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:13`.  Model.  Inherits: `hr.employee`.
 
 #### Fields
 
@@ -884,7 +893,7 @@ Python class `HrRfidAccessGroup` in `models/hr_rfid_access_group.py:20`.  Model.
 - *1 more not listed*
 
 ### `hr.rfid.access.group.door.rel` <a id='model-hr-rfid-access-group-door-rel'></a>
-Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:492`.  Model.  Description: *Relation between access groups and doors*.
+Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:490`.  Model.  Description: *Relation between access groups and doors*.
 
 #### Fields
 
@@ -919,7 +928,7 @@ Python class `HrRfidAccessGroupDoorRel` in `models/hr_rfid_access_group.py:492`.
   - touches: `hr.rfid.card.door.rel`
 
 ### `hr.rfid.access.group.rel` <a id='model-hr-rfid-access-group-rel'></a>
-Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:747`.  AbstractModel.  Description: *Relation between access groups and employees*.
+Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:745`.  AbstractModel.  Description: *Relation between access groups and employees*.
 
 #### Fields
 
@@ -953,7 +962,7 @@ Python class `HrRfidAccessGroupRelations` in `models/hr_rfid_access_group.py:747
   - calls `super() `write``
 
 ### `hr.rfid.access.group.employee.rel` <a id='model-hr-rfid-access-group-employee-rel'></a>
-Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:938`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and employees*.
+Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:936`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and employees*.
 
 #### Fields
 
@@ -975,7 +984,7 @@ Python class `HrRfidAccessGroupEmployeeRel` in `models/hr_rfid_access_group.py:9
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.contact.rel` <a id='model-hr-rfid-access-group-contact-rel'></a>
-Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:1026`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and contacts*.
+Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:1024`.  Model.  Inherits: `hr.rfid.access.group.rel`.  Description: *Relation between access groups and contacts*.
 
 #### Fields
 
@@ -997,7 +1006,7 @@ Python class `HrRfidAccessGroupContactRel` in `models/hr_rfid_access_group.py:10
   - calls `super() `unlink``
 
 ### `hr.rfid.access.group.wizard` <a id='model-hr-rfid-access-group-wizard'></a>
-Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1116`.  TransientModel (wizard).  Description: *Add or remove doors to the access group*.
+Python class `HrRfidAccessGroupWizard` in `models/hr_rfid_access_group.py:1114`.  TransientModel (wizard).  Description: *Add or remove doors to the access group*.
 
 #### Fields
 
@@ -1164,7 +1173,7 @@ Python class `HrRfidBarcodeValidator` in `models/hr_rfid_barcode_validator.py:56
   - touches: `hr.rfid.card`
 
 ### `hr.rfid.card` <a id='model-hr-rfid-card'></a>
-Python class `HrRfidCard` in `models/hr_rfid_card.py:21`.  Model.  Inherits: `mail.thread`.  Description: *Card*.
+Python class `HrRfidCard` in `models/hr_rfid_card.py:22`.  Model.  Inherits: `mail.thread`.  Description: *Card*.
 
 #### Fields
 
@@ -1255,7 +1264,7 @@ Python class `HrRfidCardType` in `models/hr_rfid_card.py:883`.  Model.  Inherits
 - **`list_cards_from_this_type(self)`** - decorators: -
 
 ### `hr.rfid.command` <a id='model-hr-rfid-command'></a>
-Python class `HrRfidCommands` in `models/hr_rfid_command.py:35`.  Model.  Inherits: `balloon.mixin`.  Description: *Command to controller*.  Default order: `create_date desc, id desc`.
+Python class `HrRfidCommands` in `models/hr_rfid_command.py:36`.  Model.  Inherits: `balloon.mixin`.  Description: *Command to controller*.  Default order: `create_date desc, id desc`.
 
 #### Fields
 
@@ -1342,7 +1351,7 @@ Python class `HrRfidCommandWs` in `models/hr_rfid_command_ws.py:34`.  Model.  In
   - touches: `hr.rfid.webstack`
 
 ### `hr.rfid.ctrl.output.ts` <a id='model-hr-rfid-ctrl-output-ts'></a>
-Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:20`.  Model.  Description: *Output TS for Controllers*.
+Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:21`.  Model.  Description: *Output TS for Controllers*.
 
 #### Fields
 
@@ -1363,7 +1372,7 @@ Python class `HrRfidControllerOutputTS` in `models/hr_rfid_ctrl.py:20`.  Model. 
 - **`_compute_display_name(self)`** - decorators: `@api.depends`
 
 ### `hr.rfid.ctrl.input.mask` <a id='model-hr-rfid-ctrl-input-mask'></a>
-Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:87`.  Model.  Description: *Input Mask for Controllers*.  Default order: `i_number`.
+Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:88`.  Model.  Description: *Input Mask for Controllers*.  Default order: `i_number`.
 
 #### Fields
 
@@ -1384,7 +1393,7 @@ Python class `HrRfidCtrlInputMask` in `models/hr_rfid_ctrl.py:87`.  Model.  Desc
   - effects: `with_context`
 
 ### `hr.rfid.ctrl` <a id='model-hr-rfid-ctrl'></a>
-Python class `HrRfidController` in `models/hr_rfid_ctrl.py:152`.  Model.  Inherits: `mail.thread`, `balloon.mixin`, `hr.rfid.command.right.mixin`.  Description: *Controller*.  Default order: `webstack_id, ctrl_id`.
+Python class `HrRfidController` in `models/hr_rfid_ctrl.py:153`.  Model.  Inherits: `mail.thread`, `balloon.mixin`, `hr.rfid.command.right.mixin`.  Description: *Controller*.  Default order: `webstack_id, ctrl_id`.
 
 #### Fields
 
@@ -1498,6 +1507,10 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:152`.  Model.  Inheri
 - **`_compute_counts(self)`** - decorators: `@api.depends`
   - touches: `hr.rfid.command`, `hr.rfid.event.system`, `hr.rfid.event.user`
 - **`_compute_siren_state(self)`** - decorators: `@api.depends`
+- **`siren_off(self)`** - decorators: -
+  - effects: `sudo`
+- **`siren_on(self)`** - decorators: -
+  - effects: `sudo`
 - **`_compute_default_io_table(self)`** - decorators: `@api.depends`
 - **`return_action_to_open(self)`** - decorators: -
   - This opens the xml view specified in xml_id for the current app
@@ -1510,13 +1523,7 @@ Python class `HrRfidController` in `models/hr_rfid_ctrl.py:152`.  Model.  Inheri
   - touches: `hr.rfid.card.door.rel`
 - **`_wake_the_writing_of_the_cards(self)`** - decorators: `@api.model`
   - effects: `log_warn`, `sudo`
-- **`_cron_write_the_cards(self)`** - decorators: `@api.model`
-  - Write the cards of the controllers that have erased them, in portions: each is kept as soon as it is ready.
-  - effects: `log_info`, `sudo`
-  - touches: `ir.cron`
-- **`_cron_count_the_cards(self)`** - decorators: `@api.model`
-  - effects: `log_info`, `sudo`
-- *52 more not listed*
+- *54 more not listed*
 
 ### `hr.rfid.ctrl.alarm` <a id='model-hr-rfid-ctrl-alarm'></a>
 Python class `HrRfidCtrlAlarm` in `models/hr_rfid_ctrl_alarm.py:10`.  Model.  Inherits: `mail.thread`, `balloon.mixin`, `hr.rfid.command.right.mixin`.  Description: *Controller Alarm Lines*.  Default order: `controller_id, line_number`.
@@ -1726,7 +1733,7 @@ Python class `CtrlTemperatureAndHumidityLog` in `models/hr_rfid_ctrl_th_log.py:4
 | `event_time` | Datetime | Reading Time |  | ✓ | The exact date and time when this temperature/humidity reading was taken. Use this to analyze environmental conditions over specific time periods. |
 
 ### `hr.rfid.time.schedule` <a id='model-hr-rfid-time-schedule'></a>
-Python class `HrRfidTimeSchedule` in `models/hr_rfid_ctrl_time_schedule.py:25`.  Model.  Inherits: `mail.thread`.  Description: *Time Schedule*.
+Python class `HrRfidTimeSchedule` in `models/hr_rfid_ctrl_time_schedule.py:24`.  Model.  Inherits: `mail.thread`.  Description: *Time Schedule*.
 
 #### Fields
 
@@ -1772,7 +1779,7 @@ Python class `HrRfidTimeSchedule` in `models/hr_rfid_ctrl_time_schedule.py:25`. 
   - touches: `hr.rfid.time.schedule`, `res.company`
 
 ### `hr.rfid.ctrl.ts.line` <a id='model-hr-rfid-ctrl-ts-line'></a>
-Python class `HrRfidTimeScheduleWizDayLine` in `models/hr_rfid_ctrl_time_schedule.py:323`.  TransientModel (wizard).  Description: *Time Schedule line Wizard*.  Default order: `day`.
+Python class `HrRfidTimeScheduleWizDayLine` in `models/hr_rfid_ctrl_time_schedule.py:322`.  TransientModel (wizard).  Description: *Time Schedule line Wizard*.  Default order: `day`.
 
 #### Fields
 
@@ -1796,7 +1803,7 @@ Python class `HrRfidTimeScheduleWizDayLine` in `models/hr_rfid_ctrl_time_schedul
 - **`get_set_str(self)`** - decorators: -
 
 ### `hr.rfid.ctrl.ts.week.wiz` <a id='model-hr-rfid-ctrl-ts-week-wiz'></a>
-Python class `HrRfidTimeScheduleWizWeek` in `models/hr_rfid_ctrl_time_schedule.py:405`.  TransientModel (wizard).  Description: *Time Schedule Week Wizard*.
+Python class `HrRfidTimeScheduleWizWeek` in `models/hr_rfid_ctrl_time_schedule.py:404`.  TransientModel (wizard).  Description: *Time Schedule Week Wizard*.
 
 #### Fields
 
@@ -1815,7 +1822,7 @@ Python class `HrRfidTimeScheduleWizWeek` in `models/hr_rfid_ctrl_time_schedule.p
   - effects: `sudo`
 
 ### `resource.calendar.leaves` <a id='model-resource-calendar-leaves'></a>
-Python class `ResourceCalendarLeaves` in `models/hr_rfid_ctrl_time_schedule.py:469`.  Model.  Inherits: `resource.calendar.leaves`.
+Python class `ResourceCalendarLeaves` in `models/hr_rfid_ctrl_time_schedule.py:468`.  Model.  Inherits: `resource.calendar.leaves`.
 
 #### Notable methods
 
@@ -2015,7 +2022,7 @@ Python class `HrRfidSystemEvent` in `models/hr_rfid_event_system.py:85`.  Model.
   - calls `super() `write``
 
 ### `hr.rfid.event.sys.wiz` <a id='model-hr-rfid-event-sys-wiz'></a>
-Python class `HrRfidSystemEventWizard` in `models/hr_rfid_event_system.py:396`.  TransientModel (wizard).  Description: *Add card to employee/contact*.
+Python class `HrRfidSystemEventWizard` in `models/hr_rfid_event_system.py:395`.  TransientModel (wizard).  Description: *Add card to employee/contact*.
 
 #### Fields
 
@@ -2097,7 +2104,7 @@ Python class `HrRfidUserEvent` in `models/hr_rfid_event_user.py:44`.  Model.  In
   - Get last event for user
 
 ### `hr.rfid.notification` <a id='model-hr-rfid-notification'></a>
-Python class `RFIDNotification` in `models/hr_rfid_notification.py:11`.  Model.  Description: *RFID Notification*.
+Python class `RFIDNotification` in `models/hr_rfid_notification.py:14`.  Model.  Description: *RFID Notification*.
 
 #### Fields
 
@@ -2219,7 +2226,7 @@ Python class `ResConfigSettings` in `models/hr_rfid_settings.py:4`.  TransientMo
   - calls `super() `set_values``
 
 ### `hr.rfid.webstack` <a id='model-hr-rfid-webstack'></a>
-Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:116`.  Model.  Inherits: `mail.activity.mixin`, `mail.thread`, `balloon.mixin`.  Description: *Module*.
+Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:111`.  Model.  Inherits: `mail.activity.mixin`, `mail.thread`, `balloon.mixin`.  Description: *Module*.
 
 #### Fields
 
@@ -2458,7 +2465,7 @@ Python class `HrRfidWebstackWs` in `models/hr_rfid_webstack_ws.py:57`.  Model.  
   - effects: `log_warn`
 
 ### `hr.rfid.workcode` <a id='model-hr-rfid-workcode'></a>
-Python class `HrRfidWorkcode` in `models/hr_rfid_workcode.py:5`.  Model.  Inherits: `mail.thread`.  Description: *RFID Workcode for Time Tracking*.
+Python class `HrRfidWorkcode` in `models/hr_rfid_workcode.py:7`.  Model.  Inherits: `mail.thread`.  Description: *RFID Workcode for Time Tracking*.
 
 #### Fields
 
@@ -2553,12 +2560,13 @@ Python class `HrRfidZone` in `models/hr_rfid_zone.py:19`.  Model.  Inherits: `ma
   - calls `super() `create``
 - **`write(self, vals)`** - decorators: -
   - calls `super() `write``
+  - effects: `sudo`
 - **`unlink(self)`** - decorators: -
   - calls `super() `unlink``
 - **`process_event(self, event)`** - decorators: -
 
 ### `hr.rfid.zone.doors.wiz` <a id='model-hr-rfid-zone-doors-wiz'></a>
-Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:428`.  TransientModel (wizard).  Description: *Add or remove doors to the zone*.
+Python class `HrRfidZoneDoorsWizard` in `models/hr_rfid_zone.py:433`.  TransientModel (wizard).  Description: *Add or remove doors to the zone*.
 
 #### Fields
 
@@ -2627,7 +2635,7 @@ Python class `ResCompany` in `models/res_company.py:7`.  Model.  Inherits: `res.
   - effects: `with_context`
 
 ### `res.partner` <a id='model-res-partner'></a>
-Python class `ResPartner` in `models/res_partner.py:54`.  Model.  Inherits: `res.partner`.
+Python class `ResPartner` in `models/res_partner.py:56`.  Model.  Inherits: `res.partner`.
 
 #### Fields
 
@@ -2689,7 +2697,7 @@ Python class `ResPartner` in `models/res_partner.py:54`.  Model.  Inherits: `res
   - What the machine readable zone of a personal document says.
 
 ### `res.partner.mass.wiz` <a id='model-res-partner-mass-wiz'></a>
-Python class `HrPartnerMassAccGrsWiz` in `models/res_partner.py:497`.  TransientModel (wizard).  Description: *Bulk Access Group Management for Contacts*.
+Python class `HrPartnerMassAccGrsWiz` in `models/res_partner.py:499`.  TransientModel (wizard).  Description: *Bulk Access Group Management for Contacts*.
 
 #### Fields
 
@@ -2880,7 +2888,7 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_command.py`
 
-- **`HEX_DATA`** *(expression)* = `re.compile('[0-9A-Fa-f]*')`  - line 18
+- **`HEX_DATA`** *(expression)* = `re.compile('[0-9A-Fa-f]*')`  - line 19
 
 ### `models/hr_rfid_command_ws.py`
 
@@ -2889,7 +2897,7 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_ctrl.py`
 
-- **`TURNSTILE_NO_TURN_REPORT_HOURS`** *(scalar)* = `24`  - line 17
+- **`TURNSTILE_NO_TURN_REPORT_HOURS`** *(scalar)* = `24`  - line 18
 
 ### `models/hr_rfid_ctrl_emergency_group.py`
 
@@ -2897,7 +2905,7 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_ctrl_time_schedule.py`
 
-- **`DEFAULT_TS_LINE`** *(expression)* = `'01\n                   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00\n                   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00 \n                   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00\n         `  - line 13
+- **`DEFAULT_TS_LINE`** *(expression)* = `'01\n                   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00\n                   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00 \n                   00 00  00 00  00 00  00 00  00 00  00 00  00 00  00 00\n         `  - line 12
 
 ### `models/hr_rfid_event_system.py`
 
@@ -2921,16 +2929,16 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_webstack.py`
 
-- **`MAX_DETECTED_CONTROLLERS`** *(scalar)* = `64`  - line 23
-- **`ANSWER_WITHOUT_A_COMMAND`** *(scalar)* = `'00'`  - line 26
-- **`SERIAL_PORT_OF_THE_CONTROLLERS`** *(scalar)* = `2`  - line 27
-- **`SET_UP_SERIAL_PORTS`** *(collection)* = `({'br': 9600, 'db': 3, 'fc': 0, 'ft': 122, 'port': 0, 'pr': 0, 'rt': False, 'sb': 1, 'usage': 0}, {'br': 9600, 'db': 3, 'fc': 0, 'ft': 122, 'port': SERIAL_PORT_OF_THE_CONTROLLERS, 'pr': 0, 'rt': False, 'sb': 1, 'usage': 1})`  - line 30
-- **`SERIAL_USAGES_OF_THE_SET_UP`** *(collection)* = `(0, 1)`  - line 36
-- **`NOT_THE_MODULE`** *(collection)* = `(*polimex.RUN_AGAIN_ERRORS, psycopg2.IntegrityError, exceptions.AccessError)`  - line 41
-- **`NO_CONNECTION`** *(collection)* = `(ConnectionError, requests.exceptions.ConnectionError)`  - line 49
-- **`MODULES_LIKE_100_1`** *(collection)* = `('100.1', '100.2')`  - line 67
-- **`PRESENCE_WINDOW_MINUTES`** *(scalar)* = `10`  - line 72
-- **`PRESENCE_MISSES_BEFORE_DARK`** *(scalar)* = `3`  - line 80
+- **`MAX_DETECTED_CONTROLLERS`** *(scalar)* = `64`  - line 25
+- **`ANSWER_WITHOUT_A_COMMAND`** *(scalar)* = `'00'`  - line 28
+- **`SERIAL_PORT_OF_THE_CONTROLLERS`** *(scalar)* = `2`  - line 29
+- **`SET_UP_SERIAL_PORTS`** *(collection)* = `({'br': 9600, 'db': 3, 'fc': 0, 'ft': 122, 'port': 0, 'pr': 0, 'rt': False, 'sb': 1, 'usage': 0}, {'br': 9600, 'db': 3, 'fc': 0, 'ft': 122, 'port': SERIAL_PORT_OF_THE_CONTROLLERS, 'pr': 0, 'rt': False, 'sb': 1, 'usage': 1})`  - line 32
+- **`SERIAL_USAGES_OF_THE_SET_UP`** *(collection)* = `(0, 1)`  - line 38
+- **`NOT_THE_MODULE`** *(collection)* = `(*polimex.RUN_AGAIN_ERRORS, psycopg2.IntegrityError, exceptions.AccessError)`  - line 43
+- **`NO_CONNECTION`** *(collection)* = `(ConnectionError, requests.exceptions.ConnectionError)`  - line 51
+- **`MODULES_LIKE_100_1`** *(collection)* = `('100.1', '100.2')`  - line 69
+- **`PRESENCE_WINDOW_MINUTES`** *(scalar)* = `10`  - line 74
+- **`PRESENCE_MISSES_BEFORE_DARK`** *(scalar)* = `3`  - line 82
 
 ### `models/hr_rfid_webstack_barcode.py`
 
@@ -2981,11 +2989,11 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 - **`WebRfidController.post_barcode(self, **post)`** (`@http.route`) - `controllers/main.py:79`
   - The barcode entry of a module with a barcode reader.
-- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:551`
+- **`WebRfidController.post_event(self, **post)`** (`@http.route`) - `controllers/main.py:552`
   - This method handles the POST request to the '/hr/rfid/event' route. It processes the received data from the request and performs necessary actions based on the data.
   - effects: `log_error`, `log_info`, `with_context`
   - touches: `hr.rfid.event.system`, `hr.rfid.webstack`
-- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:766`
+- **`WebRfidController.vending_request_for_balance(self)`** - `controllers/main.py:767`
 - **`has_no_password_yet(response)`** - `controllers/polimex.py:116`
   - Whether this is the refusal of a new module: 403 with 103 in its body. A module answers 403 for other reasons too.
 - **`users_of_a_page(page, chosen)`** - `controllers/polimex.py:127`
@@ -3015,6 +3023,8 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Raise :class:`PatternTooSlow` for a pattern that may not finish.
 - **`_PatternWays.of_sequence(self, items, follow)`** - `models/barcode_pattern.py:195`
   - The ways of ``items`` one after another, with ``follow`` the characters that can come after them.
+- **`CutChar.convert_to_cache(self, value, records, validate=True)`** - `models/cut_char.py:15`
+  - calls `super()`
 - **`each_by_itself(records, due, change, told_on, wording=_start_or_end_refused, since=_last_saved)`** - `models/each_by_itself.py:34`
   - Call ``change`` with every record that is due, each by itself.
   - effects: `log_exception`, `log_warn`, `with_context`
@@ -3048,11 +3058,11 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - A number of a module's report. Yes, no and a part of a number are refused: Python would read them as 1 and 0, and 0 says that the door was opened.
 - **`is_clock_set(timestamp, received_at)`** - `models/hr_rfid_barcode_scan.py:55`
   - Whether these Unix seconds are of a module whose clock was set when its request reached us (it may be handled again days later).
-- **`get_local_ip()`** - `models/hr_rfid_webstack.py:86`
+- **`get_local_ip()`** - `models/hr_rfid_webstack.py:85`
   - Return the IP address of the machine running the code.
-- **`widened_period(old_start, old_end, start=None, end=None)`** - `models/res_partner.py:9`
+- **`widened_period(old_start, old_end, start=None, end=None)`** - `models/res_partner.py:11`
   - The period that holds both ``old_start``-``old_end`` and a new one.
-- **`period_to_widen(existing, start=None, end=None)`** - `models/res_partner.py:31`
+- **`period_to_widen(existing, start=None, end=None)`** - `models/res_partner.py:33`
   - Which of several periods of one access group a new grant widens.
 
 ### Private helpers
@@ -3118,10 +3128,10 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Find the module by its serial and prove its key.
   - effects: `log_info`, `message_post`, `sudo`, `with_context`
   - touches: `hr.rfid.webstack`, `ir.config_parameter`, `res.company`, `res.users`
-- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:711`
+- **`WebRfidController._answer_a_failed_report(self, webstack, post_data, authenticated)`** - `controllers/main.py:712`
   - What a module is told when the handling of its report failed here.
   - effects: `log_warn`
-- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:745`
+- **`WebRfidController._parse_raw_data(self, post_data)`** - `controllers/main.py:746`
   - Answer a device that speaks a shape this endpoint does not handle.
   - effects: `log_info`
 - **`_looks_around(parsed)`** - `models/barcode_pattern.py:72`
@@ -3154,14 +3164,13 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - effects: `log_exception`
 - **`_delete_of_company(events, company, old_events)`** - `models/event_cleanup.py:79`
   - effects: `log_info`, `sql`
-- **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:732`
+- **`_check_overlap(ranges)`** - `models/hr_rfid_access_group.py:730`
 - **`_one_sender(ip)`** - `models/hr_rfid_barcode_auth_fail.py:39`
   - The address as the wrong keys are counted by it: an IPv6 one with its whole network.
 - **`_clean_text(value)`** - `models/hr_rfid_barcode_exchange.py:56`
   - What the module sent as text the database can hold: no zero bytes and no halves of a character (JSON lets both through).
 - **`_dicts_of(value)`** - `models/hr_rfid_barcode_exchange.py:63`
   - The objects of a list the module sent, and how many things in it cannot be read as one (something that is no list at all is one such thing).
-- **`_tz_get(self)`** - `models/hr_rfid_webstack.py:108`
 - **`_is_whole(value, lowest, highest=IO_NUMBER_MAX)`** - `models/hr_rfid_webstack_io.py:30`
 - **`_silent_points(report)`** - `models/hr_rfid_webstack_io.py:35`
   - The inputs and outputs whose device does not answer, by kind and number.
@@ -3313,305 +3322,295 @@ Who can do what. Answer access-related questions from this section.
 **Groups defined**: `hr_rfid_group_viewer`, `hr_rfid_group_officer`, `hr_rfid_group_manager`, `hr_rfid_view_module_discovery`, `hr_rfid_view_rfid_data`, `hr_rfid_view_rfid_pin_code_data`, `hr_rfid_view_door_open_close`, `hr_rfid_view_door_arm_disarm`, `hr_rfid_view_emergency_on_off`, `hr_view_own_department`, `hr_rfid_view_own_department`
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `access_hr_manager_department_acc_grs` | `model_hr_department_acc_grs` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.department.acc.grs`
 
-| `access_hr_manager_department_add_def_acc_grs` | `model_hr_department_add_def_acc_grs` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_manager_department_acc_grs`)
 
-| `access_hr_manager_department_def_acc_gr` | `model_hr_department_def_acc_gr` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.department.add.def.acc.grs`
 
-| `access_hr_manager_department_mass_wiz` | `model_hr_department_mass_wiz` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_manager_department_add_def_acc_grs`)
 
-| `access_hr_rfid_rfid_data_access_group` | `model_hr_rfid_access_group` | `hr_rfid.hr_rfid_view_rfid_data` | ✓ |  |  |  |
+#### `hr.department.def.acc.gr`
 
-| `access_hr_rfid_rfid_data_card` | `model_hr_rfid_card` | `hr_rfid.hr_rfid_view_rfid_data` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_manager_department_def_acc_gr`)
 
-| `access_hr_rfid_officer_access_group` | `model_hr_rfid_access_group` | `hr_rfid.hr_rfid_group_officer` | ✓ | ✓ |  |  |
+#### `hr.department.mass.wiz`
 
-| `access_hr_rfid_manager_access_group` | `model_hr_rfid_access_group` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_manager_department_mass_wiz`)
 
-| `access_hr_rfid_officer_access_group_c_rel` | `model_hr_rfid_access_group_contact_rel` | `hr_rfid.hr_rfid_group_officer` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.access.group`
 
-| `access_hr_rfid_viewer_access_group_door_rel` | `model_hr_rfid_access_group_door_rel` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_view_rfid_data`: read, all records (`access_hr_rfid_rfid_data_access_group`)
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: read, update, all records (`access_hr_rfid_officer_access_group`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_manager_access_group`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_access_group_multi_company`)
 
-| `access_hr_rfid_manager_access_group_door_rel` | `model_hr_rfid_access_group_door_rel` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.card`
 
-| `access_hr_rfid_officer_access_group_e_rel` | `model_hr_rfid_access_group_employee_rel` | `hr_rfid.hr_rfid_group_officer` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_view_rfid_data`: read, all records (`access_hr_rfid_rfid_data_card`)
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_viewer_card`)
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: create, read, update, delete, all records (`access_hr_rfid_officer_card`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_card_multi_company`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('employee_id.department_id', 'in', user.employee_ids.department_id.ids or [0])] if user.has_group('hr_rfid.hr_rfid_view_own_department') else []` (`hr_rfid_group_officer_department_cards_rule`)
 
-| `access_hr_rfid_manager_access_group_wizard` | `model_hr_rfid_access_group_wizard` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.employee`
 
-| `access_hr_rfid_viewer_card` | `model_hr_rfid_card` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+- **Restriction** for everyone: create, read, update, delete, condition `[('department_id', 'in', user.employee_ids.department_id.ids or [0])] if user.has_group('hr_rfid.hr_view_own_department') else []` (`hr_rfid_view_own_department_employees_rule`)
 
-| `access_hr_rfid_officer_card` | `model_hr_rfid_card` | `hr_rfid.hr_rfid_group_officer` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.department`
 
-| `access_hr_rfid_viewer_card_door_rel` | `model_hr_rfid_card_door_rel` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+- **Restriction** for everyone: create, read, update, delete, condition `[('id', 'in', user.employee_ids.department_id.ids or [0])] if user.has_group('hr_rfid.hr_view_own_department') else []` (`hr_rfid_view_own_department_department_rule`)
 
-| `access_hr_rfid_officer_card_door_rel` | `model_hr_rfid_card_door_rel` | `hr_rfid.hr_rfid_group_officer` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.event.user`
 
-| `access_hr_rfid_officer_card_type` | `model_hr_rfid_card_type` | `hr_rfid.hr_rfid_group_officer` | ✓ | ✓ |  |  |
+- **Restriction** for everyone: create, read, update, delete, condition `[('employee_id.department_id', 'in', user.employee_ids.department_id.ids or [0])] if user.has_group('hr_rfid.hr_rfid_view_own_department') else []` (`hr_rfid_group_view_own_department_events_rule`)
+- **Grant** to `hr_rfid.hr_rfid_view_rfid_data`: read, all records (`access_hr_rfid_rfid_data_event_user`)
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_viewer_event_user`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, all records (`access_hr_rfid_manager_event_user`)
+- **Grant** to `base.group_erp_manager`: create, read, update, delete, all records (`access_hr_rfid_erp_manager_event_user`)
+- **Restriction** for everyone: read, condition `[ '|', '|', '|', ('employee_id.company_id', 'in', company_ids), ('employee_id.company_id', '=', False), ('contact_id.company_id', 'in', company_ids), '&', ('employee_id', '=', False), '&', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False), '|', '|', '|', '|', '|', '|', ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids), ('reader_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids), ('reader_id', '=', False), '&', ('reader_id.controller_id', '=', False), ('reader_id.barcode_webstack_id', '=', False), ('reader_id.controller_id.webstack_id.company_id', '=', False), ('reader_id.barcode_webstack_id.company_id', 'in', company_ids), ('reader_id.barcode_webstack_id.company_id', '=', False) ]` (`ir_rule_hr_rfid_event_user_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `[ '|', '|', ('employee_id.company_id', 'in', company_ids), ('contact_id.company_id', 'in', company_ids), '&', ('employee_id', '=', False), '&', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False), '|', '|', '|', '|', '|', ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids), ('reader_id', '=', False), '&', ('reader_id.controller_id', '=', False), ('reader_id.barcode_webstack_id', '=', False), ('reader_id.controller_id.webstack_id.company_id', '=', False), ('reader_id.barcode_webstack_id.company_id', 'in', company_ids), ('reader_id.barcode_webstack_id.company_id', '=', False) ]` (`ir_rule_hr_rfid_event_user_multi_company_write`)
 
-| `access_hr_rfid_officer_command` | `model_hr_rfid_command` | `hr_rfid.hr_rfid_group_officer` | ✓ |  |  |  |
+#### `hr.rfid.barcode.scan`
 
-| `access_hr_rfid_manager_command` | `model_hr_rfid_command` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Restriction** for everyone: create, read, update, delete, condition `[('employee_id', '!=', False), ('employee_id.department_id', 'in', user.employee_ids.department_id.ids or [0])] if user.has_group('hr_rfid.hr_rfid_view_own_department') else []` (`hr_rfid_group_view_own_department_scans_rule`)
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_viewer_barcode_scan`)
+- **Grant** to `base.group_erp_manager`: read, delete, all records (`access_hr_rfid_erp_manager_barcode_scan`)
+- **Restriction** for everyone: read, condition `[ '|', '|', '|', ('card_id.company_id', 'in', company_ids), ('employee_id.company_id', 'in', company_ids), ('contact_id.company_id', 'in', company_ids), '&', '&', '&', '|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids), ('card_id', '=', False), ('employee_id', '=', False), '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False) ]` (`ir_rule_hr_rfid_barcode_scan_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_barcode_scan_multi_company_write`)
 
-| `access_hr_rfid_viewer_ctrl` | `model_hr_rfid_ctrl` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+#### `hr.rfid.access.group.contact.rel`
 
-| `access_hr_rfid_officer_ctrl` | `model_hr_rfid_ctrl` | `hr_rfid.hr_rfid_group_officer` | ✓ | ✓ |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: create, read, update, delete, all records (`access_hr_rfid_officer_access_group_c_rel`)
 
-| `access_hr_rfid_manager_ctrl` | `model_hr_rfid_ctrl` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.access.group.door.rel`
 
-| `access_hr_rfid_ctrl_output_ts` | `model_hr_rfid_ctrl_output_ts` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_viewer_access_group_door_rel`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_manager_access_group_door_rel`)
+- **Restriction** for everyone: read, condition `['|', ('access_group_id.company_id', 'in', company_ids), '|', '|', ('door_id.company_id', 'in', company_ids + [False]), ('door_id.webstack_id.shared_company_ids', 'in', company_ids), ('door_id.reader_ids.barcode_webstack_id.shared_company_ids', 'in', company_ids)]` (`ir_rule_hr_rfid_access_group_door_rel_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `['|', ('access_group_id.company_id', 'in', company_ids), ('door_id.company_id', 'in', company_ids + [False])]` (`ir_rule_hr_rfid_access_group_door_rel_multi_company_write`)
 
-| `access_hr_rfid_viewer_ctrl_output_ts` | `model_hr_rfid_ctrl_output_ts` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+#### `hr.rfid.access.group.employee.rel`
 
-| `access_hr_rfid_viewer_ctrl_alarm` | `model_hr_rfid_ctrl_alarm` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: create, read, update, delete, all records (`access_hr_rfid_officer_access_group_e_rel`)
 
-| `access_hr_rfid_officer_ctrl_alarm` | `model_hr_rfid_ctrl_alarm` | `hr_rfid.hr_rfid_group_officer` | ✓ | ✓ |  |  |
+#### `hr.rfid.access.group.wizard`
 
-| `access_hr_rfid_viewer_ctrl_alarm_group` | `model_hr_rfid_ctrl_alarm_group` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_manager_access_group_wizard`)
 
-| `access_hr_rfid_manager_ctrl_alarm_group` | `model_hr_rfid_ctrl_alarm_group` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.card.door.rel`
 
-| `access_hr_rfid_viewer_ctrl_emergency_group` | `model_hr_rfid_ctrl_emergency_group` | `hr_rfid.hr_rfid_group_viewer` | ✓ | ✓ |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_viewer_card_door_rel`)
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: create, read, update, delete, all records (`access_hr_rfid_officer_card_door_rel`)
+- **Restriction** for everyone: read, condition `['|', ('card_id.company_id', 'in', company_ids), '|', '|', ('door_id.company_id', 'in', company_ids + [False]), ('door_id.webstack_id.shared_company_ids', 'in', company_ids), ('door_id.reader_ids.barcode_webstack_id.shared_company_ids', 'in', company_ids)]` (`ir_rule_hr_rfid_card_door_rel_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `['|', ('card_id.company_id', 'in', company_ids), ('door_id.company_id', 'in', company_ids + [False])]` (`ir_rule_hr_rfid_card_door_rel_multi_company_write`)
 
-| `access_hr_rfid_manager_ctrl_emergency_group` | `model_hr_rfid_ctrl_emergency_group` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.card.type`
 
-| `access_hr_rfid_manager_ctrl_io_table_row` | `model_hr_rfid_ctrl_io_table_row` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: read, update, all records (`access_hr_rfid_officer_card_type`)
 
-| `access_hr_rfid_manager_ctrl_io_table_wiz` | `model_hr_rfid_ctrl_io_table_wiz` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ |  |
+#### `hr.rfid.command`
 
-| `access_hr_rfid_viewer_ctrl_th` | `model_hr_rfid_ctrl_th` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: read, all records (`access_hr_rfid_officer_command`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_manager_command`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('webstack_id.company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_command_multi_company`)
 
-| `access_hr_rfid_officer_ctrl_th` | `model_hr_rfid_ctrl_th` | `hr_rfid.hr_rfid_group_viewer` | ✓ | ✓ |  |  |
+#### `hr.rfid.ctrl`
 
-| `access_hr_rfid_viewer_ctrl_th_log` | `model_hr_rfid_ctrl_th_log` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_viewer_ctrl`)
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: read, update, all records (`access_hr_rfid_officer_ctrl`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_manager_ctrl`)
+- **Restriction** for everyone: read, condition `['|', ('webstack_id.company_id', 'in', company_ids), ('webstack_id.shared_company_ids', 'in', company_ids)]` (`ir_rule_hr_rfid_controllers_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `[('webstack_id.company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_controllers_multi_company_write`)
 
-| `access_hr_rfid_manager_ctrl_th_log` | `model_hr_rfid_ctrl_th_log` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.ctrl.output.ts`
 
-| `access_hr_rfid_viewer_ctrl_ts_line` | `model_hr_rfid_ctrl_ts_line` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_ctrl_output_ts`)
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_viewer_ctrl_output_ts`)
+- **Restriction** for everyone: read, condition `['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]` (`ir_rule_hr_rfid_output_ts_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `[('controller_id.webstack_id.company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_output_ts_multi_company_write`)
 
-| `access_hr_rfid_manager_ctrl_ts_line` | `model_hr_rfid_ctrl_ts_line` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.ctrl.alarm`
 
-| `access_hr_rfid_manager_ctrl_ts_week_wiz` | `model_hr_rfid_ctrl_ts_week_wiz` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_viewer_ctrl_alarm`)
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: read, update, all records (`access_hr_rfid_officer_ctrl_alarm`)
+- **Restriction** for everyone: read, condition `['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]` (`ir_rule_hr_rfid_alarm_line_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `[('controller_id.webstack_id.company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_alarm_line_multi_company_write`)
 
-| `access_hr_rfid_manager_ctrl_input_mask` | `hr_rfid.model_hr_rfid_ctrl_input_mask` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ |  |  |
+#### `hr.rfid.ctrl.alarm.group`
 
-| `access_hr_rfid_office_ctrl_input_mask` | `hr_rfid.model_hr_rfid_ctrl_input_mask` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_viewer_ctrl_alarm_group`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_manager_ctrl_alarm_group`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_alarm_groups_multi_company`)
 
-| `access_hr_rfid_viewer_door` | `model_hr_rfid_door` | `hr_rfid.hr_rfid_group_viewer` | ✓ | ✓ |  |  |
+#### `hr.rfid.ctrl.emergency.group`
 
-| `access_hr_rfid_viewer_door_open_close_wiz` | `model_hr_rfid_door_open_close_wiz` | `hr_rfid.hr_rfid_view_door_open_close` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, update, all records (`access_hr_rfid_viewer_ctrl_emergency_group`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_manager_ctrl_emergency_group`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_emergency_groups_multi_company`)
 
-| `access_hr_rfid_manager_event_sys_wiz` | `model_hr_rfid_event_sys_wiz` | `hr_rfid.hr_rfid_group_officer` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.ctrl.io.table.row`
 
-| `access_hr_rfid_viewer_event_system` | `model_hr_rfid_event_system` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: read, update, all records (`access_hr_rfid_manager_ctrl_io_table_row`)
 
-| `access_hr_rfid_manager_event_system` | `model_hr_rfid_event_system` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ |  |
+#### `hr.rfid.ctrl.io.table.wiz`
 
-| `access_hr_rfid_erp_manager_event_system` | `model_hr_rfid_event_system` | `base.group_erp_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, all records (`access_hr_rfid_manager_ctrl_io_table_wiz`)
 
-| `access_hr_rfid_rfid_data_event_user` | `model_hr_rfid_event_user` | `hr_rfid.hr_rfid_view_rfid_data` | ✓ |  |  |  |
+#### `hr.rfid.ctrl.th`
 
-| `access_hr_rfid_viewer_event_user` | `model_hr_rfid_event_user` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, update, all records (`access_hr_rfid_officer_ctrl_th`)
+- **Restriction** for everyone: read, condition `['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]` (`ir_rule_hr_rfid_th_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `[('controller_id.webstack_id.company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_th_multi_company_write`)
 
-| `access_hr_rfid_manager_event_user` | `model_hr_rfid_event_user` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ |  |
+#### `hr.rfid.ctrl.th.log`
 
-| `access_hr_rfid_erp_manager_event_user` | `model_hr_rfid_event_user` | `base.group_erp_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_viewer_ctrl_th_log`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_manager_ctrl_th_log`)
+- **Restriction** for everyone: read, condition `['|', ('th_id.controller_id.webstack_id.company_id', 'in', company_ids), ('th_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids)]` (`ir_rule_hr_rfid_th_log_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `[('th_id.controller_id.webstack_id.company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_th_log_multi_company_write`)
 
-| `access_hr_rfid_viewer_reader` | `model_hr_rfid_reader` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+#### `hr.rfid.ctrl.ts.line`
 
-| `access_hr_rfid_officer_reader` | `model_hr_rfid_reader` | `hr_rfid.hr_rfid_group_officer` | ✓ | ✓ |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_viewer_ctrl_ts_line`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_manager_ctrl_ts_line`)
 
-| `access_hr_rfid_officer_time_schedule` | `model_hr_rfid_time_schedule` | `hr_rfid.hr_rfid_group_officer` | ✓ |  |  |  |
+#### `hr.rfid.ctrl.ts.week.wiz`
 
-| `access_hr_rfid_manager_time_schedule` | `model_hr_rfid_time_schedule` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_manager_ctrl_ts_week_wiz`)
 
-| `access_hr_rfid_officer_webstack` | `model_hr_rfid_webstack` | `hr_rfid.hr_rfid_group_officer` | ✓ | ✓ |  |  |
+#### `hr.rfid.ctrl.input.mask`
 
-| `access_hr_rfid_manager_webstack` | `model_hr_rfid_webstack` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: read, update, all records (`access_hr_rfid_manager_ctrl_input_mask`)
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_office_ctrl_input_mask`)
+- **Restriction** for everyone: read, condition `['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]` (`ir_rule_hr_rfid_input_mask_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `[('controller_id.webstack_id.company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_input_mask_multi_company_write`)
 
-| `access_hr_rfid_webstack_discovery` | `model_hr_rfid_webstack_discovery` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.door`
 
-| `access_hr_rfid_webstack_discovery_row` | `model_hr_rfid_webstack_discovery_row` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, update, all records (`access_hr_rfid_viewer_door`)
+- **Restriction** for everyone: read, condition `['|', '|', ('company_id', 'in', company_ids + [False]), ('webstack_id.shared_company_ids', 'in', company_ids), ('reader_ids.barcode_webstack_id.shared_company_ids', 'in', company_ids)]` (`ir_rule_hr_rfid_door_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `[('company_id', 'in', company_ids + [False])]` (`ir_rule_hr_rfid_door_multi_company_write`)
 
-| `access_hr_rfid_webstack_manual_create` | `model_hr_rfid_webstack_manual_create` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.door.open.close.wiz`
 
-| `access_hr_rfid_webstack_replace_wiz` | `hr_rfid.model_hr_rfid_webstack_replace_wiz` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_view_door_open_close`: create, read, update, delete, all records (`access_hr_rfid_viewer_door_open_close_wiz`)
 
-| `access_hr_rfid_officer_workcode` | `model_hr_rfid_workcode` | `hr_rfid.hr_rfid_group_officer` | ✓ | ✓ |  |  |
+#### `hr.rfid.event.sys.wiz`
 
-| `access_hr_rfid_manager_workcode` | `model_hr_rfid_workcode` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: create, read, update, delete, all records (`access_hr_rfid_manager_event_sys_wiz`)
 
-| `access_hr_rfid_officer_zone` | `model_hr_rfid_zone` | `hr_rfid.hr_rfid_group_officer` | ✓ |  |  |  |
+#### `hr.rfid.event.system`
 
-| `access_hr_rfid_manager_zone` | `model_hr_rfid_zone` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_viewer_event_system`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, all records (`access_hr_rfid_manager_event_system`)
+- **Grant** to `base.group_erp_manager`: create, read, update, delete, all records (`access_hr_rfid_erp_manager_event_system`)
+- **Restriction** for everyone: read, condition `[ '|', '|', '|', '|', '|', '&', '&', ('controller_id', '=', False), ('webstack_id', '=', False), '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False), '&', ('controller_id', '=', False), '|', ('webstack_id.company_id', 'in', company_ids + [False]), '&', ('webstack_id.shared_company_ids', 'in', company_ids), '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids), ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids) ]` (`ir_rule_hr_rfid_event_system_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `[ '|', '|', '|', '|', '&', '&', ('controller_id', '=', False), ('webstack_id', '=', False), '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False), '&', ('controller_id', '=', False), ('webstack_id.company_id', 'in', company_ids + [False]), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids), ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids) ]` (`ir_rule_hr_rfid_event_system_multi_company_write`)
 
-| `access_hr_rfid_zone_doors_wiz` | `model_hr_rfid_zone_doors_wiz` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.reader`
 
-| `access_hr_rfid_notification_officer` | `hr_rfid.model_hr_rfid_notification` | `hr_rfid.hr_rfid_group_officer` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_viewer_reader`)
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: read, update, all records (`access_hr_rfid_officer_reader`)
+- **Restriction** for everyone: read, condition `[ '|', '|', '|', '|', '|', '|', '&', ('controller_id', '=', False), ('barcode_webstack_id', '=', False), ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids), ('webstack_id.shared_company_ids', 'in', company_ids), ('barcode_webstack_id.company_id', '=', False), ('barcode_webstack_id.company_id', 'in', company_ids), ('barcode_webstack_id.shared_company_ids', 'in', company_ids) ]` (`ir_rule_hr_rfid_reader_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `[ '|', '|', '|', '|', '&', ('controller_id', '=', False), ('barcode_webstack_id', '=', False), ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids), ('barcode_webstack_id.company_id', '=', False), ('barcode_webstack_id.company_id', 'in', company_ids) ]` (`ir_rule_hr_rfid_reader_multi_company_write`)
 
-| `access_hr_rfid_notification_manager` | `hr_rfid.model_hr_rfid_notification` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.time.schedule`
 
-| `access_res_partner_mass_wiz_officer` | `hr_rfid.model_res_partner_mass_wiz` | `hr_rfid.hr_rfid_group_officer` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: read, all records (`access_hr_rfid_officer_time_schedule`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: read, update, all records (`access_hr_rfid_manager_time_schedule`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_time_schedule_multi_company`)
 
-| `access_hr_rfid_ws_dedup_manager` | `model_hr_rfid_ws_dedup` | `hr_rfid.hr_rfid_group_manager` | ✓ |  |  |  |
+#### `hr.rfid.webstack`
 
-| `access_hr_rfid_rfid_data_access_group_tree` | `model_hr_rfid_access_group_tree` | `hr_rfid.hr_rfid_view_rfid_data` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: read, update, all records (`access_hr_rfid_officer_webstack`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_manager_webstack`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_webstack_multi_company`)
 
-| `access_hr_rfid_officer_access_group_tree` | `model_hr_rfid_access_group_tree` | `hr_rfid.hr_rfid_group_officer` | ✓ |  |  |  |
+#### `hr.rfid.webstack.discovery`
 
-| `access_hr_rfid_manager_access_group_tree` | `model_hr_rfid_access_group_tree` | `hr_rfid.hr_rfid_group_manager` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_webstack_discovery`)
 
-| `access_hr_rfid_viewer_screen` | `model_hr_rfid_screen` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+#### `hr.rfid.webstack.discovery.row`
 
-| `access_hr_rfid_manager_screen` | `model_hr_rfid_screen` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_webstack_discovery_row`)
 
-| `access_hr_rfid_viewer_screen_message` | `model_hr_rfid_screen_message` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+#### `hr.rfid.webstack.manual.create`
 
-| `access_hr_rfid_viewer_barcode_scan` | `model_hr_rfid_barcode_scan` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_webstack_manual_create`)
 
-| `access_hr_rfid_erp_manager_barcode_scan` | `model_hr_rfid_barcode_scan` | `base.group_erp_manager` | ✓ |  |  | ✓ |
-
-| `access_hr_rfid_manager_barcode_exchange` | `model_hr_rfid_barcode_exchange` | `hr_rfid.hr_rfid_group_manager` | ✓ |  |  |  |
-
-| `access_hr_rfid_erp_manager_barcode_exchange` | `model_hr_rfid_barcode_exchange` | `base.group_erp_manager` | ✓ |  |  | ✓ |
-
-| `access_hr_rfid_viewer_barcode_validator` | `model_hr_rfid_barcode_validator` | `hr_rfid.hr_rfid_group_viewer` | ✓ |  |  |  |
-
-| `access_hr_rfid_manager_barcode_validator` | `model_hr_rfid_barcode_validator` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
-
-| `access_hr_rfid_erp_manager_barcode_validator` | `model_hr_rfid_barcode_validator` | `base.group_erp_manager` | ✓ | ✓ | ✓ | ✓ |
-
-| `access_hr_rfid_erp_manager_barcode_auth_fail` | `model_hr_rfid_barcode_auth_fail` | `base.group_erp_manager` | ✓ |  |  |  |
-
-
-### Record rules (ir.rule)
-
-- **`ir_rule_hr_rfid_card_multi_company`** on `model_hr_rfid_card` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_access_group_multi_company`** on `model_hr_rfid_access_group` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_access_group_tree_multi_company`** on `model_hr_rfid_access_group_tree` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_zone_multi_company`** on `model_hr_rfid_zone` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_workcode_multi_company`** on `model_hr_rfid_workcode` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids + [False])]`
-- **`ir_rule_hr_rfid_webstack_multi_company`** on `model_hr_rfid_webstack` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_controllers_multi_company`** on `model_hr_rfid_ctrl` - perms=`R`, groups=`global`, domain=`['|', ('webstack_id.company_id', 'in', company_ids), ('webstack_id.shared_company_ids', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_controllers_multi_company_write`** on `model_hr_rfid_ctrl` - perms=`WCD`, groups=`global`, domain=`[('webstack_id.company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_time_schedule_multi_company`** on `model_hr_rfid_time_schedule` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_door_multi_company`** on `model_hr_rfid_door` - perms=`R`, groups=`global`, domain=`['|', '|', ('company_id', 'in', company_ids + [False]), ('webstack_id.shared_company_ids', 'in', company_ids), ('reader_ids.barcode_webstack_id.shared_company_ids', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_door_multi_company_write`** on `model_hr_rfid_door` - perms=`WCD`, groups=`global`, domain=`[('company_id', 'in', company_ids + [False])]`
-- **`ir_rule_hr_rfid_reader_multi_company`** on `model_hr_rfid_reader` - perms=`R`, groups=`global`, domain=`[
-                '|', '|', '|', '|', '|', '|',
-                '&', ('controller_id', '=', False), ('barcode_webstack_id', '=', False),
-                ('webstack_id.company_id', '=', False),
-                ('webstack_id.company_id', 'in', company_ids),
-                ('webstack_id.shared_company_ids', 'in', company_ids),
-                ('barcode_webstack_id.company_id', '=', False),
-                ('barcode_webstack_id.company_id', 'in', company_ids),
-                ('barcode_webstack_id.shared_company_ids', 'in', company_ids)
-            ]`
-- **`ir_rule_hr_rfid_reader_multi_company_write`** on `model_hr_rfid_reader` - perms=`WCD`, groups=`global`, domain=`[
-                '|', '|', '|', '|',
-                '&', ('controller_id', '=', False), ('barcode_webstack_id', '=', False),
-                ('webstack_id.company_id', '=', False),
-                ('webstack_id.company_id', 'in', company_ids),
-                ('barcode_webstack_id.company_id', '=', False),
-                ('barcode_webstack_id.company_id', 'in', company_ids)
-            ]`
-- **`ir_rule_hr_rfid_alarm_line_multi_company`** on `model_hr_rfid_ctrl_alarm` - perms=`R`, groups=`global`, domain=`['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_alarm_line_multi_company_write`** on `model_hr_rfid_ctrl_alarm` - perms=`WCD`, groups=`global`, domain=`[('controller_id.webstack_id.company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_output_ts_multi_company`** on `model_hr_rfid_ctrl_output_ts` - perms=`R`, groups=`global`, domain=`['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_output_ts_multi_company_write`** on `model_hr_rfid_ctrl_output_ts` - perms=`WCD`, groups=`global`, domain=`[('controller_id.webstack_id.company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_input_mask_multi_company`** on `model_hr_rfid_ctrl_input_mask` - perms=`R`, groups=`global`, domain=`['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_input_mask_multi_company_write`** on `model_hr_rfid_ctrl_input_mask` - perms=`WCD`, groups=`global`, domain=`[('controller_id.webstack_id.company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_th_multi_company`** on `model_hr_rfid_ctrl_th` - perms=`R`, groups=`global`, domain=`['|', ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_th_multi_company_write`** on `model_hr_rfid_ctrl_th` - perms=`WCD`, groups=`global`, domain=`[('controller_id.webstack_id.company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_th_log_multi_company`** on `model_hr_rfid_ctrl_th_log` - perms=`R`, groups=`global`, domain=`['|', ('th_id.controller_id.webstack_id.company_id', 'in', company_ids), ('th_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_th_log_multi_company_write`** on `model_hr_rfid_ctrl_th_log` - perms=`WCD`, groups=`global`, domain=`[('th_id.controller_id.webstack_id.company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_event_user_multi_company`** on `model_hr_rfid_event_user` - perms=`R`, groups=`global`, domain=`[
-                '|', '|',
-                '|', ('employee_id.company_id', 'in', company_ids),
-                ('employee_id.company_id', '=', False),
-                ('contact_id.company_id', 'in', company_ids),
-                '&', ('employee_id', '=', False),
-                '&', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
-                '|', '|', '|', '|', '|', '|',
-                ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
-                ('reader_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids),
-                ('reader_id', '=', False),
-                '&', ('reader_id.controller_id', '=', False), ('reader_id.barcode_webstack_id', '=', False),
-                ('reader_id.controller_id.webstack_id.company_id', '=', False),
-                ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
-                ('reader_id.barcode_webstack_id.company_id', '=', False)
-            ]`
-- **`ir_rule_hr_rfid_event_user_multi_company_write`** on `model_hr_rfid_event_user` - perms=`WCD`, groups=`global`, domain=`[
-                '|', '|',
-                ('employee_id.company_id', 'in', company_ids),
-                ('contact_id.company_id', 'in', company_ids),
-                '&', ('employee_id', '=', False),
-                '&', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
-                '|', '|', '|', '|', '|',
-                ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
-                ('reader_id', '=', False),
-                '&', ('reader_id.controller_id', '=', False), ('reader_id.barcode_webstack_id', '=', False),
-                ('reader_id.controller_id.webstack_id.company_id', '=', False),
-                ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
-                ('reader_id.barcode_webstack_id.company_id', '=', False)
-            ]`
-- **`ir_rule_hr_rfid_event_system_multi_company`** on `model_hr_rfid_event_system` - perms=`R`, groups=`global`, domain=`[
-                '|', '|', '|', '|', '|',
-                '&', '&', ('controller_id', '=', False), ('webstack_id', '=', False),
-                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
-                '&', ('controller_id', '=', False),
-                '|', ('webstack_id.company_id', 'in', company_ids + [False]),
-                '&', ('webstack_id.shared_company_ids', 'in', company_ids),
-                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
-                ('controller_id.webstack_id.company_id', '=', False),
-                ('controller_id.webstack_id.company_id', 'in', company_ids),
-                ('controller_id.webstack_id.shared_company_ids', 'in', company_ids),
-                ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids)
-            ]`
-- **`ir_rule_hr_rfid_event_system_multi_company_write`** on `model_hr_rfid_event_system` - perms=`WCD`, groups=`global`, domain=`[
-                '|', '|', '|', '|',
-                '&', '&', ('controller_id', '=', False), ('webstack_id', '=', False),
-                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
-                '&', ('controller_id', '=', False),
-                ('webstack_id.company_id', 'in', company_ids + [False]),
-                ('controller_id.webstack_id.company_id', '=', False),
-                ('controller_id.webstack_id.company_id', 'in', company_ids),
-                ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids)
-            ]`
-- **`ir_rule_hr_rfid_command_multi_company`** on `model_hr_rfid_command` - perms=`RWCD`, groups=`global`, domain=`[('webstack_id.company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_alarm_groups_multi_company`** on `model_hr_rfid_ctrl_alarm_group` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_emergency_groups_multi_company`** on `model_hr_rfid_ctrl_emergency_group` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_card_door_rel_multi_company`** on `model_hr_rfid_card_door_rel` - perms=`R`, groups=`global`, domain=`['|', ('card_id.company_id', 'in', company_ids), '|', '|', ('door_id.company_id', 'in', company_ids + [False]), ('door_id.webstack_id.shared_company_ids', 'in', company_ids), ('door_id.reader_ids.barcode_webstack_id.shared_company_ids', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_card_door_rel_multi_company_write`** on `model_hr_rfid_card_door_rel` - perms=`WCD`, groups=`global`, domain=`['|', ('card_id.company_id', 'in', company_ids), ('door_id.company_id', 'in', company_ids + [False])]`
-- **`ir_rule_hr_rfid_access_group_door_rel_multi_company`** on `model_hr_rfid_access_group_door_rel` - perms=`R`, groups=`global`, domain=`['|', ('access_group_id.company_id', 'in', company_ids), '|', '|', ('door_id.company_id', 'in', company_ids + [False]), ('door_id.webstack_id.shared_company_ids', 'in', company_ids), ('door_id.reader_ids.barcode_webstack_id.shared_company_ids', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_access_group_door_rel_multi_company_write`** on `model_hr_rfid_access_group_door_rel` - perms=`WCD`, groups=`global`, domain=`['|', ('access_group_id.company_id', 'in', company_ids), ('door_id.company_id', 'in', company_ids + [False])]`
-- **`ir_rule_hr_rfid_barcode_exchange_multi_company`** on `model_hr_rfid_barcode_exchange` - perms=`RWCD`, groups=`global`, domain=`['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_barcode_scan_multi_company`** on `model_hr_rfid_barcode_scan` - perms=`R`, groups=`global`, domain=`[
-                '|', '|', '|',
-                ('card_id.company_id', 'in', company_ids),
-                ('employee_id.company_id', 'in', company_ids),
-                ('contact_id.company_id', 'in', company_ids),
-                '&', '&', '&',
-                '|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids),
-                ('card_id', '=', False),
-                ('employee_id', '=', False),
-                '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False)
-            ]`
-- **`ir_rule_hr_rfid_barcode_scan_multi_company_write`** on `model_hr_rfid_barcode_scan` - perms=`WCD`, groups=`global`, domain=`['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_screen_multi_company`** on `model_hr_rfid_screen` - perms=`RWCD`, groups=`global`, domain=`['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_screen_message_multi_company`** on `model_hr_rfid_screen_message` - perms=`RWCD`, groups=`global`, domain=`['|', ('screen_id.webstack_id.company_id', '=', False), ('screen_id.webstack_id.company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_barcode_validator_multi_company`** on `model_hr_rfid_barcode_validator` - perms=`R`, groups=`global`, domain=`[('company_id', 'in', company_ids + [False])]`
-- **`ir_rule_hr_rfid_barcode_validator_multi_company_write`** on `model_hr_rfid_barcode_validator` - perms=`WCD`, groups=`global`, domain=`[('company_id', 'in', company_ids + ([False] if user.has_group('base.group_system') else []))]`
-- **`hr_rfid_group_officer_department_cards_rule`** on `hr_rfid.model_hr_rfid_card` - perms=`RWCD`, groups=`hr_rfid_view_own_department`, domain=`[('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]`
-- **`hr_rfid_view_own_department_employees_rule`** on `hr.model_hr_employee` - perms=`RWCD`, groups=`hr_view_own_department`, domain=`[('department_id', 'in', user.employee_ids.department_id.ids)]`
-- **`hr_rfid_view_own_department_department_rule`** on `hr.model_hr_department` - perms=`RWCD`, groups=`hr_view_own_department`, domain=`[('id', 'in', user.employee_ids.department_id.ids)]`
-- **`hr_rfid_group_view_own_department_events_rule`** on `hr_rfid.model_hr_rfid_event_user` - perms=`RWCD`, groups=`hr_rfid_view_own_department`, domain=`[('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]`
-- **`hr_rfid_group_view_own_department_scans_rule`** on `hr_rfid.model_hr_rfid_barcode_scan` - perms=`RWCD`, groups=`hr_rfid_view_own_department`, domain=`[('employee_id', '!=', False), ('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]`
+#### `hr.rfid.webstack.replace.wiz`
+
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_webstack_replace_wiz`)
+
+#### `hr.rfid.workcode`
+
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: read, update, all records (`access_hr_rfid_officer_workcode`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_manager_workcode`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids + [False])]` (`ir_rule_hr_rfid_workcode_multi_company`)
+
+#### `hr.rfid.zone`
+
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: read, all records (`access_hr_rfid_officer_zone`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_manager_zone`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_zone_multi_company`)
+
+#### `hr.rfid.zone.doors.wiz`
+
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_zone_doors_wiz`)
+
+#### `hr.rfid.notification`
+
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: read, all records (`access_hr_rfid_notification_officer`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_notification_manager`)
+
+#### `res.partner.mass.wiz`
+
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: create, read, update, delete, all records (`access_res_partner_mass_wiz_officer`)
+
+#### `hr.rfid.ws.dedup`
+
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: read, all records (`access_hr_rfid_ws_dedup_manager`)
+
+#### `hr.rfid.access.group.tree`
+
+- **Grant** to `hr_rfid.hr_rfid_view_rfid_data`: read, all records (`access_hr_rfid_rfid_data_access_group_tree`)
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: read, all records (`access_hr_rfid_officer_access_group_tree`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_access_group_tree_multi_company`)
+
+#### `hr.rfid.screen`
+
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_viewer_screen`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: read, update, all records (`access_hr_rfid_manager_screen`)
+- **Restriction** for everyone: create, read, update, delete, condition `['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_screen_multi_company`)
+
+#### `hr.rfid.screen.message`
+
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_viewer_screen_message`)
+- **Restriction** for everyone: create, read, update, delete, condition `['|', ('screen_id.webstack_id.company_id', '=', False), ('screen_id.webstack_id.company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_screen_message_multi_company`)
+
+#### `hr.rfid.barcode.exchange`
+
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: read, all records (`access_hr_rfid_manager_barcode_exchange`)
+- **Grant** to `base.group_erp_manager`: read, delete, all records (`access_hr_rfid_erp_manager_barcode_exchange`)
+- **Restriction** for everyone: create, read, update, delete, condition `['|', ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_barcode_exchange_multi_company`)
+
+#### `hr.rfid.barcode.validator`
+
+- **Grant** to `hr_rfid.hr_rfid_group_viewer`: read, all records (`access_hr_rfid_viewer_barcode_validator`)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_manager_barcode_validator`)
+- **Grant** to `base.group_erp_manager`: create, read, update, delete, all records (`access_hr_rfid_erp_manager_barcode_validator`)
+- **Restriction** for everyone: read, condition `[('company_id', 'in', company_ids + [False])]` (`ir_rule_hr_rfid_barcode_validator_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `[('company_id', 'in', company_ids + ([False] if user.has_group('base.group_system') else []))]` (`ir_rule_hr_rfid_barcode_validator_multi_company_write`)
+
+#### `hr.rfid.barcode.auth.fail`
+
+- **Grant** to `base.group_erp_manager`: read, all records (`access_hr_rfid_erp_manager_barcode_auth_fail`)
+
 
 
 ## Data & Automation <a id='data'></a>
@@ -4212,19 +4211,19 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Need to review and delete this
 
-**TODO** in `models/hr_rfid_access_group.py:483`
+**TODO** in `models/hr_rfid_access_group.py:481`
 
 > Need to review and delete this
 
 #### TODO: Why this is here?!
 
-**TODO** in `models/hr_rfid_command.py:783`
+**TODO** in `models/hr_rfid_command.py:784`
 
 > Why this is here?!
 
 #### TODO: Check if result is usless and delete command as previos function
 
-**TODO** in `models/hr_rfid_ctrl.py:2853`
+**TODO** in `models/hr_rfid_ctrl.py:2865`
 
 > Check if result is usless and delete command as previos function
 
@@ -4236,7 +4235,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: Store command in model as in execution
 
-**TODO** in `models/hr_rfid_webstack.py:1281`
+**TODO** in `models/hr_rfid_webstack.py:1299`
 
 > Store command in model as in execution
 
@@ -4294,7 +4293,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 > remove buttons and move actions
 
-### From `git_log` (29)
+### From `git_log` (34)
 
 #### Fix: fix(hr_rfid): green the vending + tour tests broken by three prior ...
 
@@ -4400,6 +4399,6 @@ Commit `57aba8363e` (2026-03-19): [MIG] all: Migrate hardware routes to Odoo 19 
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid`
-- Source digest: `sha256:68a36414c766b55aba3963446ec6e8c1ca27102bf09a1ae640db35195e5146bc`
-- Generated at: `2027-01-01T17:34:17+00:00`
+- Source digest: `sha256:5466478ff58c7cb7c3e92105a6d9a95fadbbaa14c4dee4cdff23115f26fcd852`
+- Generated at: `2027-01-01T23:06:55+00:00`
 - Generator: `polimex_module_knowledge`

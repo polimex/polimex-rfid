@@ -1,8 +1,8 @@
 import calendar
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
-import pytz
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
@@ -74,15 +74,15 @@ class ReportForm76(models.AbstractModel):
 
         # Flush ORM cache to ensure DB consistency
         self.env['hr.employee'].flush_model(['name', 'active', 'corporate_internal_number'])
-        self.env['hr.leave'].flush_model(['employee_id', 'request_date_from', 'request_date_to', 'date_from', 'date_to', 'state', 'holiday_status_id'])
-        self.env['hr.leave.type'].flush_model()
+        self.env['hr.leave'].flush_model(['employee_id', 'request_date_from', 'request_date_to', 'date_from', 'date_to', 'state', 'work_entry_type_id'])
+        self.env['hr.work.entry.type'].flush_model()
 
         # The Bulgarian time-off catalog (l10n_bg_hr_holidays) carries its own
         # form 76 letter on the same time-off type; the one HR filled in there
         # is the type's letter, ours (always set, 'NA' by default) otherwise.
         code_sql = (
             "COALESCE(NULLIF(lt.l10n_bg_form76_code, ''), lt.form76_code)"
-            if 'l10n_bg_form76_code' in self.env['hr.leave.type']._fields
+            if 'l10n_bg_form76_code' in self.env['hr.work.entry.type']._fields
             else "lt.form76_code"
         )
 
@@ -126,7 +126,7 @@ class ReportForm76(models.AbstractModel):
                                       AND COALESCE(lv.request_date_to, lv.date_to::date)
                 AND emp.id = lv.employee_id
                 AND lv.state = 'validate'
-            LEFT JOIN hr_leave_type lt ON lv.holiday_status_id = lt.id
+            LEFT JOIN hr_work_entry_type lt ON lv.work_entry_type_id = lt.id
             WHERE emp.id IN %s
             GROUP BY emp.id, emp.corporate_internal_number, emp.name
             ORDER BY emp.id
@@ -162,19 +162,19 @@ class ReportForm76(models.AbstractModel):
         # The days are read in the person's own zone (hr.employee._local_tz,
         # the one the daily figures in the same report are filed under).
         for zone, emps in employees.grouped(lambda emp: emp._local_tz()).items():
-            tz = pytz.timezone(zone)
-            start_dt = tz.localize(datetime.combine(date_from, time.min))
-            end_dt = tz.localize(datetime.combine(date_to, time.max))
+            tz = ZoneInfo(zone)
+            start_dt = datetime.combine(date_from, time.min, tzinfo=tz)
+            end_dt = datetime.combine(date_to, time.max, tzinfo=tz)
             validity = emps.resource_id.sudo()._get_calendars_validity_within_period(start_dt, end_dt)
 
-            # A contract version without a schedule (fully flexible) has no
-            # days off of its own; the sheet reads them from the company's
-            # schedule, as core does for a resource without one
-            # (resource.resource._get_calendars_validity_within_period).
+            # A contract version on a schedule that says nothing (fully
+            # flexible: no hours a day, none a week) has no days off of its
+            # own; the sheet reads them from the company's schedule.
             periods_per_schedule = defaultdict(list)
             for emp in emps:
                 for version_schedule, periods in validity[emp.resource_id.id].items():
-                    schedule = version_schedule or emp.company_id.resource_calendar_id
+                    schedule = (emp.company_id.resource_calendar_id
+                                if version_schedule._is_fully_flexible() else version_schedule)
                     periods_per_schedule[schedule].append((emp, periods))
 
             for schedule, emp_periods in periods_per_schedule.items():
@@ -182,20 +182,21 @@ class ReportForm76(models.AbstractModel):
                 # Public holidays are read per person, so a holiday of another
                 # company stays out (PUBLIC_HOLIDAYS).
                 schedule_resources = self.env['hr.employee'].concat(
-                    *(emp for emp, _periods in emp_periods)).resource_id
-                # The hours are the schedule's own: asked for a person without
-                # one, core answers with a single stretch over the whole month
-                # and every day but the first would read as a day off.
-                attendance_intervals = schedule._attendance_intervals_batch(start_dt, end_dt, tz=tz)[False]
+                    emp for emp, _periods in emp_periods).resource_id
+                # The hours are the schedule's own: asked for a person whose
+                # schedule says nothing, core answers with a single stretch
+                # over the whole month and every day but the first would read
+                # as a day off.
+                attendance_intervals = schedule._attendance_intervals_batch(start_dt, end_dt)[False]
                 public_holidays = schedule._leave_intervals_batch(
-                    start_dt, end_dt, resources=schedule_resources, domain=PUBLIC_HOLIDAYS)
+                    start_dt, end_dt, resources_per_tz={tz: schedule_resources}, domain=PUBLIC_HOLIDAYS)
                 for emp, periods in emp_periods:
                     day_map = result[emp.id]
                     for valid_from, valid_to, _meta in periods:
                         for current in _month_days(valid_from.astimezone(tz).date(),
                                                    valid_to.astimezone(tz).date()):
-                            day_start = tz.localize(datetime.combine(current, time.min))
-                            day_end = tz.localize(datetime.combine(current, time.max))
+                            day_start = datetime.combine(current, time.min, tzinfo=tz)
+                            day_end = datetime.combine(current, time.max, tzinfo=tz)
                             has_global_leave = any(
                                 s <= day_end and e >= day_start
                                 for s, e, _meta in public_holidays[emp.resource_id.id])
@@ -217,11 +218,11 @@ class ReportForm76(models.AbstractModel):
         Only a day that is over for the person, at their own midnight: the
         daily figures say "absent" from the same moment
         (hr.employee.update_extra_attendance_data), and core looks for the
-        absent a day later too (hr_attendance.py:642, _cron_absence_detection).
-        And never on a flexible schedule or with none, where no day has hours
-        of its own to miss: core leaves those people out (hr_attendance.py:675).
+        absent a day later too (hr.attendance._cron_absence_detection).
+        And never on a schedule without fixed hours, where no day has hours
+        of its own to miss: core leaves those people out there.
         """
-        return day < employee._local_day(fields.Datetime.now()) and not employee._get_version(day).is_flexible
+        return day < employee._local_day(fields.Datetime.now()) and not employee._get_version(day)._is_flexible()
 
     def _get_part_day_leave_hours(self, employee_ids, date_from, date_to):
         """{(employee id, day): hours} of approved time off that covers only
@@ -242,19 +243,22 @@ class ReportForm76(models.AbstractModel):
         leaves = self.env['hr.leave'].sudo().search([
             ('employee_id', 'in', employee_ids), ('state', '=', 'validate'),
             ('date_from', '<=', month_end), ('date_to', '>=', month_start),
-            '|', ('request_unit_half', '=', True), ('request_unit_hours', '=', True),
+            # Time off of several days that begins after lunch reads "Full
+            # Day" too, so what the type allows is asked as well.
+            '|', ('request_duration', '!=', 'full'),
+                 ('work_entry_type_id.request_unit', '!=', 'day'),
         ])
         for leave in leaves:
             employee = leave.employee_id.with_context(compute_leaves=False)
-            schedule = leave.resource_calendar_id or employee.resource_calendar_id or employee.company_id.resource_calendar_id
-            tz = pytz.timezone(employee._local_tz())
+            schedule = leave.resource_calendar_id or employee.resource_calendar_id
+            tz = ZoneInfo(employee._local_tz())
             leave_hours = employee._list_work_time_per_day(
                 leave.date_from, leave.date_to, calendar=schedule)[employee.id]
             if not leave_hours:
                 continue
             day_hours = dict(employee._list_work_time_per_day(
-                tz.localize(datetime.combine(leave_hours[0][0], time.min)),
-                tz.localize(datetime.combine(leave_hours[-1][0], time.max)),
+                datetime.combine(leave_hours[0][0], time.min, tzinfo=tz),
+                datetime.combine(leave_hours[-1][0], time.max, tzinfo=tz),
                 calendar=schedule)[employee.id])
             for day, hours in leave_hours:
                 if date_from <= day <= date_to and float_compare(

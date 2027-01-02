@@ -91,7 +91,7 @@
                         <div class="oe_button_box" name="button_box">
                             <button string="Add Card" name="%(hr_rfid_sys_ev_wiz_action)d"
                                     id="hr_rfid_sys_ev_add_card_btn" type="action" class="oe_stat_button"
-                                    icon="fa-plus-square"
+                                    icon="add_box" icon_class="oi-filled"
                                     invisible="not is_card_event"/>
                         </div>
                         <div class="oe_title">
@@ -194,7 +194,7 @@
                                 context="{'group_by':'event_action'}"/>
                     </group>
                     <searchpanel>
-                        <field name="event_action" string="Event Type" icon="fa-info-circle" color="#875A7B"/>
+                        <field name="event_action" string="Event Type" icon="info" icon_class="oi-filled" color="#875A7B"/>
                     </searchpanel>
                 </search>
             </field>

@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'RFID Odoo Data Import',
-    'version': '19.0.3.1.28',
+    'version': '20.0.3.1.28',
     'category': 'HR',
-    'summary': 'Import RFID access control data from older Odoo instances (v14-v18)',
+    'summary': 'Import RFID access control data from older Odoo instances (v14-v19)',
     'author': 'Polimex Dev Team',
     'license': 'AGPL-3',
 
@@ -12,10 +12,11 @@
     'depends': ['hr_rfid'],
 
     'data': [
-        'security/ir.model.access.csv',
         'data/ir_cron.xml',
         'views/import_wizard_views.xml',
         'views/import_run_views.xml',
+
+        'security/ir.access.csv',
     ],
 
     'demo': [

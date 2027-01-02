@@ -1,5 +1,4 @@
 # models/company_logo_grf.py  – Polimex Dev Team
-import base64
 import io
 import textwrap
 from PIL import Image
@@ -28,7 +27,7 @@ class Company(models.Model):
             return ""
 
         # 1) Decode and convert to 1-bit monochrome (required by ZPL)
-        img = Image.open(io.BytesIO(base64.b64decode(self.logo)))
+        img = Image.open(io.BytesIO(self.logo.content))
         img = img.convert("1")          # Floyd–Steinberg dithering
 
         width, height = img.size

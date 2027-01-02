@@ -2,6 +2,8 @@ import json
 
 from odoo import api, fields, models
 
+from odoo.addons.hr_rfid.models.cut_char import CutChar
+
 
 class HwImportPerson(models.Model):
     _name = "hr.rfid.hw.import.person"
@@ -54,7 +56,7 @@ class HwImportPerson(models.Model):
         store=True,
         help="How many cards this person has.",
     )
-    pin = fields.Char(
+    pin = CutChar(
         string="PIN",
         size=4,
         help="PIN code taken from the cards, when they agree on one.",

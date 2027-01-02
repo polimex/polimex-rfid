@@ -1,6 +1,7 @@
 from odoo import fields, models, api, exceptions, _, SUPERUSER_ID
 from odoo.addons.hr_rfid.controllers import polimex
 from .command_right_mixin import RIGHT_ARM_DISARM, RIGHT_EMERGENCY, RIGHT_OPEN_CLOSE
+from .cut_char import CutChar
 
 import json
 import logging
@@ -187,14 +188,14 @@ class HrRfidController(models.Model):
         help='Hardware model of the controller. Different models support different features: door access control, alarm systems, relay control, temperature monitoring, turnstiles, or vending machines.',
     )
 
-    serial_number = fields.Char(
+    serial_number = CutChar(
         string='Serial',
         help='Factory-assigned unique serial number. This 4-character code is used for hardware identification and warranty tracking.',
         size=4,
         tracking=True,
     )
 
-    sw_version = fields.Char(
+    sw_version = CutChar(
         string='Version',
         help='Firmware version running on the controller. Format: X.YZ where X is major version, Y is minor version, Z is patch. Higher versions may support additional features.',
         size=3,
@@ -1062,6 +1063,14 @@ class HrRfidController(models.Model):
             self._update_output_state(output, state)
         return command
 
+    def siren_off(self):
+        self._check_command_right(RIGHT_ARM_DISARM)
+        return self.sudo()._switch_the_sirens(0)
+
+    def siren_on(self):
+        self._check_command_right(RIGHT_ARM_DISARM)
+        return self.sudo()._switch_the_sirens(1)
+
     def _switch_the_sirens(self, state):
         """The same for a person at a button, who is told how it went."""
         Door = self.env['hr.rfid.door']
@@ -1069,14 +1078,17 @@ class HrRfidController(models.Model):
         said = Door._what_failed(given) + Door._what_waits(given)
         if said:
             unsure = any(Door._may_have_moved(command) for _name, command in given if command)
-            return self.balloon_warning_sticky(
+            balloon = self.balloon_warning_sticky(
                 title=self.env._('Check the sirens: some may not be switched') if unsure
                 else self.env._('Some sirens are not switched'),
                 message=' '.join(filter(None, said)))
-        return self.balloon_success(
-            title=self.env._('Siren Control'),
-            message=self.env._('Siren turned On successful') if state else self.env._('Siren turned Off successful'),
-        )
+        else:
+            balloon = self.balloon_success(
+                title=self.env._('Siren Control'),
+                message=self.env._('Siren turned On successful') if state
+                else self.env._('Siren turned Off successful'),
+            )
+        return self._and_show_the_new_state(balloon)
 
     @api.depends('hw_version')
     def _compute_default_io_table(self):

@@ -10,11 +10,12 @@
     'license': 'AGPL-3',
 
     'category': "Generic Modules/Property Management System",
-    'version': '19.0.0.1.8',
+    'version': '20.0.0.1.8',
 
     'depends': ['hr_rfid', 'portal'],
 
     'data': [
+        'data/portal_entry_data.xml',
         'views/hr_rfid_card.xml',
         'views/hr_rfid_portal.xml',
     ],

@@ -134,6 +134,58 @@ class TestWhoMayChangeABalance(TransactionCase):
             seen = as_head.search([("id", "in", records.ids)])
             self.assertEqual(seen.with_user(self.env.user), shown, records._name)
 
+    def test_who_sees_only_their_department_sees_no_more_with_a_wider_right(self):
+        """Being a customer or an operator as well opens no other department.
+
+        An operator sees every sale, as the machines are theirs, and still only
+        the balances of their own department.
+        """
+        own, far = self.env["hr.department"].create(
+            [{"name": "Vend Near"}, {"name": "Vend Far"}]
+        )
+        self.own.department_id = own
+        self.other.department_id = far
+        far_sale = self.sale.copy({"employee_id": self.other.id})
+        lines = self._line(self.own) | self._line(self.other)
+        sales = self.sale | far_sale
+        for group, sales_seen in (("customer", self.sale), ("operator", sales)):
+            keeper = new_test_user(
+                self.env,
+                login=f"vend_keeper_{group}",
+                groups=f"base.group_user,hr_rfid_vending.group_{group},"
+                "hr_rfid.hr_rfid_view_own_department",
+            )
+            self.env["hr.employee"].create(
+                {"name": "Keeper", "user_id": keeper.id, "department_id": own.id}
+            )
+            for records, seen in ((lines, self._line(self.own)), (sales, sales_seen)):
+                with self.subTest(group=group, model=records._name):
+                    found = records.with_user(keeper).search(
+                        [("id", "in", records.ids)]
+                    )
+                    self.assertEqual(set(found.ids), set(seen.ids))
+            far_line = self._line(self.other).with_user(keeper)
+            self.assertFalse(far_line.has_access("read"))
+            self.assertFalse(far_line.has_access("unlink"))
+            self.assertEqual(
+                self._line(self.own).with_user(keeper).has_access("unlink"),
+                group == "operator",
+            )
+
+    def test_who_has_no_department_sees_nothing_and_no_error(self):
+        """Somebody of the office without an employee card of their own."""
+        keeper = new_test_user(
+            self.env,
+            login="vend_nowhere",
+            groups="base.group_user,hr_rfid_vending.group_customer,"
+            "hr_rfid.hr_rfid_view_own_department",
+        )
+        for records in (self._line(self.own), self.sale):
+            with self.subTest(model=records._name):
+                self.assertFalse(
+                    records.with_user(keeper).search([("id", "in", records.ids)])
+                )
+
     def _line(self, employee):
         return self.env["hr.rfid.vending.balance.history"].search(
             [("employee_id", "=", employee.id)], limit=1

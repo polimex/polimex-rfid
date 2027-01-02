@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_rfid_pms_base_room_user,rfid_pms_base.room,rfid_pms_base.room,rfid_pms_base.group_card_user,r,
+access_rfid_pms_base_room_manager,rfid_pms_base.room,rfid_pms_base.room,rfid_pms_base.group_card_manager,crud,
+access_rfid_pms_base_card_encode_wiz,access_rfid_pms_base_card_encode_wiz,rfid_pms_base.card_encode_wiz,base.group_user,crud,
+access_rfid_pms_base_hr_rfid_command,hr.rfid.card_user.command,hr.rfid.command,rfid_pms_base.group_card_user,ru,
+access_rfid_pms_base_hr_rfid_access_group_door_rel,hr.rfid.card_user.access.group.door.rel,hr.rfid.access.group.door.rel,rfid_pms_base.group_card_user,crud,
+access_rfid_pms_base_room_move_wiz,access_rfid_pms_base_room_move_wiz,rfid_pms_base.room_move_wiz,base.group_user,crud,

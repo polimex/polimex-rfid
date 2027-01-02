@@ -162,7 +162,7 @@ class TestAVoteIsSeenByItsCompany(TransactionCase):
         for model in self.env["ir.model"].search([("model", "=like", "voting.%")]):
             with self.subTest(model=model.model):
                 self.assertTrue(
-                    self.env["ir.rule"].search_count(
-                        [("model_id", "=", model.id), ("global", "=", True)]
+                    self.env["ir.access"].search_count(
+                        [("model_id", "=", model.id), ("group_id", "=", False)]
                     )
                 )

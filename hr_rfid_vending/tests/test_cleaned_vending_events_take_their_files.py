@@ -146,10 +146,11 @@ class TestCleanedVendingEventsTakeTheirFiles(TransactionCase):
                 "event_action": "1",
             }
         )
-        # The two tables count by themselves: give the passage the sale's number.
-        self.env.flush_all()
-        self.env.cr.execute("SELECT 1 FROM hr_rfid_event_user WHERE id = %s", [sale.id])
-        if not self.env.cr.fetchone():
+        # The two tables count by themselves: give the passage the sale's number,
+        # which a passage of the database itself may have by now.
+        if passage.id != sale.id:
+            self.env["hr.rfid.event.user"].browse(sale.id).exists().unlink()
+            self.env.flush_all()
             self.env.cr.execute(
                 "UPDATE hr_rfid_event_user SET id = %s WHERE id = %s",
                 [sale.id, passage.id],

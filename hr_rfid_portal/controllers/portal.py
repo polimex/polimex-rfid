@@ -6,7 +6,8 @@ from werkzeug.exceptions import NotFound
 
 from odoo import http, _
 from odoo.exceptions import AccessError, MissingError
-from odoo.http import request, content_disposition
+from odoo.http import request
+from odoo.http.stream import content_disposition
 from odoo.addons.portal.controllers.portal import CustomerPortal, pager as portal_pager
 
 
@@ -21,22 +22,18 @@ class RFIDCustomerPortal(CustomerPortal):
             return [('employee_id', '=', partner.employee_ids[0].id)]
         return [('contact_id', '=', partner.id)]
 
-    def _prepare_home_portal_values(self, counters):
-        values = super()._prepare_home_portal_values(counters)
-        if 'barcode_count' in counters:
-            values['barcode_count'] = request.env['hr.rfid.card'].sudo().search_count([
-                ('card_type', '=', request.env.ref('hr_rfid.hr_rfid_card_type_barcode').id),
+    def _prepare_portal_counter_values(self, counter):
+        # sudo, as the pages behind the tiles: the visitor has no right of their
+        # own to the cards and the events, the domain keeps them to theirs.
+        if counter in ('barcode_count', 'card_count'):
+            barcode = request.env.ref('hr_rfid.hr_rfid_card_type_barcode')
+            return 'hr.rfid.card', [
+                ('card_type', '=' if counter == 'barcode_count' else '!=', barcode.id),
                 *self._rfid_own_domain(),
-            ])
-        if 'card_count' in counters:
-            values['card_count'] = request.env['hr.rfid.card'].sudo().search_count([
-                ('card_type', '!=', request.env.ref('hr_rfid.hr_rfid_card_type_barcode').id),
-                *self._rfid_own_domain(),
-            ])
-        if 'event_count' in counters:
-            values['event_count'] = request.env['hr.rfid.event.user'].sudo().search_count(
-                self._rfid_own_domain())
-        return values
+            ], 'sudo'
+        if counter == 'event_count':
+            return 'hr.rfid.event.user', self._rfid_own_domain(), 'sudo'
+        return super()._prepare_portal_counter_values(counter)
 
     def _card_get_page_view_values(self, card, access_token, **kwargs):
         try:
@@ -81,13 +78,13 @@ class RFIDCustomerPortal(CustomerPortal):
         user = request.env.user
         if user._is_public() or not user.tz:
             # A guest has no clock of their own here: the badge is read by the
-            # one of its holder, then of the working hours of the company, then
-            # of the company's own contact.
+            # one of its holder, then of the company, then of the company's
+            # own contact.
             owner = card_sudo.get_owner()
             company = card_sudo.company_id
             tz = (
                 (owner and owner.tz)
-                or company.resource_calendar_id.tz
+                or company.tz
                 or company.partner_id.tz
             )
             if tz:

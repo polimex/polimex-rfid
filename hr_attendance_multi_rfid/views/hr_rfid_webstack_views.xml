@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 
 <odoo>
-    <data>
 
         <record id="hr_rfid_view_user_ev_form_inherit_hr_attendance_multi_rfid" model="ir.ui.view">
             <field name="name">hr.rfid.ev.usr.hr.attendance.multi.rfid.ev.usr.in.or.out.form</field>
@@ -11,7 +10,7 @@
                 <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
                     <button name="button_show_employee_att_events"
                             string="Emlpoyee's Attendance"
-                            class="oe_stat_button" icon="fa-table"
+                            class="oe_stat_button" icon="table_chart"
                             invisible="not employee_id"
                             type="object"/>
 
@@ -62,7 +61,7 @@
                 <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
                     <button name="attendance_for_current_zone"
                             type="object"
-                            class="oe_stat_button" icon="fa-list"
+                            class="oe_stat_button" icon="format_list_bulleted"
                             invisible="not attendance">
                         <field name="employee_count" widget="statinfo" string="Attendance"/>
                     </button>
@@ -89,14 +88,13 @@
             <field name="inherit_id" ref="hr_rfid.hr_rfid_user_ev_view_search"/>
             <field name="arch" type="xml">
                 <xpath expr="/search/searchpanel" position="inside">
-                    <field name="in_or_out" string="Attendance" icon="fa-info-circle" color="#875A7B"/>
+                    <field name="in_or_out" string="Attendance" icon="info" icon_class="oi-filled" color="#875A7B"/>
                     <!-- One click answers the question three customers wrote
                          in with: which passages were not counted, and why. -->
                     <field name="no_attendance_reason" string="Why Not Counted"
-                           icon="fa-question-circle" color="#875A7B"/>
+                           icon="help" icon_class="oi-filled" color="#875A7B"/>
                 </xpath>
             </field>
         </record>
 
-    </data>
 </odoo>

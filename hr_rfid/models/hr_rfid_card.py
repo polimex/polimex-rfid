@@ -8,6 +8,7 @@ import secrets
 import re
 import logging
 
+from .cut_char import CutChar
 from .each_by_itself import each_by_itself
 
 _logger = logging.getLogger(__name__)
@@ -21,7 +22,7 @@ class OwnerType(Enum):
 class HrRfidCard(models.Model):
     _name = 'hr.rfid.card'
     _description = 'Card'
-    _rec_names_search = ['number', 'card_reference', 'employee_id', 'contact_id']
+    _rec_names_search = ('number', 'card_reference', 'employee_id', 'contact_id')
     # The AI connector may find cards by their number, reference or owner.
     _mcp_search_by_name = True
     _inherit = ['mail.thread']
@@ -37,7 +38,7 @@ class HrRfidCard(models.Model):
         compute='_compute_internal_number',
         help='Internal representation of the card number used by the system. This is automatically calculated based on the card input type.'
     )
-    number = fields.Char(
+    number = CutChar(
         string='Card Number',
         required=True,
         size=10,
@@ -88,7 +89,6 @@ class HrRfidCard(models.Model):
         string='Card Owner (Partner)',
         default=lambda self: self.env.context.get('default_contact_id', None),
         tracking=True,
-        domain=[('is_company', '=', False)],
         help='The external contact (visitor, contractor, supplier) who owns this card. Each card must have either an employee or a contact as owner, but not both. The card will inherit access rights from the contact\'s access groups.',
     )
 

@@ -19,10 +19,10 @@ msgstr ""
 #. module: hr_rfid_portal
 #: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_barcode_table
 msgid ""
-"<i class=\"fa fa-download\"/>\n"
+"<i class=\"oi\" data-icon=\"download\"/>\n"
 "                                Download"
 msgstr ""
-"<i class=\"fa fa-download\"/>\n"
+"<i class=\"oi\" data-icon=\"download\"/>\n"
 "                                Изтегли"
 
 #. module: hr_rfid_portal
@@ -72,7 +72,7 @@ msgid "Download"
 msgstr "Изтегли"
 
 #. module: hr_rfid_portal
-#: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
+#: model:portal.entry,name:hr_rfid_portal.portal_entry_events
 msgid "Events"
 msgstr "Събития"
 
@@ -133,12 +133,12 @@ msgid "Report Action"
 msgstr "Действие за отчет"
 
 #. module: hr_rfid_portal
-#: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
+#: model:portal.entry,description:hr_rfid_portal.portal_entry_events
 msgid "Review all Events generated from you"
 msgstr "Преглед на всички събития, генерирани от вас"
 
 #. module: hr_rfid_portal
-#: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
+#: model:portal.entry,description:hr_rfid_portal.portal_entry_webcards
 msgid "Review all WebCards related to you"
 msgstr "Преглед на всички уебкарти, свързани с вас"
 
@@ -198,7 +198,7 @@ msgid "Web Cards"
 msgstr "Уеб карти"
 
 #. module: hr_rfid_portal
-#: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
+#: model:portal.entry,name:hr_rfid_portal.portal_entry_webcards
 msgid "WebCards"
 msgstr "Уебкарти"
 
@@ -224,7 +224,7 @@ msgstr "Не можете да %s %s полета в картата."
 msgid "You have not write access of %s field."
 msgstr "Нямате право на запис за поле %s."
 
-#. module: base
+#. module: hr_rfid_portal
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_portal
 msgid "RFID Portal Access"
 msgstr "Портал за RFID достъп"

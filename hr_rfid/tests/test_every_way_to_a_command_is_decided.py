@@ -16,8 +16,7 @@ import inspect
 from pathlib import Path
 
 from odoo.exceptions import AccessError
-from odoo.models import BaseModel
-from odoo.service.model import get_public_method
+from odoo.models import BaseModel, get_public_method
 from odoo.tests.common import TransactionCase, tagged
 
 RIGHT = "asks for the right to open, to arm or to switch the emergency"
@@ -35,6 +34,8 @@ DECIDED = {
     ("hr.rfid.ctrl", "read_input_masks_cmd"): READS,
     ("hr.rfid.ctrl", "read_io_table_cmd"): READS,
     ("hr.rfid.ctrl", "read_status"): READS,
+    ("hr.rfid.ctrl", "siren_off"): RIGHT,
+    ("hr.rfid.ctrl", "siren_on"): RIGHT,
     ("hr.rfid.ctrl.alarm", "arm"): RIGHT,
     ("hr.rfid.ctrl.alarm", "disarm"): RIGHT,
     ("hr.rfid.ctrl.alarm", "siren_off"): RIGHT,

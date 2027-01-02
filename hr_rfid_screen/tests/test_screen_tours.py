@@ -59,7 +59,10 @@ class TestTheScreensOnAComputer(AnsweredCase):
         self.assertEqual(self.text_for(), PARCEL)
 
     def test_the_officer_leaves_a_note_for_a_contact(self):
-        visitor = self.env["res.partner"].create({"name": "Visiting Person"})
+        # Works for themselves: a VAT number does not make them a company.
+        visitor = self.env["res.partner"].create(
+            {"name": "Visiting Person", "vat": "BE0477472701"}
+        )
         self.walk(
             "officer",
             "hr_rfid_screen_note_for_a_contact_tour",

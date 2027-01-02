@@ -28,7 +28,7 @@ class TestSiteChartTour(HttpCase):
 
     def test_site_chart_navigation_tour(self):
         self.start_tour(
-            "/odoo",
+            "/odoo/action-hr_rfid_site_manager.hr_rfid_site_action",
             "hr_rfid_site_chart_navigation_tour",
             login="admin",
         )

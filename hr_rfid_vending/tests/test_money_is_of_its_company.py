@@ -78,7 +78,7 @@ class TestMoneyIsOfItsCompany(TransactionCase):
         )
 
     def _refused(self, action):
-        with mute_logger("odoo.addons.base.models.ir_rule"):
+        with mute_logger("odoo.addons.base.models.ir_access"):
             with self.assertRaises(AccessError), self.env.cr.savepoint():
                 action()
 

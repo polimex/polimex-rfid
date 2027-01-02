@@ -22,7 +22,7 @@ CYRILLIC_TO_LATIN = {cyrillic: latin for latin, cyrillic in LATIN_TO_CYRILLIC.it
 def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     leave_types = (
-        env["hr.leave.type"]
+        env["hr.work.entry.type"]
         .with_context(active_test=False)
         .search([("form76_code", "!=", False)])
     )

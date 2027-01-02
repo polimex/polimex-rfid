@@ -8,17 +8,21 @@ hr.leave guards its lifecycle hard - state machines, double validation, mail
 to approvers. Migrated absences are HISTORY: they were already approved on
 the other system, so they enter through core's own import path -
 ``leave_fast_create`` + ``leave_skip_state_check``
-(odoo/addons/hr_holidays/models/hr_leave.py:765,:890) - which core itself
+(odoo/addons/hr_holidays/models/hr_leave.py, create and
+_check_approval_update) - which core itself
 uses to create leaves without replaying the approval theatre. No mail, no
 activities, and hr_rfid_leave_block's card snapshot stays quiet: it reacts to
 the validate ACTION, which history never fires again.
 """
 import logging
 import time
+from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
 
+from odoo import fields
 from odoo.exceptions import UserError
 
-from .base_importer import IMPORT_CONTEXT, NAMED_PEOPLE, REFUSALS
+from .base_importer import IMPORT_CONTEXT, NAMED_PEOPLE, REFUSALS, model_here
 from .phase import PhaseImporter
 
 _logger = logging.getLogger(__name__)
@@ -75,11 +79,19 @@ NEEDS_BALANCE_WORDS = {'yes': True, 'true': True, '1': True,
 #: carried as it stands. Read only where both systems have the field - the
 #: Form 76 pair exists only with that module installed on both.
 LEAVE_TYPE_SAME_NAME_FIELDS = (
-    'active', 'requires_allocation', 'request_unit', 'time_type', 'color',
-    'company_id', 'sequence', 'unpaid', 'support_document',
-    'create_calendar_meeting', 'overtime_deductible', 'form76_code',
+    'active', 'requires_allocation', 'request_unit', 'color', 'sequence',
+    'unpaid', 'support_document', 'create_calendar_meeting', 'form76_code',
     'form76_description',
 )
+
+#: What a kind of leave says over there that is kept under another name here,
+#: where it is one of the time types (hr.work.entry.type): whose it is, and
+#: whether the person counts as working meanwhile.
+LEAVE_TYPE_ONLY_THERE = ('company_id', 'country_id', 'time_type')
+
+#: The word for a time the person is at work all the same (a business trip, a
+#: training); every other kind of leave is an absence.
+WORKING_ALL_THE_SAME = 'other'
 
 #: Who approves, in this system's words. The older systems call the Time Off
 #: Officer 'officer' and "nobody" 'no'; the rest is spelled the same. A word
@@ -104,6 +116,10 @@ HOLIDAYS_COUNTED_HERE = 'include_public_holidays_in_duration'
 LEAVE_APPROVERS = ('first_approver_id', 'second_approver_id')
 ALLOCATION_APPROVERS = ('approver_id', 'second_approver_id')
 
+#: How much of a day an absence takes, in the other system's own fields.
+HOW_MUCH_OF_THE_DAY = ('request_unit_half', 'request_date_from_period',
+                       'request_date_to_period')
+
 #: What Odoo 14 calls the approver of an allocation; 'approver_id' since 15.
 ALLOCATION_APPROVER_BEFORE = 'first_approver_id'
 
@@ -114,7 +130,7 @@ class LeaveImporter(PhaseImporter):
     PHASE_ID = 'Phase 2c'
     NAME = 'Leaves'
     REQUIRES_SOURCE = ('hr_holidays',)
-    REQUIRES_TARGET = ('hr.leave', 'hr.leave.type', 'hr.leave.allocation')
+    REQUIRES_TARGET = ('hr.leave', 'hr.leave.allocation', 'hr.work.entry.type')
     OPTION = 'import_leaves'
     WEIGHT = 5
 
@@ -236,13 +252,16 @@ class LeaveImporter(PhaseImporter):
         the person's balance.
         It is history - the days were taken - so it comes across as it is
         (the owner, 01.12.2026: a faithful copy; the balance may come out
-        negative, the customer's leave types are not changed). Core has no
-        switch for its balance check (hr_leave.py, _check_validity, called
-        by create without a context), so this module wraps it - see
-        import_run._register_hook.
+        negative, the customer's leave types are not changed). Core's
+        switch for its balance check (hr_leave.py, skip_check_validity) would
+        not say which absences are over the balance, so this module wraps the
+        check - see import_run._register_hook.
         """
+        # Without core's time rules: they credit balances and cut an absence
+        # in pieces, and the balances and the days of this one come from the
+        # other system as they are.
         context = dict(IMPORT_CONTEXT, leave_fast_create=True,
-                       leave_skip_state_check=True)
+                       leave_skip_state_check=True, skip_time_rules=True)
         if as_approved_there:
             # Only core's check for a new request is answered for; every
             # other rule - two absences over the same days among them -
@@ -250,8 +269,138 @@ class LeaveImporter(PhaseImporter):
             context[LEAVE_AS_APPROVED_THERE] = as_approved_there
         return self.env[model].with_context(**context)
 
+    def _whose_type(self, rec, countries, with_kinds):
+        """The country a kind of leave is offered in here.
+
+        A time type belongs to a country here and not to a company, and a
+        company is offered either the kinds of its country or the ones of no
+        country, never both (hr_leave.py, _compute_allowed_work_entry_type_ids).
+        So a kind goes to a country only where that country has kinds already:
+        the first one there would take the paid time off of Odoo itself, which
+        has no country, away from everybody in it. Where nobody here is of that
+        country there is nobody to take it from, and the kind keeps it. Any
+        other kind comes without a country.
+
+        :param countries: {country over there: the same country here}
+        :param with_kinds: the countries here that had kinds of their own
+        :return: (the country here or False, the companies it was for over
+                 there, whether the type comes at all: one of a company that is
+                 not here, or of a country nobody here knows, does not)
+        """
+        companies = self.env['res.company'].sudo().search([])
+        if rec.get('company_id'):
+            # Not _map_company: it says that the row was left out, and the kind
+            # may be here since the transfer of that company.
+            company = self.env['res.company'].browse(
+                self.b.company_map.get(self.b._m2o_id(rec['company_id'])) or [])
+            if not company:
+                return False, company, False
+            country_id, whose = company.country_id.id, company
+        else:
+            there = self.b._m2o_id(rec.get('country_id'))
+            if there and there not in countries:
+                return False, companies.browse(), False
+            country_id = countries.get(there, False)
+            whose = companies.filtered(lambda c: not country_id or c.country_id.id == country_id)
+        return country_id if country_id in with_kinds or not whose else False, whose, True
+
+    def _said_of_who_is_offered(self, came, with_kinds):
+        """Where the kinds that came are offered to others than over there.
+
+        :param came: [(kind of leave here, the companies it was for over there)],
+                     with the ones an earlier transfer brought: a company that
+                     came since may be of a country with kinds of its own
+        :return: the sentences
+        """
+        not_offered, offered_to_more, of_a_country = [], [], []
+        # The country whose kinds a company is offered, False for the ones of
+        # no country.
+        offered_in = {
+            company: company.country_id.id if company.country_id.id in with_kinds else False
+            for company in self.env['res.company'].sudo().search([])}
+        for kind, whose in came:
+            if not kind.active:
+                continue
+            offered = whose.browse().union(*(
+                company for company, country_id in offered_in.items()
+                if country_id == kind.country_id.id))
+            if not whose:
+                of_a_country.append(kind.name)
+            if whose - offered:
+                not_offered.append(self.env._(
+                    "%(kind)s (%(companies)s)", kind=kind.name,
+                    companies=self.b.first_few(
+                        (whose - offered).mapped('name'), str, NAMED_PEOPLE, separator=', ')))
+            if offered - whose:
+                offered_to_more.append(kind.name)
+        # Any of these may be theirs; nobody but the operator knows.
+        nowhere = [company.name for company in offered_in if not company.country_id]
+        return ' '.join(filter(None, [
+            self.env._(
+                "%(count)s kind(s) of leave belong to a country no company here is in: "
+                "%(which)s. These companies have no country filled in: %(companies)s. "
+                "Fill it in, and they are offered the kinds of leave of their country.",
+                count=len(of_a_country),
+                which=self.b.first_few(of_a_country, str, NAMED_PEOPLE, separator=', '),
+                companies=self.b.first_few(nowhere, str, NAMED_PEOPLE, separator=', '),
+            ) if of_a_country and nowhere else '',
+            self.env._(
+                "%(count)s kind(s) of leave cannot be chosen in some companies: %(which)s. "
+                "The country of such a company has time types of its own, and Odoo "
+                "offers only those there. Duplicate the kind and give the copy that country.",
+                count=len(not_offered),
+                which=self.b.first_few(not_offered, str, NAMED_PEOPLE, separator=', '),
+            ) if not_offered else '',
+            self.env._(
+                "%(count)s kind(s) of leave can now be chosen in more companies than in "
+                "the other system, because a time type belongs to a country here and not "
+                "to a company: %(which)s.",
+                count=len(offered_to_more),
+                which=self.b.first_few(offered_to_more, str, NAMED_PEOPLE, separator=', '),
+            ) if offered_to_more else '',
+        ]))
+
+    def _asked_as_here(self, rec, leave_type, employee):
+        """How much of the day an absence takes, asked the way this system asks.
+
+        Over there "half a day" and "some hours" are boxes of their own, or
+        follow from the kind of leave; here one choice says it
+        (hr_leave.py, request_duration), and the hours are kept with it: left
+        at zero, core takes them for never filled in.
+        """
+        first, last = rec.get('request_date_from'), rec.get('request_date_to')
+        begins, ends = 'am', 'pm'
+        if rec.get('request_unit_half'):
+            begins = rec.get('request_date_from_period') or 'am'
+            # Before the second answer existed, half a day was always one half.
+            ends = rec.get('request_date_to_period') or begins
+        one_day = bool(first) and first == last
+        vals = {'request_date_from_period': begins,
+                'request_date_to_period': ends,
+                'request_duration': 'full'}
+        if leave_type.request_unit == 'day':
+            return vals
+        if one_day and begins == ends:
+            vals['request_duration'] = begins
+        elif one_day and leave_type.request_unit == 'hour':
+            vals['request_duration'] = 'specific'
+        if (leave_type.request_unit == 'hour' and first and last
+                and rec.get('date_from') and rec.get('date_to')):
+            zone = ZoneInfo(employee._get_tz(first))
+            vals['request_hour_from'] = self._hour_of(rec.get('date_from'), first, zone)
+            vals['request_hour_to'] = self._hour_of(rec.get('date_to'), last, zone)
+        return vals
+
+    @staticmethod
+    def _hour_of(moment, day, zone):
+        """The hour of that day at a moment, between 0 and 24 (its midnight)."""
+        local = fields.Datetime.to_datetime(moment).replace(tzinfo=UTC).astimezone(zone)
+        midnight = datetime.combine(fields.Date.to_date(day), datetime.min.time())
+        hours = (local.replace(tzinfo=None) - midnight).total_seconds() / 3600
+        return min(max(hours, 0.0), 24.0)
+
     def _import_leave_types(self):
-        """Step 2c-1: hr.leave.type.
+        """Step 2c-1: hr.leave.type, which are time types here.
 
         Both sides ship standard types with the module - matched by their OWN
         external ids first (the card-type lesson: creating them again makes a
@@ -260,11 +409,13 @@ class LeaveImporter(PhaseImporter):
         start = time.time()
         model = 'hr.leave.type'
         source_fields = self.b._get_source_fields(model)
-        target_fields = set(self.env[model]._fields.keys())
+        target_fields = set(self.env[model_here(model)]._fields.keys())
 
         fields_to_read = ['name'] + [
             f for f in LEAVE_TYPE_SAME_NAME_FIELDS + WHO_APPROVES_FIELDS
             if f in source_fields and f in target_fields]
+        only_there = [f for f in LEAVE_TYPE_ONLY_THERE if f in source_fields]
+        fields_to_read += only_there
         holidays_asked_the_other_way = (
             HOLIDAYS_LEFT_OUT_THERE in source_fields
             and HOLIDAYS_COUNTED_HERE in target_fields
@@ -280,37 +431,46 @@ class LeaveImporter(PhaseImporter):
         if older_name:
             fields_to_read.append(older_name)
         # Every tenant, because a type belongs to one: read without a company
-        # filter, but each one lands under ITS OWN company below. Created
-        # without one, all 22 types of the 27-tenant cloud became global and
-        # every tenant was offered the other twenty-six's leave types.
+        # filter, and those of a tenant that is not part of this transfer are
+        # left out below. Brought along, all 22 types of the 27-tenant cloud
+        # were offered to every tenant.
         source_records = self.b._search_read(model, [], fields_to_read)
         shipped = self.b._match_by_external_id(
             model, [r['id'] for r in source_records])
+        countries = self.b._match_by_external_id('res.country', sorted({
+            self.b._m2o_id(r['country_id']) for r in source_records
+            if r.get('country_id') and not r.get('company_id')}))
+        with_kinds = {country.id for (country,) in self.env[model_here(model)]._read_group(
+            [('country_id', '!=', False)], ['country_id'])}
         imported = linked = skipped = 0
+        came = []
         prefix = model.replace('.', '_')
 
         for rec in source_records:
+            country_id, whose, comes = self._whose_type(rec, countries, with_kinds)
             # What an earlier pass linked comes first: the balances already
             # here are of that type, and the absences must meet them there.
             existing = self.b.find_by_external_id(model, rec['id'],
                                                   rec.get('name'))
             if not existing and rec['id'] in shipped:
-                existing = self.env[model].browse(shipped[rec['id']])
+                existing = self.env[model_here(model)].browse(shipped[rec['id']])
             if existing:
                 # Remembered, or the absences and balances of that type find
                 # none here and are left out.
                 self.b.link_existing(model, rec['id'], existing.id)
                 linked += 1
+                if comes:
+                    came.append((existing, whose))
                 continue
             vals = {f: rec[f] for f in fields_to_read
-                    if f not in ('active', 'company_id')
+                    if f != 'active' and f not in only_there
                     and rec.get(f) not in (None, False)}
             if 'active' in fields_to_read:
                 vals['active'] = bool(rec.get('active'))
             # A yes/no answer that is "no" is an answer too: left out, the
             # box would take this system's default.
             for answer in ('unpaid', 'support_document',
-                           'create_calendar_meeting', 'overtime_deductible'):
+                           'create_calendar_meeting'):
                 if answer in fields_to_read:
                     vals[answer] = bool(rec.get(answer))
             if holidays_asked_the_other_way:
@@ -328,16 +488,31 @@ class LeaveImporter(PhaseImporter):
             if 'requires_allocation' in vals:
                 vals['requires_allocation'] = self._needs_balance(
                     vals['requires_allocation'])
-            if 'company_id' in fields_to_read:
-                # A type of a tenant that is NOT part of this transfer must
-                # not arrive as a global one - it would be offered to every
-                # tenant in the base. Left out entirely instead.
-                if rec.get('company_id'):
-                    target_company = self.b._map_company(rec['company_id'])
-                    if not target_company:
-                        skipped += 1
-                        continue
-                    vals['company_id'] = target_company
+            # A type of a tenant that is NOT part of this transfer must not
+            # arrive at all - it would be offered to the tenants in the base.
+            if not comes:
+                # Otherwise of a country nobody here knows: not for everybody.
+                missing = 'company_id' if rec.get('company_id') else 'country_id'
+                self.b.note_skip('res.' + missing[:-3], self.b._m2o_id(rec[missing]))
+                skipped += 1
+                continue
+            vals.update({
+                'country_id': country_id,
+                # Required here and unique in a country, unknown over there:
+                # taken from the identity, the only thing that tells two kinds
+                # of leave with one name apart.
+                'code': '%s-%s' % (self.b.source_slug, rec['id']),
+                'count_as': ('working_time'
+                             if rec.get('time_type') == WORKING_ALL_THE_SAME
+                             else 'absence'),
+                # A balance over there is in hours exactly where the kind of
+                # leave is asked for in hours (19.0 hr_leave_allocation.py,
+                # type_request_unit).
+                'unit_of_measure': ('hour' if vals.get('request_unit') == 'hour'
+                                    else 'day'),
+                # Nothing of the wage (hr_work_entry_type.py, amount_rate).
+                'amount_rate': 0.0 if vals.get('unpaid') else 1.0,
+            })
             created = self.b._load_records(model, [{
                 'xml_id': self.b._xml_id(prefix, rec['id']),
                 'values': vals,
@@ -346,6 +521,7 @@ class LeaveImporter(PhaseImporter):
             if created:
                 self.b._set_target_id(model, rec['id'], created.id)
                 imported += 1
+                came.append((created, whose))
             else:
                 skipped += 1
 
@@ -353,6 +529,7 @@ class LeaveImporter(PhaseImporter):
         self.results.append(self.b._make_result(
             model, len(source_records), imported, linked, skipped,
             duration=time.time() - start,
+            error=self._said_of_who_is_offered(came, with_kinds),
         ))
 
     def _import_allocations(self):
@@ -415,7 +592,7 @@ class LeaveImporter(PhaseImporter):
             # quiet import contexts so nobody is asked to approve it again.
             vals = {
                 'employee_id': emp,
-                'holiday_status_id': ltype,
+                'work_entry_type_id': ltype,
                 'state': 'confirm',
             }
             for f in ('name', 'number_of_days', 'date_from', 'date_to',
@@ -504,10 +681,10 @@ class LeaveImporter(PhaseImporter):
         fields_to_read = ['employee_id', 'holiday_status_id', 'state',
                           'date_from', 'date_to'] + [
             f for f in ('request_date_from', 'request_date_to',
-                        'number_of_days', 'name', 'private_name',
-                        'request_unit_half', 'request_date_from_period')
+                        'number_of_days', 'name', 'private_name')
             + LEAVE_APPROVERS
-            if f in source_fields and f in target_fields]
+            if f in source_fields and f in target_fields] + [
+            f for f in HOW_MUCH_OF_THE_DAY if f in source_fields]
         cursor_key = 'leaves:%s' % model
         source_records = self.b._read_all(
             model,
@@ -537,14 +714,16 @@ class LeaveImporter(PhaseImporter):
                 continue
             vals = {
                 'employee_id': emp,
-                'holiday_status_id': ltype,
+                'work_entry_type_id': ltype,
                 'state': rec.get('state') or 'validate',
                 'date_from': rec.get('date_from'),
                 'date_to': rec.get('date_to'),
+                **self._asked_as_here(
+                    rec, self.env[model_here('hr.leave.type')].browse(ltype),
+                    self.env['hr.employee'].sudo().browse(emp)),
             }
             for f in ('request_date_from', 'request_date_to',
-                      'number_of_days', 'name', 'private_name',
-                      'request_unit_half', 'request_date_from_period'):
+                      'number_of_days', 'name', 'private_name'):
                 if f in fields_to_read and rec.get(f) not in (None, False):
                     vals[f] = rec[f]
             approvers, missing = self._approvers(

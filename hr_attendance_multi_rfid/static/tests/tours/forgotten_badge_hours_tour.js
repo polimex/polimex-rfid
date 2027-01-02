@@ -6,7 +6,7 @@ import { registry } from "@web/core/registry";
  *
  * On a floating schedule of fourteen hours, a day nobody badged out of should
  * not pay all fourteen. Whoever keeps the schedules opens the list of working
- * schedules, opens the schedule, sees 00:00 (the schedule's own day), types
+ * schedules, opens the schedule, sees no hours (the schedule's own day), types
  * seven hours into "Hours for a Forgotten Badge" and saves; the Python side
  * then reads the stored number back.
  *
@@ -20,8 +20,8 @@ registry.category("web_tour.tours").add("hr_attendance_forgotten_badge_hours_tou
             run: "click",
         },
         {
-            content: "Until a number is set, the schedule's own day counts: 00:00",
-            trigger: ".o_form_view .o_field_widget[name='forgotten_badge_hours'] input:value(\"00:00\")",
+            content: "Until a number is set, the schedule's own day counts: no hours",
+            trigger: ".o_form_view .o_field_widget[name='forgotten_badge_hours'] input:value(/^0\\D*$/)",
         },
         {
             content: "Type seven hours",
@@ -35,7 +35,7 @@ registry.category("web_tour.tours").add("hr_attendance_forgotten_badge_hours_tou
         },
         {
             content: "The form is saved and still shows seven hours",
-            trigger: ".o_form_saved .o_field_widget[name='forgotten_badge_hours'] input:value(\"07:00\")",
+            trigger: ".o_form_saved .o_field_widget[name='forgotten_badge_hours'] input:value(/^7\\D*$/)",
         },
     ],
 });

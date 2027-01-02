@@ -79,8 +79,8 @@ class TestTheMoneyOnTheScreen(VendingMoneyCase, HttpCase):
                         0,
                         {
                             "applied_on": "3_global",
-                            "compute_price": "percentage",
-                            "percent_price": 50,
+                            "compute_price": "discount",
+                            "price_discount": 50,
                         },
                     )
                 ],
@@ -119,7 +119,7 @@ class TestTheMoneyOnTheScreen(VendingMoneyCase, HttpCase):
         # A module that takes the whole table in one command.
         self.module.write({"hw_version": "50.1", "version": "1.40"})
         coffee = self._a_product("MoneyTour Coffee", 1.20)
-        rule = {"applied_on": "3_global", "compute_price": "percentage"}
+        rule = {"applied_on": "3_global", "compute_price": "discount"}
         if on_the_product:
             rule = {
                 "applied_on": "1_product",

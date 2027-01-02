@@ -93,7 +93,9 @@ class TestTheExportSettings(PayrollExportCase):
         messages = self.env["mail.message"].search(
             [("model", "=", profile._name), ("res_id", "=", profile.id)]
         )
-        tracked = messages.tracking_value_ids
+        tracked = self.env["mail.tracking.value"].search(
+            [("mail_message_id", "in", messages.ids)]
+        )
         self.assertIn(
             "sftp_user", tracked.field_id.mapped("name"), "the history is kept"
         )

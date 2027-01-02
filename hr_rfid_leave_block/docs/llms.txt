@@ -7,7 +7,7 @@ audience:
 - user
 summary: Suspend RFID cards while an employee is on approved leave
 last_updated: '2027-01-01'
-source_digest: sha256:5e6b7fc7ceec976b496895956ea7ea4b7b46a6aeea323c04424e2f6351de9868
+source_digest: sha256:ac2cff7180b8f409597380acf887924bf566d74d27a80d59ef8c0126deb72ee7
 companion_doc: llms-full.md
 ---
 
@@ -29,7 +29,7 @@ This guide is for users who **configure** and **use** the module. If you need to
 ### RFID Access Block on Leave
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Version](https://img.shields.io/badge/Version-19.0.1.0.0-green.svg)](https://apps.odoo.com)
+[![Version](https://img.shields.io/badge/Version-20.0.1.0.9-green.svg)](https://apps.odoo.com)
 
 Suspend an employee's RFID cards automatically while their approved time off goes on, and restore them when the leave ends.
 
@@ -48,7 +48,7 @@ When an approved time off begins, this module deactivates the employee's current
 
 #### 📋 Requirements
 
-- Odoo 19.0+
+- Odoo 20.0
 - `hr_rfid`
 - `hr_holidays`
 

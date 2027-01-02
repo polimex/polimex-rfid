@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="hr_attendance_extra_view_form" model="ir.ui.view">
             <field name="name">hr_attendance_extra_view_form</field>
             <field name="model">hr.attendance.extra</field>
@@ -11,7 +10,7 @@
                             <button name="open_attendance_logs"
                                     type="object"
                                     class="oe_stat_button"
-                                    icon="fa-history">
+                                    icon="history">
                                 <field name="attendance_count" widget="statinfo" string="Attendance records"/>
                             </button>
                         </div>
@@ -157,7 +156,7 @@
                         <filter name="groupby_department" context="{'group_by' : 'department_id'}" string="Department"/>
                     </group>
                     <searchpanel>
-                        <field name="department_id" icon="fa-users" enable_counters="1"/>
+                        <field name="department_id" icon="group" icon_class="oi-filled" enable_counters="1"/>
                     </searchpanel>
                 </search>
             </field>
@@ -235,5 +234,4 @@
         <!--                parent="hr_attendance.menu_hr_attendance_report"-->
         <!--                action="recompute_extra_attendance_menu"-->
         <!--                groups="hr_attendance.group_hr_attendance_user"/>-->
-    </data>
 </odoo>

@@ -7,7 +7,7 @@ audience:
 - user
 summary: Import access control data from my.polimex.online and schoolsafety.online
 last_updated: '2027-01-01'
-source_digest: sha256:e5c4e4c9838b2df963b2fb01fb9ec54981e952d4879b15b82000b56fcc758335
+source_digest: sha256:e744168d968567aa05f6e708fe34df9a6a2f4856d1d86c75493f2144c4d6275f
 companion_doc: llms-full.md
 ---
 

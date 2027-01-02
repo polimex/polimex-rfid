@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 
 <odoo>
-    <data>
         <record id="hr_view_partner_form_inherit_hr_rfid" model="ir.ui.view">
             <field name="name">res.partner.rfid.info</field>
             <field name="model">res.partner</field>
@@ -11,12 +10,11 @@
                     <button name="action_rfid_sales"
                             type="object"
                             groups="rfid_service_base.group_card_user"
-                            invisible="is_employee or is_company or partner_rfid_sales_count == 0"
-                            class="oe_stat_button oe_read_only" icon="fa-ticket">
+                            invisible="is_employee or partner_rfid_sales_count == 0"
+                            class="oe_stat_button oe_read_only" icon="confirmation_number">
                          <field name="partner_rfid_sales_count" widget="statinfo" string="RFID Sales"/>
                     </button>
                 </xpath>
             </field>
         </record>
-    </data>
 </odoo>

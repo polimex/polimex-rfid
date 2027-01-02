@@ -1,5 +1,11 @@
 import { rpcBus } from "@web/core/network/rpc";
 
+/** The search box offers to look for what was typed: only now Enter means it. */
+export const offeredToSearch = (text) => ({
+    content: "The search box offers to look for it",
+    trigger: `.o_searchview_autocomplete .o-dropdown-item.focus:contains(${text})`,
+});
+
 export const card = (name) => `.o_kanban_record:contains(${name})`;
 
 /** The records looked for by this name have come from the server. */
@@ -28,6 +34,7 @@ export const findCard = (name) => [
         trigger: ".o_searchview_input",
         run: `edit ${name}`,
     },
+    offeredToSearch(name),
     {
         content: "Search, until what was found is shown",
         trigger: ".o_searchview_input",

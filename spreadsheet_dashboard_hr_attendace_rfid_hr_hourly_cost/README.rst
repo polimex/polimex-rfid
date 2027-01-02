@@ -26,6 +26,14 @@ Configuration
 None. The dashboard is published on install and is visible to members of the
 *Attendance / Manager* group (cost figures are management-only).
 
+Usage
+=====
+
+#. Open the *Dashboards* application and choose *Labour Cost* in the
+   *Human Resources* section.
+#. Choose the period at the top of the board; the cards and the charts follow it.
+#. Choose a department or a company to see only its cost.
+
 Technical
 =========
 

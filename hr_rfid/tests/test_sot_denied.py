@@ -27,7 +27,7 @@ _logger = logging.getLogger(__name__)
 _TIMEOUT = 30
 
 
-@tagged('standard', 'at_install', 'sot_denied')
+@tagged('standard', 'post_install', '-at_install', 'sot_denied')
 class TestSotDenied(HttpCase):
     # v18+ HttpCase runs the test transaction read-only by default;
     # the endpoint under test creates records, so switch the mode off.

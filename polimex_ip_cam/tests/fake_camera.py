@@ -222,7 +222,7 @@ class SavesCase(TransactionCase):
         if isinstance(self, HttpCase):
             yield
         else:
-            with self.enter_registry_test_mode():
+            with self.registry_test_mode():
                 yield
         self.env.invalidate_all()
 
@@ -442,7 +442,8 @@ class TwoPeopleCase(TransactionCase):
 
             def __exit__(self, failed, *_args):
                 try:
-                    if not failed:
+                    # A request (retrying) has saved and closed it already.
+                    if not failed and not cursor.closed:
                         cursor.commit()
                 finally:
                     cursor.close()

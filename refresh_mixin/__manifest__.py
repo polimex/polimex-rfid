@@ -4,7 +4,7 @@
     "author": "Polimex Dev Team",
     "website": "https://polimex.co",
     "category": "Technical",
-    "version": "20.0.1.6.5",
+    "version": "20.0.1.6.6",
     "license": "LGPL-3",
     "depends": ["web", "bus", "web_hierarchy"],
     "data": [

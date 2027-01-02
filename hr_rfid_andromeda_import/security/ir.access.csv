@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_hr_rfid_andromeda_welcome_wiz,access_hr_rfid_andromeda_welcome_wiz,hr.rfid.andromeda.welcome.wiz,hr_rfid.hr_rfid_group_manager,crud,
+andromeda_welcome_wiz_own_rule,Andromeda import: the window of the user who opened it,hr.rfid.andromeda.welcome.wiz,,crud,"[('create_uid', '=', user.id)]"
+access_hr_rfid_andromeda_import_wiz,access_hr_rfid_andromeda_import_wiz,hr.rfid.andromeda.import.wiz,hr_rfid.hr_rfid_group_manager,crud,
+andromeda_import_wiz_own_rule,Andromeda import: the import of the user who opened it,hr.rfid.andromeda.import.wiz,,crud,"[('create_uid', '=', user.id)]"
+access_hr_rfid_andromeda_import_users,access_hr_rfid_andromeda_import_users,hr.rfid.andromeda.import.users,hr_rfid.hr_rfid_group_manager,crud,
+andromeda_import_users_own_rule,Andromeda import: the people listed for the user who opened it,hr.rfid.andromeda.import.users,,crud,"[('create_uid', '=', user.id)]"

@@ -7,7 +7,7 @@ audience:
 - user
 summary: "\n        RFID attendance hourly cost plugin\n    "
 last_updated: '2027-01-01'
-source_digest: sha256:ad7465d062fcead2dd193a5747c262bca9d5be1d39b46112afd04ec79e9aa2aa
+source_digest: sha256:42aeddb14167d07fdb18df5e0fb3cdf8954143f163c90757a103e7e878e9841b
 companion_doc: llms-full.md
 ---
 
@@ -62,8 +62,9 @@ RFID Hourly Cost bridges RFID attendance tracking with hourly cost calculations,
 
 #### 📋 Requirements
 
-- Odoo 18.0+
-- hr_hourly_cost module
+- Odoo 20.0
+- The employee hourly cost of Odoo (Employees, in the core of Odoo 20)
+- mail_tracking: the history of the hourly cost
 - hr_attendance_late module
 - Python 3.8+
 

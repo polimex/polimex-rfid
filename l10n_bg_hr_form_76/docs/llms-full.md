@@ -2,8 +2,8 @@
 id: l10n_bg_hr_form_76
 title: Attendance Form 76 Bulgaria
 module: l10n_bg_hr_form_76
-module_version: 19.0.1.0.19
-odoo_version: '19.0'
+module_version: 20.0.1.0.19
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Form 76 for Bulgaria
 last_updated: '2027-01-01'
-source_digest: sha256:7be98d7946bcee008be769d274f80513ddbe10a42b77dd9fb21bd274efc0a81f
+source_digest: sha256:46c2f59b9098d3023db3014ff5c74ea389d1656736bfc326dc450570c8ea89b2
 depends:
 - hr_attendance_late
 - hr_holidays
@@ -20,17 +20,18 @@ entities:
   primary: hr.attendance.form76.wizard
   related:
   - hr.employee
-  - hr.leave.type
+  - hr.work.entry.type
 keywords:
 - attendance
 - bulgaria
 - employee
+- entry
 - form
 - form76
 - l10n
-- leave
 - type
 - wizard
+- work
 license: AGPL-3
 author: Polimex Dev Team
 category: Human Resources
@@ -63,7 +64,7 @@ chunking:
 ---
 
 
-# Attendance Form 76 Bulgaria - `l10n_bg_hr_form_76` v19.0.1.0.19
+# Attendance Form 76 Bulgaria - `l10n_bg_hr_form_76` v20.0.1.0.19
 
 Form 76 for Bulgaria
 
@@ -75,7 +76,7 @@ Form 76 for Bulgaria
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `l10n_bg_hr_form_76`
-- **Version**: `19.0.1.0.19`
+- **Version**: `20.0.1.0.19`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -199,7 +200,7 @@ Installation requirements and configuration entry points. Use this section to an
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:12`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:13`.  Model.  Inherits: `hr.employee`.
 
 #### Fields
 
@@ -212,8 +213,8 @@ Python class `HrEmployee` in `models/hr_employee.py:12`.  Model.  Inherits: `hr.
 - **`f76_intervals(self, specific_date)`** - decorators: -
   - Check if a specific date is a non-working day for the employee.
 
-### `hr.leave.type` <a id='model-hr-leave-type'></a>
-Python class `HolidaysType` in `models/hr_leave_type.py:27`.  Model.  Inherits: `hr.leave.type`.
+### `hr.work.entry.type` <a id='model-hr-work-entry-type'></a>
+Python class `HolidaysType` in `models/hr_leave_type.py:27`.  Model.  Inherits: `hr.work.entry.type`.
 
 #### Fields
 
@@ -260,7 +261,7 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_employee.py`
 
-- **`PUBLIC_HOLIDAYS`** *(collection)* = `[('time_type', '=', 'leave'), ('resource_id', '=', False)]`  - line 9
+- **`PUBLIC_HOLIDAYS`** *(collection)* = `[('count_as', '=', 'absence'), ('resource_id', '=', False)]`  - line 10
 
 ### `models/hr_leave_type.py`
 
@@ -297,8 +298,8 @@ List of `ir.ui.view` records created or extended by this module.
 |---|---|---|---|---|
 | `hr_employee_form_inherit_form76` | `hr.employee` | - | hr.view_employee_form | `views/hr_employee.xml` |
 | `view_employee_filter_inherit` | `hr.employee` | - | hr.view_employee_filter | `views/hr_employee.xml` |
-| `f76_edit_holiday_status_form` | `hr.leave.type` | - | hr_holidays.edit_holiday_status_form | `views/hr_leave_type_views.xml` |
-| `f76_view_holiday_status_normal_tree` | `hr.leave.type` | - | hr_holidays.view_holiday_status_normal_tree | `views/hr_leave_type_views.xml` |
+| `f76_edit_holiday_status_form` | `hr.work.entry.type` | - | hr_holidays.hr_work_entry_type_view_form | `views/hr_leave_type_views.xml` |
+| `f76_view_holiday_status_normal_tree` | `hr.work.entry.type` | - | hr_holidays.view_work_entry_type_normal_tree | `views/hr_leave_type_views.xml` |
 
 #### Sample XPath operations
 
@@ -309,7 +310,7 @@ List of `ir.ui.view` records created or extended by this module.
   - `//field[@name='job_id'] [after]`
 
 - In `f76_edit_holiday_status_form`:
-  - `//group[@name='visual'] [before]`
+  - `//group[@name='configuration'] [after]`
 
 - In `f76_view_holiday_status_normal_tree`:
   - `//field[@name='leave_validation_type'] [after]`
@@ -321,12 +322,14 @@ List of `ir.ui.view` records created or extended by this module.
 Who can do what. Answer access-related questions from this section.
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `access_hr_attendance_form76_wizard` | `model_hr_attendance_form76_wizard` | `hr_attendance.group_hr_attendance_manager` | ✓ | ✓ | ✓ |  |
+#### `hr.attendance.form76.wizard`
+
+- **Grant** to `hr_attendance.group_hr_attendance_manager`: create, read, update, all records (`access_hr_attendance_form76_wizard`)
+
 
 
 ## Data & Automation <a id='data'></a>
@@ -337,7 +340,7 @@ XML records seeded at install and scheduled actions.
 ### Data records summary
 
 - `hr.attendance.extra`: 60 record(s)
-- `hr.leave.type`: 12 record(s)
+- `hr.work.entry.type`: 12 record(s)
 - `hr.employee`: 3 record(s)
 - `hr.leave`: 3 record(s)
 - `ir.actions.report`: 2 record(s)
@@ -390,6 +393,6 @@ Commit `9a3d488b20` (2026-04-21): [FIX] manifest validator issues flagged by Odo
 ## Source provenance <a id='provenance'></a>
 
 - Module: `l10n_bg_hr_form_76`
-- Source digest: `sha256:7be98d7946bcee008be769d274f80513ddbe10a42b77dd9fb21bd274efc0a81f`
-- Generated at: `2027-01-01T17:34:25+00:00`
+- Source digest: `sha256:46c2f59b9098d3023db3014ff5c74ea389d1656736bfc326dc450570c8ea89b2`
+- Generated at: `2027-01-01T23:07:00+00:00`
 - Generator: `polimex_module_knowledge`

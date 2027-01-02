@@ -28,12 +28,13 @@ class FloatingScheduleCase(ForgottenBadgeCase):
     def setUpClass(cls):
         super().setUpClass()
         # The artists' schedule as the customer has it: floating, fourteen
-        # hours a day, a frame from eight to ten at night every day.
+        # hours a day, every day.
         cls.floating = cls._every_day_calendar(
             "Floating 14",
-            (("morning", 8.0, 22.0),),
-            flexible_hours=True,
+            (),
+            calendar_type="undefined",
             hours_per_day=14.0,
+            hours_per_week=98.0,
         )
         cls.artist = cls._person("Forgetful Artist")
         cls.artist.resource_calendar_id = cls.floating

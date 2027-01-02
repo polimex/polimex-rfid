@@ -10,7 +10,10 @@ that really writes, then read what the payroll clerk and the manager read.
 
 The figures come from the standard schedule, not from the code: 08:00-12:00
 and 13:00-17:00, so 08:00-17:00 is 8 hours worked and 08:00-18:00 is 9 worked,
-1 extra and 8 regular under a daily rule over the scheduled day.
+1 extra and 8 regular under a daily rule over the scheduled day. The lunch hour
+is what the other system left out of the hours worked; here it is the break of
+the attendance. The extra hour is a record of its own here, cut from the stay by
+core's time rules, and the manager decides on it there.
 """
 import unittest
 from datetime import date, datetime
@@ -58,7 +61,7 @@ class TestTransferredAttendanceHasHours(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        if 'hr.attendance.overtime.ruleset' not in cls.env:
+        if 'hr.attendance' not in cls.env:
             raise unittest.SkipTest("attendance is not installed on this database")
         cls.company = cls.env.company
         # The schedule the figures below are written against, made here from
@@ -68,19 +71,20 @@ class TestTransferredAttendanceHasHours(TransactionCase):
         # break - a test reading it would measure the site, not the transfer.
         cls.calendar = cls.env['resource.calendar'].create({
             'name': 'Standard schedule (test)',
-            'tz': 'UTC',
             'attendance_ids': cls.env['resource.calendar']._get_default_attendance_ids(),
         })
         calendar = cls.calendar
-        ruleset = cls.env['hr.attendance.overtime.ruleset'].create({
-            'name': 'Daily over schedule (test)',
-        })
-        cls.env['hr.attendance.overtime.rule'].create({
+        # The rules of the database are the customer's as well: only this one
+        # runs here, as in core's own tests (test_hr_time_rule_pipeline.py).
+        cls.env['hr.time.rule'].search([]).write({'active': False})
+        cls.env['hr.time.rule'].create({
             'name': 'Over the scheduled day',
-            'ruleset_id': ruleset.id,
-            'base_off': 'quantity',
+            'calendar_source': 'employee',
             'quantity_period': 'day',
-            'expected_hours_from_contract': True,
+            'work_entry_type_id': cls.env.ref(
+                'hr_work_entry.generic_work_entry_type_overtime').id,
+            'condition_work_entry_type_ids': [
+                (4, cls.company.attendance_work_entry_type_id.id)],
         })
 
         def person(name):
@@ -90,8 +94,7 @@ class TestTransferredAttendanceHasHours(TransactionCase):
                 'tz': 'UTC',
                 'company_id': cls.company.id,
             })
-            employee.version_ids.write({
-                'ruleset_id': ruleset.id, 'date_version': '2026-01-01'})
+            employee.version_ids.write({'date_version': '2026-01-01'})
             return employee
 
         cls.person = person('Transferred Person (test)')
@@ -114,12 +117,17 @@ class TestTransferredAttendanceHasHours(TransactionCase):
         return source
 
     @staticmethod
-    def _row(source_id, day, start_hour, end_hour, source_person=77):
+    def _lunch(start_hour, end_hour):
+        """The hour between 12 and 13, for a stay that runs over it."""
+        return 1.0 if start_hour <= 12 and end_hour >= 13 else 0.0
+
+    def _row(self, source_id, day, start_hour, end_hour, source_person=77):
         return {
             'id': source_id,
             'employee_id': [source_person, 'Transferred Person'],
             'check_in': '2026-09-%02d %02d:00:00' % (day, start_hour),
             'check_out': '2026-09-%02d %02d:00:00' % (day, end_hour),
+            'worked_hours': end_hour - start_hour - self._lunch(start_hour, end_hour),
         }
 
     def _run(self, source):
@@ -140,10 +148,12 @@ class TestTransferredAttendanceHasHours(TransactionCase):
         """A row written the way the transfer writes it: times only, no figures."""
         self.env.flush_all()
         self.env.cr.execute(
-            "INSERT INTO hr_attendance (employee_id, check_in, check_out, in_mode, date)"
-            " VALUES (%s, %s, %s, 'rfid', %s) RETURNING id",
+            "INSERT INTO hr_attendance (employee_id, check_in, check_out, in_mode, date,"
+            " break_duration, state, work_entry_type_id)"
+            " VALUES (%s, %s, %s, 'rfid', %s, %s, 'validated', %s) RETURNING id",
             (employee.id, datetime(2026, 9, day, start_hour), datetime(2026, 9, day, end_hour),
-             '2026-09-%02d' % day))
+             '2026-09-%02d' % day, self._lunch(start_hour, end_hour),
+             self.company.attendance_work_entry_type_id.id))
         return self.env['hr.attendance'].browse(self.env.cr.fetchone()[0])
 
     def _recorded_here(self, employee, day, start_hour, end_hour):
@@ -152,23 +162,31 @@ class TestTransferredAttendanceHasHours(TransactionCase):
             'employee_id': employee.id,
             'check_in': datetime(2026, 9, day, start_hour),
             'check_out': datetime(2026, 9, day, end_hour),
+            'break_duration': self._lunch(start_hour, end_hour),
+            'state': 'validated',
         })
         self.env.flush_all()
         return attendance
 
     def _figures(self, attendance):
+        """(hours worked, extra, regular) of a stay, with what the rules cut from it."""
         self.env.flush_all()
         self.env.cr.execute(
-            "SELECT worked_hours, overtime_hours, expected_hours FROM hr_attendance"
-            " WHERE id = %s", (attendance.id,))
+            "SELECT sum(worked_hours),"
+            "       COALESCE(sum(worked_hours) FILTER (WHERE time_rule_id IS NOT NULL), 0),"
+            "       sum(worked_hours) FILTER (WHERE time_rule_id IS NULL)"
+            "  FROM hr_attendance WHERE id = %s OR source_attendance_id = %s",
+            (attendance.id, attendance.id))
         return tuple(None if value is None else round(value, 4)
                      for value in self.env.cr.fetchone())
 
     def _overtime_lines(self, employee):
+        """The extra time of a person: one record per piece a rule cut from a stay."""
         self.env.flush_all()
         self.env.cr.execute(
-            "SELECT id, status, duration FROM hr_attendance_overtime_line"
-            " WHERE employee_id = %s ORDER BY id", (employee.id,))
+            "SELECT id, state, worked_hours FROM hr_attendance"
+            " WHERE employee_id = %s AND time_rule_id IS NOT NULL ORDER BY id",
+            (employee.id,))
         return self.env.cr.fetchall()
 
     # -- the clerk's figures ---------------------------------------------------
@@ -195,6 +213,89 @@ class TestTransferredAttendanceHasHours(TransactionCase):
             "A transferred ten-hour day must show its hour of extra time - "
             "otherwise the overtime is neither paid nor approved")
 
+    def _break_of(self, **values):
+        source = self._source([dict(self._row(47, 9, 8, 17), **values)])
+        self._run(source)
+        landed = self._landed(source, 47)
+        self.assertTrue(landed)
+        return round(landed.break_duration, 4)
+
+    def test_the_lunch_left_out_over_there_is_the_break_here(self):
+        """The person's schedule here is not asked: the other system's hours are."""
+        self.assertEqual(self._break_of(worked_hours=7.5), 1.5)
+
+    def test_a_stay_counted_whole_over_there_has_no_break(self):
+        self.assertEqual(self._break_of(worked_hours=9.0), 0.0)
+
+    def test_the_rounding_of_the_other_system_is_no_break(self):
+        self.assertEqual(self._break_of(worked_hours=8.9997), 0.0)
+
+    def test_a_day_nobody_counted_over_there_is_not_all_break(self):
+        """NEGATIVE: zero hours is a figure that is missing, not nine hours of lunch."""
+        self.assertEqual(self._break_of(worked_hours=0.0), 0.0)
+
+    def test_hours_longer_than_the_stay_are_no_break(self):
+        self.assertEqual(self._break_of(worked_hours=12.0), 0.0)
+
+    def test_a_stay_still_open_has_no_break(self):
+        """NEGATIVE: core refuses a break before the person has checked out."""
+        self.assertEqual(self._break_of(worked_hours=3.0, check_out=False), 0.0)
+
+    def test_a_transferred_stay_waits_for_nobody_and_has_its_companys_time_type(self):
+        """Approved, and of the kind the person's own company uses for presence."""
+        kind = self.env['hr.work.entry.type'].create({
+            'name': 'Presence (test)', 'code': 'PRESENCE-TEST',
+            'count_as': 'working_time',
+        })
+        tenant = self.env['res.company'].create({'name': 'Carried Tenant (test)'})
+        tenant.attendance_work_entry_type_id = kind
+        tenant.attendance_validation = 'manual_validation'
+        theirs = self.env['hr.employee'].create({
+            'name': 'Carried Tenant Person (test)', 'company_id': tenant.id})
+        source = self._source([
+            self._row(48, 9, 8, 17),
+            self._row(49, 9, 8, 17, source_person=80),
+        ])
+        source.company_map[102] = tenant.id
+        source.link_existing('hr.employee', 80, theirs.id)
+
+        self._run(source)
+
+        for source_id, expected in (
+                (48, self.company.attendance_work_entry_type_id), (49, kind)):
+            with self.subTest(stay=source_id):
+                landed = self._landed(source, source_id)
+                self.assertEqual(landed.state, 'validated')
+                self.assertEqual(landed.work_entry_type_id, expected)
+                self.assertEqual(landed.day_of_date, '2')
+
+    def test_a_stay_lands_with_its_day_before_any_hours_are_worked_out(self):
+        """The step of the hours may come passes later; lists are by the day."""
+        source = self._source([self._row(47, 9, 8, 17)])
+
+        with patch.object(
+                source, '_read_all', wraps=source._read_all) as read:
+            AttendanceImporter(source)._import_attendance()
+
+        landed = self._landed(source, 47)
+        self.assertEqual(landed.date, landed.check_in.date())
+        self.assertEqual(landed.day_of_date, str(landed.check_in.weekday()))
+        # Asked for by name, or the other system never says it.
+        self.assertIn('worked_hours', read.call_args.args[2])
+
+    def test_a_system_that_keeps_no_worked_hours_is_not_asked_for_them(self):
+        """NEGATIVE: it would refuse the whole read."""
+        row = self._row(46, 9, 8, 17)
+        row.pop('worked_hours', None)
+        source = self._source([row])
+
+        with patch.object(
+                source, '_read_all', wraps=source._read_all) as read:
+            AttendanceImporter(source)._import_attendance()
+
+        self.assertNotIn('worked_hours', read.call_args.args[2])
+        self.assertEqual(self._landed(source, 46).break_duration, 0.0)
+
     def test_an_earlier_transfer_is_put_right_by_the_next_one(self):
         """A database transferred by an older version gets its hours back.
 
@@ -214,50 +315,51 @@ class TestTransferredAttendanceHasHours(TransactionCase):
         """The transfer does its own work; it does not lean on another module.
 
         The transfer module does not require the RFID attendance add-on, so
-        the result must be the same with core's overtime run alone.
+        the result must be the same with core's time rules run alone.
         """
-        from odoo.addons.hr_attendance.models.hr_attendance import HrAttendance
+        from odoo.addons.hr_work_entry.models.hr_time_rule_source_mixin import (
+            HrTimeRuleSourceMixin,
+        )
         left_at_zero = self._left_by_an_older_transfer(self.person, 1, 8, 17)
 
-        with patch.object(type(self.env['hr.attendance']), '_update_overtime',
-                          HrAttendance._update_overtime):
+        with patch.object(type(self.env['hr.attendance']), '_trigger_time_rules',
+                          HrTimeRuleSourceMixin._trigger_time_rules):
             self._run(self._source())
 
         self.assertEqual(self._figures(left_at_zero), (8.0, 0.0, 8.0))
 
-    def test_regular_hours_that_disagree_are_put_right_and_the_decision_kept(self):
-        """Regular hours left behind are corrected; the manager's refusal stays.
+    def test_a_day_that_has_its_hours_is_left_as_the_manager_decided_it(self):
+        """A day recorded here keeps its hours and the refusal of its extra hour.
 
-        The second shape on the customer's database: hours worked out, regular
-        hours left from an earlier calculation. Correcting the report column
-        must not undo what the manager decided about that day's overtime.
+        Core has no second figure any more that could disagree with the hours
+        worked, so a day with hours has nothing to be put right - and touching
+        it would undo what the manager decided about its extra time.
         """
         day = self._recorded_here(self.person, 2, 8, 18)
-        day.action_refuse_overtime()
+        day.overtime_attendance_ids.action_refuse()
+        figures = self._figures(day)
         lines_before = self._overtime_lines(self.person)
-        self.env.cr.execute(
-            "UPDATE hr_attendance SET expected_hours = 11.0 WHERE id = %s", (day.id,))
-        self.env.invalidate_all()
+        self.assertEqual([state for _id, state, _h in lines_before], ['refused'])
 
         self._run(self._source())
 
-        self.assertEqual(self._figures(day), (9.0, 1.0, 8.0),
-                         "regular hours must be worked minus extra again")
+        self.assertEqual(figures, (9.0, 1.0, 8.0))
+        self.assertEqual(self._figures(day), figures)
         self.assertEqual(
             self._overtime_lines(self.person), lines_before,
-            "Correcting the regular hours re-created the overtime of the day - "
+            "The extra time of a day that was right was made again - "
             "the manager's refusal came back as a decision nobody took")
 
     def test_a_decided_day_between_two_transferred_days_keeps_the_decision(self):
         """Working out the days around it leaves a refused day refused.
 
-        Core's overtime run re-creates every overtime line in the range it is
-        given, and a re-created line forgets the manager's decision. A day that
+        Core's time rules work out again every day in the range they are
+        given, and a record made again forgets the manager's decision. A day that
         was right must never be in that range.
         """
         self._left_by_an_older_transfer(self.person, 1, 8, 17)
         decided = self._recorded_here(self.person, 2, 8, 18)
-        decided.action_refuse_overtime()
+        decided.overtime_attendance_ids.action_refuse()
         after = self._left_by_an_older_transfer(self.person, 3, 8, 18)
         lines_before = self._overtime_lines(self.person)
         self.assertEqual([status for _id, status, _d in lines_before], ['refused'])
@@ -321,14 +423,14 @@ class TestTransferredAttendanceHasHours(TransactionCase):
         refused = self._left_by_an_older_transfer(self.person, 1, 8, 17)
         fine = self._left_by_an_older_transfer(self.second, 1, 8, 17)
         Attendance = type(self.env['hr.attendance'])
-        original = Attendance._update_overtime
+        original = Attendance._trigger_time_rules
 
         def refuse_the_first(records, *args, **kwargs):
             if self.person in records.employee_id:
                 raise UserError("Refused for the test")
             return original(records, *args, **kwargs)
 
-        with patch.object(Attendance, '_update_overtime', autospec=True,
+        with patch.object(Attendance, '_trigger_time_rules', autospec=True,
                           side_effect=refuse_the_first):
             results = self._run(self._source())
 
@@ -348,7 +450,7 @@ class TestTransferredAttendanceHasHours(TransactionCase):
     def _works_in_sofia(self):
         """The person works in Sofia, two or three hours ahead of UTC."""
         calendar = self.calendar.copy(
-            {'tz': 'Europe/Sofia'})
+            {'name': 'Sofia schedule (test)'})
         self.person.write({'tz': 'Europe/Sofia', 'resource_calendar_id': calendar.id})
 
     def test_a_night_stay_lands_under_the_morning_it_began_on(self):
@@ -366,7 +468,7 @@ class TestTransferredAttendanceHasHours(TransactionCase):
             'check_in': '2026-09-14 21:30:00',
             'check_out': '2026-09-15 05:30:00',
         }])
-        with patch.object(type(self.env['hr.attendance']), '_update_overtime',
+        with patch.object(type(self.env['hr.attendance']), '_trigger_time_rules',
                           side_effect=UserError("Refused for the test")):
             self._run(source)
 
@@ -382,24 +484,25 @@ class TestTransferredAttendanceHasHours(TransactionCase):
                          "the morning the stay began on")
 
     def test_the_carried_date_is_cores_when_the_zones_differ(self):
-        """Schedule kept in Sofia, person in UTC: the record reads core's date.
+        """Person in Sofia, their user in New York: the record reads core's date.
 
-        Core dates an attendance in the zone of the working hours first
-        (hr_attendance.py:90, _compute_date); the person's own zone - UTC
-        here - would file the same stay a day earlier. A carried record must
+        Core dates an attendance in the zone of the employee first
+        (hr_attendance.py, _compute_date; hr_employee.py, _get_tz); the zone of
+        their user would file the same stay a day earlier. A carried record must
         read exactly like one the doors made, whatever the daily figures do.
         """
-        calendar = self.calendar.copy(
-            {'tz': 'Europe/Sofia'})
-        self.person.write({'resource_calendar_id': calendar.id})
-        self.person.tz = 'UTC'
+        self.person.user_id = self.env['res.users'].create({
+            'name': 'Zone User (test)', 'login': 'zone-user-test',
+            'tz': 'America/New_York',
+        })
+        self.person.tz = 'Europe/Sofia'
         source = self._source([{
             'id': 502,
             'employee_id': [77, 'Transferred Person'],
             'check_in': '2026-09-14 21:30:00',
             'check_out': '2026-09-15 05:30:00',
         }])
-        with patch.object(type(self.env['hr.attendance']), '_update_overtime',
+        with patch.object(type(self.env['hr.attendance']), '_trigger_time_rules',
                           side_effect=UserError("Refused for the test")):
             self._run(source)
 
@@ -412,17 +515,18 @@ class TestTransferredAttendanceHasHours(TransactionCase):
         self.assertEqual(landed.date, made_here.date,
                          "a carried record is dated as one made here")
         self.assertEqual(landed.date, date(2026, 9, 15),
-                         "core reads the day in the schedule's zone, Sofia")
+                         "core reads the day in the zone of the employee, Sofia")
 
     def test_an_older_transfers_wrong_date_is_put_right_by_the_next_one(self):
         """A night stay an older transfer filed under the evening before moves to its morning."""
         self._works_in_sofia()
         self.env.flush_all()
         self.env.cr.execute(
-            "INSERT INTO hr_attendance (employee_id, check_in, check_out, in_mode, date)"
-            " VALUES (%s, %s, %s, 'rfid', %s) RETURNING id",
+            "INSERT INTO hr_attendance (employee_id, check_in, check_out, in_mode, date,"
+            " state, work_entry_type_id)"
+            " VALUES (%s, %s, %s, 'rfid', %s, 'validated', %s) RETURNING id",
             (self.person.id, NIGHT_STAY_IN, NIGHT_STAY_OUT,
-             '2026-09-14'))
+             '2026-09-14', self.company.attendance_work_entry_type_id.id))
         older = self.env['hr.attendance'].browse(self.env.cr.fetchone()[0])
 
         self._run(self._source())
@@ -433,7 +537,7 @@ class TestTransferredAttendanceHasHours(TransactionCase):
     def test_a_refusal_without_words_still_names_the_person(self):
         """When the system refuses without saying why, the person is still named."""
         self._left_by_an_older_transfer(self.person, 1, 8, 17)
-        with patch.object(type(self.env['hr.attendance']), '_update_overtime',
+        with patch.object(type(self.env['hr.attendance']), '_trigger_time_rules',
                           side_effect=UserError('')):
             results = self._run(self._source())
 
@@ -446,7 +550,7 @@ class TestTransferredAttendanceHasHours(TransactionCase):
         """A later pass of the same transfer writes the protocol again, name included."""
         self._left_by_an_older_transfer(self.person, 1, 8, 17)
         source = self._source()
-        with patch.object(type(self.env['hr.attendance']), '_update_overtime',
+        with patch.object(type(self.env['hr.attendance']), '_trigger_time_rules',
                           side_effect=UserError("Refused for the test")):
             self._run(source)
 
@@ -526,7 +630,7 @@ class TestTransferredAttendanceHasHours(TransactionCase):
         busy = self._left_by_an_older_transfer(self.person, 1, 8, 17)
         source = self._source()
 
-        with patch.object(type(self.env['hr.attendance']), '_update_overtime',
+        with patch.object(type(self.env['hr.attendance']), '_trigger_time_rules',
                           side_effect=errors.SerializationFailure()):
             self._run(source)
 

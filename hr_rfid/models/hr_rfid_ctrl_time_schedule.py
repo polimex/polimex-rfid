@@ -1,7 +1,6 @@
 import logging
-from datetime import datetime, time, timedelta
-
-from pytz import UTC, timezone
+from datetime import UTC, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from odoo import _, api, exceptions, fields, models
 from odoo.exceptions import ValidationError
@@ -150,17 +149,17 @@ class HrRfidTimeSchedule(models.Model):
         :return: sorted dates
         """
         calendar = company.resource_calendar_id
-        tz = timezone(calendar.tz or 'UTC')
+        tz = ZoneInfo(company.tz or 'UTC')
         yesterday = datetime.now(tz).date() - timedelta(days=1)
         # The controller keeps a day and a month: a year holds each one once.
         days = [day] if day else [yesterday + timedelta(days=ahead) for ahead in range(365)]
         noons = {
-            date: tz.localize(datetime.combine(date, time(12))).astimezone(UTC).replace(tzinfo=None)
+            date: datetime.combine(date, time(12), tzinfo=tz).astimezone(UTC).replace(tzinfo=None)
             for date in days
         }
         leaves = self.env['resource.calendar.leaves'].sudo().search([
             ('resource_id', '=', False),
-            ('time_type', '=', 'leave'),
+            ('count_as', '=', 'absence'),
             ('company_id', 'in', [company.id, False]),
             ('calendar_id', 'in', [calendar.id, False]),
             ('date_to', '>=', min(noons.values())),

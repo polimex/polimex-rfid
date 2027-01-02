@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="sale_wiz_form_inherit_label_button" model="ir.ui.view">
             <field name="name">Sale RFID Service - New Button</field>
             <field name="model">rfid.service.sale.wiz</field>
@@ -9,9 +8,8 @@
                 <xpath expr="//button[@special='cancel']" position="before">
                     <button name="print_label"
                             type="object" invisible="not generate_barcode_card"
-                            string="Print Label" icon="fa-print" data-hotkey="l"/>
+                            string="Print Label" icon="print" data-hotkey="l"/>
                 </xpath>
             </field>
         </record>
-    </data>
 </odoo>

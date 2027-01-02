@@ -23,7 +23,7 @@
                     <field name="pin_conflict" readonly="1" optional="hide"/>
                     <field name="employee_id" readonly="1" optional="hide"/>
                     <field name="partner_id" readonly="1" optional="hide"/>
-                    <button name="action_split" type="object" string="Split" icon="fa-scissors"
+                    <button name="action_split" type="object" string="Split" icon="content_cut"
                             invisible="card_count &lt; 2" title="One person per card"/>
                 </list>
             </field>

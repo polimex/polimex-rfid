@@ -37,17 +37,21 @@ msgstr "%s група"
 
 #. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_hierarchy_view
-msgid "<i class=\"fa fa-shield text-danger ms-auto\" title=\"Arm the Group\"/>"
-msgstr "<i class=\"fa fa-shield text-danger ms-auto\" title=\"Охрана на група\"/>"
+msgid ""
+"<i class=\"oi text-danger ms-auto\" data-icon=\"security\" title=\"Arm the "
+"Group\"/>"
+msgstr ""
+"<i class=\"oi text-danger ms-auto\" data-icon=\"security\" title=\"Охрана на"
+" група\"/>"
 
 #. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_hierarchy_view
 msgid ""
-"<i class=\"fa fa-universal-access text-success ms-auto\" title=\"Disarm the "
-"Group\"/>"
+"<i class=\"oi text-success ms-auto\" data-icon=\"accessibility\" "
+"title=\"Disarm the Group\"/>"
 msgstr ""
-"<i class=\"fa fa-universal-access text-success ms-auto\" title=\"Изкл Охрана"
-" на група\"/>"
+"<i class=\"oi text-success ms-auto\" data-icon=\"accessibility\" "
+"title=\"Изкл Охрана на група\"/>"
 
 #. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_controller_view_kanban
@@ -541,6 +545,11 @@ msgid ""
 msgstr ""
 "Име на обекта (сграда, етаж, стая и др.). Трябва да е уникално в рамките на "
 "родителския обект."
+
+#. module: hr_rfid_site_manager
+#: model:res.groups.privilege,placeholder:hr_rfid_site_manager.res_groups_privilege_site
+msgid "No"
+msgstr "Не"
 
 #. module: hr_rfid_site_manager
 #: model_terms:ir.actions.act_window,help:hr_rfid_site_manager.act_site_from_sites
@@ -1048,16 +1057,6 @@ msgid "User rights for the RFID Site module"
 msgstr "Потребителски права за RFID Site модула"
 
 #. module: hr_rfid_site_manager
-#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__website_message_ids
-msgid "Website Messages"
-msgstr "Съобщения в уебсайт"
-
-#. module: hr_rfid_site_manager
-#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__website_message_ids
-msgid "Website communication history"
-msgstr "История на комуникацията на уебсайт"
-
-#. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
 msgid ""
 "Webstack network modules (the hubs that talk to the controllers) located at "
@@ -1107,7 +1106,7 @@ msgstr "по обект"
 msgid "hr_rfid_site_tree"
 msgstr "hr_rfid_site_tree"
 
-#. module: base
+#. module: hr_rfid_site_manager
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_site_manager
 msgid "RFID Site Manager"
 msgstr "Мениджър на RFID обекти"

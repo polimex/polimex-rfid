@@ -159,7 +159,7 @@ Contains technical details about the hardware communication."""
                 """, cutoff, company.id or None))
 
     def _check_save_comms(self, vals):
-        save_comms = self.env['ir.config_parameter'].sudo().get_param('hr_rfid.save_webstack_communications') in ['true', 'True']
+        save_comms = self.env['ir.config_parameter'].sudo().get_bool('hr_rfid.save_webstack_communications')
         if not save_comms:
             if 'input_js' in vals:
                 vals.pop('input_js')
@@ -174,11 +174,11 @@ Contains technical details about the hardware communication."""
         self._check_save_comms(vals)
         return super(VendingEvents, self).write(vals)
 
-    # TODO: Replace this search() override with a proper ir.rule for group_customer.
+    # TODO: Replace this search() override with a proper ir.access row for group_customer.
     #  The current approach filters in Python (slow, breaks on auth='none' routes).
-    #  Correct solution: add ir.rule on hr.rfid.vending.event that limits
+    #  Correct solution: add an ir.access row on hr.rfid.vending.event that limits
     #  group_customer to records where employee_id is set, similar to
-    #  hr_rfid_group_operator_vending_events_rule in security.xml.
+    #  hr_rfid_group_operator_vending_events_rule in ir.access.csv.
     @api.model
     def search(self, *args, **kwargs):
         ret = super(VendingEvents, self).search(*args, **kwargs)

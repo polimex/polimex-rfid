@@ -27,9 +27,9 @@
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group string="What It Shows" name="what" invisible="not reader_ids">
-                            <field name="say_refusal" widget="boolean_toggle" options="{'autosave': False}"/>
-                            <field name="say_note" widget="boolean_toggle" options="{'autosave': False}"/>
-                            <field name="say_attendance" widget="boolean_toggle" options="{'autosave': False}" invisible="not offers_attendance"/>
+                            <field name="say_refusal" widget="boolean_toggle"/>
+                            <field name="say_note" widget="boolean_toggle"/>
+                            <field name="say_attendance" widget="boolean_toggle" invisible="not offers_attendance"/>
                             <field name="show_s"/>
                         </group>
                         <group string="The Screen Itself" name="device">

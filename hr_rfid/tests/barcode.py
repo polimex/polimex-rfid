@@ -191,8 +191,8 @@ class BarcodeCase(RFIDHttpCase):
     # -- what became of it ----------------------------------------------
     def _keep_what_modules_say(self):
         """The setting that keeps the raw text of a report on its system event."""
-        self.env["ir.config_parameter"].sudo().set_param(
-            "hr_rfid.save_webstack_communications", "true"
+        self.env["ir.config_parameter"].sudo().set_bool(
+            "hr_rfid.save_webstack_communications", True
         )
 
     def _module_events(self, module=None):

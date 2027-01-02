@@ -79,7 +79,7 @@ class TestPassagesAreChangedByTheirCompany(TransactionCase):
 
     def test_a_passage_of_another_company_stays_as_it_is(self):
         passage = self._passage(self.their_reader, self.their_person)
-        with mute_logger("odoo.addons.base.models.ir_rule"):
+        with mute_logger("odoo.addons.base.models.ir_access"):
             with self.assertRaises(AccessError):
                 self._changes(passage)
         self.env.invalidate_all() if hasattr(
@@ -89,7 +89,7 @@ class TestPassagesAreChangedByTheirCompany(TransactionCase):
 
     def test_a_passage_is_not_added_for_another_company(self):
         as_manager = self.env(user=self.manager.id)
-        with mute_logger("odoo.addons.base.models.ir_rule"):
+        with mute_logger("odoo.addons.base.models.ir_access"):
             with self.assertRaises(AccessError):
                 self._passage(self.their_reader, self.their_person, env=as_manager)
 
@@ -99,7 +99,7 @@ class TestPassagesAreChangedByTheirCompany(TransactionCase):
         passage = self._passage(self.their_reader)
         seen = self.env["hr.rfid.event.user"].with_user(self.manager)
         self.assertTrue(seen.search([("id", "=", passage.id)]))
-        with mute_logger("odoo.addons.base.models.ir_rule"):
+        with mute_logger("odoo.addons.base.models.ir_access"):
             with self.assertRaises(AccessError):
                 self._changes(passage)
 
@@ -110,7 +110,7 @@ class TestPassagesAreChangedByTheirCompany(TransactionCase):
         self._changes(ours)
         self.assertEqual(ours.event_action, "2")
         theirs = self._passage(self.their_reader, contact=guest)
-        with mute_logger("odoo.addons.base.models.ir_rule"):
+        with mute_logger("odoo.addons.base.models.ir_access"):
             with self.assertRaises(AccessError):
                 self._changes(theirs)
 
@@ -119,6 +119,6 @@ class TestPassagesAreChangedByTheirCompany(TransactionCase):
         self._changes(ours)
         self.assertEqual(ours.event_action, "2")
         theirs = self._passage(self.their_reader)
-        with mute_logger("odoo.addons.base.models.ir_rule"):
+        with mute_logger("odoo.addons.base.models.ir_access"):
             with self.assertRaises(AccessError):
                 self._changes(theirs)

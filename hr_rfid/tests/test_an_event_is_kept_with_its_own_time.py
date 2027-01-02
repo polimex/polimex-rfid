@@ -78,11 +78,14 @@ class TestAnEventIsKeptWithItsOwnTime(TransactionCase):
                 )
 
     def test_an_hour_skipped_in_spring_is_the_clock_not_yet_moved(self):
-        """03:30 on 28.03.2027 is on no clock but the one still to be set."""
-        self.assertEqual(
-            self._happened("2027-03-28", "03:30:00", "2027-03-28 01:30:05"),
-            "2027-03-28 01:30:00",
-        )
+        """03:30 on 28.03.2027 is on no clock but the one still to be set. It is
+        so as well when that clock runs a little ahead of ours."""
+        for received in ("2027-03-28 01:30:05", "2027-03-28 01:29:30"):
+            with self.subTest(received=received):
+                self.assertEqual(
+                    self._happened("2027-03-28", "03:30:00", received),
+                    "2027-03-28 01:30:00",
+                )
 
     def test_a_module_with_a_clock_that_never_changes_is_read_as_before(self):
         for tz, kept in (

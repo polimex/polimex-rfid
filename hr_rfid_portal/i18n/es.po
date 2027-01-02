@@ -19,10 +19,10 @@ msgstr ""
 #. module: hr_rfid_portal
 #: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_barcode_table
 msgid ""
-"<i class=\"fa fa-download\"/>\n"
+"<i class=\"oi\" data-icon=\"download\"/>\n"
 "                                Download"
 msgstr ""
-"<i class=\"fa fa-download\"/>\n"
+"<i class=\"oi\" data-icon=\"download\"/>\n"
 "                                Descargar"
 
 #. module: hr_rfid_portal
@@ -59,7 +59,7 @@ msgstr "URL del portal del cliente"
 #: model:ir.model.fields,field_description:hr_rfid_portal.field_hr_rfid_card__display_name
 #: model:ir.model.fields,field_description:hr_rfid_portal.field_ir_actions_report__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: hr_rfid_portal
 #: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_user_event_table
@@ -72,7 +72,7 @@ msgid "Download"
 msgstr "Descargar"
 
 #. module: hr_rfid_portal
-#: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
+#: model:portal.entry,name:hr_rfid_portal.portal_entry_events
 msgid "Events"
 msgstr "Eventos"
 
@@ -133,12 +133,12 @@ msgid "Report Action"
 msgstr "Acción de informe"
 
 #. module: hr_rfid_portal
-#: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
+#: model:portal.entry,description:hr_rfid_portal.portal_entry_events
 msgid "Review all Events generated from you"
 msgstr "Ver todos los eventos generados por usted"
 
 #. module: hr_rfid_portal
-#: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
+#: model:portal.entry,description:hr_rfid_portal.portal_entry_webcards
 msgid "Review all WebCards related to you"
 msgstr "Ver todas las WebCards relacionadas con usted"
 
@@ -198,7 +198,7 @@ msgid "Web Cards"
 msgstr "Tarjetas Web"
 
 #. module: hr_rfid_portal
-#: model_terms:ir.ui.view,arch_db:hr_rfid_portal.portal_my_home_hr_rfid
+#: model:portal.entry,name:hr_rfid_portal.portal_entry_webcards
 msgid "WebCards"
 msgstr "Tarjetas Web"
 
@@ -224,7 +224,7 @@ msgstr "No puede %s %s campos en la tarjeta."
 msgid "You have not write access of %s field."
 msgstr "No tiene acceso de escritura al campo %s."
 
-#. module: base
+#. module: hr_rfid_portal
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_portal
 msgid "RFID Portal Access"
 msgstr "Acceso al portal RFID"

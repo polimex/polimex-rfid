@@ -23,7 +23,7 @@
             <!-- Insert a new button into the button_box -->
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button class="oe_stat_button" name="%(action_hr_rfid_card_cameras)d" type="action"
-                        icon="fa-video-camera" context="{'default_card_id': id}"
+                        icon="videocam" icon_class="oi-filled" context="{'default_card_id': id}"
                         groups="polimex_ip_cam.group_cctv_user"
                         help="List Cameras in which this card is included"
                         invisible="camera_count == 0">

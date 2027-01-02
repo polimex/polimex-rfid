@@ -65,7 +65,7 @@
                 <sheet>
                     <div name="button_box" class="oe_button_box">
                         <button name="action_view_runs" type="object" class="oe_stat_button"
-                                icon="fa-history" invisible="not run_count">
+                                icon="history" invisible="not run_count">
                             <field name="run_count" widget="statinfo" string="Runs"/>
                         </button>
                     </div>
@@ -115,7 +115,7 @@
                                 <button name="action_trust_new_host_key" type="object"
                                         string="Trust the new server key" class="btn-link"
                                         context="{'shown_key': sftp_host_key_offered}"
-                                        icon="fa-unlock"
+                                        icon="lock_open"
                                         groups="hr_rfid.hr_rfid_group_manager"
                                         confirm="Odoo will send the files only to a server that shows this new key. Do this only after the server's administrator confirmed that this is the key of the server."/>
                             </div>

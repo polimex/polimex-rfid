@@ -459,6 +459,7 @@ msgstr "Wenn aktiviert, erfordern neue Nachrichten Ihre Aufmerksamkeit."
 
 #. module: hr_rfid_payroll_export
 #: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_error
+#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr ""
 "Wenn aktiviert, liegt bei einigen Nachrichten ein Übermittlungsfehler vor."
@@ -852,6 +853,11 @@ msgid "SFTP user"
 msgstr "SFTP-Benutzer"
 
 #. module: hr_rfid_payroll_export
+#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "SMS-Zustellungsfehler"
+
+#. module: hr_rfid_payroll_export
 #. odoo-python
 #: code:addons/hr_rfid_payroll_export/models/hr_rfid_payroll_export.py:0
 msgid ""
@@ -1153,16 +1159,6 @@ msgid "User name for the SFTP server."
 msgstr "Benutzername für den SFTP-Server."
 
 #. module: hr_rfid_payroll_export
-#: model:ir.model.fields,field_description:hr_rfid_payroll_export.field_hr_rfid_payroll_export__website_message_ids
-msgid "Website Messages"
-msgstr "Website-Nachrichten"
-
-#. module: hr_rfid_payroll_export
-#: model:ir.model.fields,help:hr_rfid_payroll_export.field_hr_rfid_payroll_export__website_message_ids
-msgid "Website communication history"
-msgstr "Website-Kommunikationsverlauf"
-
-#. module: hr_rfid_payroll_export
 #: model_terms:ir.ui.view,arch_db:hr_rfid_payroll_export.hr_rfid_payroll_export_view_form
 msgid "What goes into the file"
 msgstr "Inhalt der Datei"
@@ -1290,12 +1286,12 @@ msgstr "hat keine %s"
 msgid "has no card in the system for this pass"
 msgstr "hat für diesen Durchgang keine Karte im System"
 
-#. module: base
+#. module: hr_rfid_payroll_export
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_payroll_export
 msgid "RFID Payroll Export"
 msgstr "RFID-Lohnabrechnungsexport"
 
-#. module: base
+#. module: hr_rfid_payroll_export
 #: model:ir.module.module,summary:base.module_hr_rfid_payroll_export
 msgid ""
 "Hand the passes through the doors or the attendance of each day to a payroll"

@@ -9,14 +9,13 @@ code for it.
 """
 
 import re
-from datetime import timedelta
-
-import pytz
+from datetime import timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from odoo import fields
 from odoo.tests import HttpCase, new_test_user, tagged
 
-from odoo.addons.hr_rfid.tests.common import read_english
+from odoo.addons.hr_rfid.tests.common import create_door, read_english
 
 CUSTOMERS_TIMEZONE = "Europe/Sofia"
 
@@ -101,6 +100,66 @@ class TestTheCustomerReadsTheirServices(HttpCase):
             }
         )
 
+    def test_the_services_are_reached_from_the_first_page(self):
+        """The customer clicks the card on My Account and reads what they bought."""
+        self.start_tour("/my", "rfid_service_portal_my_services", login="pool_customer")
+
+    def test_the_card_is_shared_under_a_title_in_the_cashiers_language(self):
+        self.env["res.lang"]._activate_lang("bg_BG")
+        self.env["hr.rfid.access.group.door.rel"].create(
+            {
+                "access_group_id": self.service.access_group_id.id,
+                "door_id": create_door(self.env, "Pool", "POOL00001", 97, 9701).id,
+            }
+        )
+        wizard = self.env["rfid.service.sale.wiz"].create(
+            {
+                "service_id": self.service.id,
+                "card_number": "5544332211",
+                "partner_id": self.customer.partner_id.id,
+                "email": "pool_customer@example.com",
+            }
+        )
+
+        # The sale opens from the service, and the browser says so.
+        from_the_service = {
+            "active_id": self.service.id,
+            "active_model": "rfid.service",
+            "lang": "bg_BG",
+        }
+        title = wizard.with_context(**from_the_service).share_card()["name"]
+
+        self.assertIn(self.customer.name, title)
+        self.assertNotIn("Share", title)
+
+    def test_who_bought_nothing_has_no_card_on_the_first_page(self):
+        """NEGATIVE: somebody else's services do not count as the visitor's."""
+        new_test_user(
+            self.env,
+            login="no_customer",
+            password="no_customer",
+            groups="base.group_portal",
+            lang="en_US",
+        )
+
+        self.start_tour("/my", "rfid_service_portal_no_services", login="no_customer")
+
+    def test_only_the_card_of_the_services_counts_the_services(self):
+        """The other cards of the first page are not shown because of a service."""
+        self.authenticate("pool_customer", "pool_customer")
+
+        counted = self.make_jsonrpc_request(
+            "/my/counters",
+            {
+                "counters": {
+                    "service_count": "service_category",
+                    "another_count": "service_category",
+                }
+            },
+        )
+
+        self.assertEqual(counted, {"service_count": 1, "another_count": 0})
+
     def _the_page(self):
         self.authenticate("pool_customer", "pool_customer")
         page = self.url_open("/my/rfid_services")
@@ -113,9 +172,9 @@ class TestTheCustomerReadsTheirServices(HttpCase):
         Read off the row itself, whichever way the customer's language writes
         an hour (14:07 or 02:07 PM): the hour next to the seven minutes.
         """
-        their_zone = pytz.timezone(CUSTOMERS_TIMEZONE)
+        their_zone = ZoneInfo(CUSTOMERS_TIMEZONE)
         on_their_clock = {
-            pytz.utc.localize(moment).astimezone(their_zone).hour % 12
+            moment.replace(tzinfo=timezone.utc).astimezone(their_zone).hour % 12
             for moment in (self.theirs.start_date, self.theirs.end_date)
         }
 

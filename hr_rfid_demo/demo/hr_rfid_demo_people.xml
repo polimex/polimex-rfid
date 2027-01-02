@@ -95,19 +95,67 @@
         <record id="demo_calendar_night" model="resource.calendar">
             <field name="name">Demo Night Shift 22:00-06:00</field>
             <field name="company_id" ref="base.main_company"/>
-            <field name="tz">Europe/Sofia</field>
             <field name="hours_per_day">8</field>
             <field name="attendance_ids" eval="[(5, 0, 0)]
-                + [(0, 0, {'name': 'Night %s evening' % day, 'dayofweek': str(day), 'hour_from': 22.0, 'hour_to': 24.0, 'day_period': 'afternoon'}) for day in range(0, 5)]
-                + [(0, 0, {'name': 'Night %s morning' % day, 'dayofweek': str(day), 'hour_from': 0.0, 'hour_to': 6.0, 'day_period': 'morning'}) for day in range(1, 6)]"/>
+                + [(0, 0, {'dayofweek': str(day), 'hour_from': 22.0, 'hour_to': 24.0}) for day in range(0, 5)]
+                + [(0, 0, {'dayofweek': str(day), 'hour_from': 0.0, 'hour_to': 6.0}) for day in range(1, 6)]"/>
         </record>
         <!-- The people of the demo work ordinary days: morning, break,
-             afternoon, one working day. hr_attendance_late's own showcase
-             turns this core calendar into shifts (each range a shift of its
-             own), and a full day then reads as one shift plus overtime every
-             single day. -->
-        <record id="resource.resource_calendar_std_38h" model="resource.calendar">
+             afternoon, one working day. The 40 hours a week of hr's demo staff
+             says how long a day is and not when it begins, and without hours
+             there is no lateness and no overtime to show. -->
+        <record id="demo_calendar_day" model="resource.calendar">
+            <field name="name">Demo Day 08:00-17:00</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="attendance_ids" eval="[(5, 0, 0)]
+                + [(0, 0, {'dayofweek': str(day), 'hour_from': 8.0, 'hour_to': 12.0}) for day in range(0, 5)]
+                + [(0, 0, {'dayofweek': str(day), 'hour_from': 13.0, 'hour_to': 17.0}) for day in range(0, 5)]"/>
             <field name="daily_ranges_are_shifts" eval="False"/>
+        </record>
+        <record id="hr.employee_admin" model="hr.employee">
+            <field name="resource_calendar_id" ref="demo_calendar_day"/>
+        </record>
+        <record id="hr.employee_ngh" model="hr.employee">
+            <field name="resource_calendar_id" ref="demo_calendar_day"/>
+        </record>
+        <record id="hr.employee_chs" model="hr.employee">
+            <field name="resource_calendar_id" ref="demo_calendar_day"/>
+        </record>
+        <record id="hr.employee_mit" model="hr.employee">
+            <field name="resource_calendar_id" ref="demo_calendar_day"/>
+        </record>
+        <record id="hr.employee_niv" model="hr.employee">
+            <field name="resource_calendar_id" ref="demo_calendar_day"/>
+        </record>
+        <record id="hr.employee_stw" model="hr.employee">
+            <field name="resource_calendar_id" ref="demo_calendar_day"/>
+        </record>
+        <record id="hr.employee_fme" model="hr.employee">
+            <field name="resource_calendar_id" ref="demo_calendar_day"/>
+        </record>
+        <record id="hr.employee_fpi" model="hr.employee">
+            <field name="resource_calendar_id" ref="demo_calendar_day"/>
+        </record>
+        <record id="hr.employee_jth" model="hr.employee">
+            <field name="resource_calendar_id" ref="demo_calendar_day"/>
+        </record>
+        <record id="hr.employee_vad" model="hr.employee">
+            <field name="resource_calendar_id" ref="demo_calendar_day"/>
+        </record>
+        <record id="hr.employee_han" model="hr.employee">
+            <field name="resource_calendar_id" ref="demo_calendar_day"/>
+        </record>
+        <record id="hr.employee_jve" model="hr.employee">
+            <field name="resource_calendar_id" ref="demo_calendar_day"/>
+        </record>
+        <record id="hr.employee_jep" model="hr.employee">
+            <field name="resource_calendar_id" ref="demo_calendar_day"/>
+        </record>
+        <record id="hr.employee_lur" model="hr.employee">
+            <field name="resource_calendar_id" ref="demo_calendar_day"/>
+        </record>
+        <record id="hr.employee_hne" model="hr.employee">
+            <field name="resource_calendar_id" ref="demo_calendar_day"/>
         </record>
         <record id="hr.employee_jod" model="hr.employee">
             <field name="resource_calendar_id" ref="demo_calendar_night"/>

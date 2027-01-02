@@ -57,47 +57,47 @@
                                     type="object"
                                     class="oe_stat_button"
                                     invisible="door_count == 0"
-                                    icon="fa-search-plus">
+                                    icon="zoom_in">
                                 <field name="door_count" widget="statinfo" string="Door records"/>
                             </button>
                             <button name="open_controller_list_action"
                                     type="object"
                                     class="oe_stat_button"
                                     invisible="controller_count == 0"
-                                    icon="fa-search-plus">
+                                    icon="zoom_in">
                                 <field name="controller_count" widget="statinfo" string="Controller records"/>
                             </button>
                             <button name="open_webstack_list_action"
                                     type="object"
                                     class="oe_stat_button"
                                     invisible="webstack_count == 0"
-                                    icon="fa-search-plus">
+                                    icon="zoom_in">
                                 <field name="webstack_count" widget="statinfo" string="Module records"/>
                             </button>
                             <button name="open_access_group_list_action"
                                     type="object"
                                     class="oe_stat_button"
                                     invisible="access_group_count == 0"
-                                    icon="fa-search-plus">
+                                    icon="zoom_in">
                                 <field name="access_group_count" widget="statinfo" string="Access Group records"/>
                             </button>
                             <button name="open_alarm_line_group_list_action"
                                     type="object"
                                     class="oe_stat_button"
                                     invisible="alarm_line_group_count == 0"
-                                    icon="fa-search-plus">
+                                    icon="zoom_in">
                                 <field name="alarm_line_group_count" widget="statinfo" string="Alarm Line Group records"/>
                             </button>
                             <button name="open_child_site_list_action"
                                     type="object"
                                     class="oe_stat_button"
                                     invisible="child_count == 0"
-                                    icon="fa-search-plus">
+                                    icon="zoom_in">
                                 <field name="child_count" widget="statinfo" string="Child records"/>
                             </button>
 
                             <button name="create_child" type="object" class="oe_stat_button text-primary"
-                                    icon="fa-plus"
+                                    icon="add"
                                     help="Create a new child site">
                                 Create Child
                             </button>
@@ -186,9 +186,9 @@
                     <separator/>
                     <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
                     <searchpanel>
-                        <field name="company_id" groups="base.group_multi_company" icon="fa-building"
+                        <field name="company_id" groups="base.group_multi_company" icon="business"
                                enable_counters="1"/>
-                        <field name="parent_id" select="multi" string="Sites" icon="fa-building" color="#338FFC"
+                        <field name="parent_id" select="multi" string="Sites" icon="business" color="#338FFC"
                                enable_counters="1"/>
                     </searchpanel>
                 </search>
@@ -210,18 +210,18 @@
                                 <button class="btn btn-link" name="disarm" type="object"
                                         groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                         t-if="record.state.raw_value == 'arm'">
-                                    <i class="fa fa-universal-access text-success ms-auto"
+                                    <i class="oi text-success ms-auto" data-icon="accessibility"
                                        title="Disarm the Group"/>
                                 </button>
                                 <button class="btn btn-link" name="arm" type="object"
                                         groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                         t-if="record.state.raw_value == 'disarm'">
-                                    <i class="fa fa-shield text-danger ms-auto"
+                                    <i class="oi text-danger ms-auto" data-icon="security"
                                        title="Arm the Group"/>
                                 </button>
                                 <field name="name"/>
                                 <button class="btn btn-link" name="open_access_group_list_action" type="object">
-                                    <i class="fa fa-circle text-success ms-auto"
+                                    <i class="oi oi-filled text-success ms-auto" data-icon="circle"
                                        t-if="record.make_access_group.raw_value"
                                        title="Available Access Group"/>
                                 </button>

@@ -796,8 +796,8 @@ class TestTheFirstStartOfASite(BarcodeCase):
         """With the setting to accept new modules its first scan registers it,
         switched off, as a report does; it opens nothing until the operator
         switches it on. The factory key registers nobody."""
-        self.env["ir.config_parameter"].sudo().set_param(
-            "hr_rfid.save_new_webstacks", "True"
+        self.env["ir.config_parameter"].sudo().set_bool(
+            "hr_rfid.save_new_webstacks", True
         )
         Module = self.env["hr.rfid.webstack"].with_context(active_test=False)
         scan = {"events": [self._quick("X1")], "serial": 381305}
@@ -851,8 +851,8 @@ class TestAModuleThatIsNotAccepted(BarcodeCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.env["ir.config_parameter"].sudo().set_param(
-            "hr_rfid.save_new_webstacks", "False"
+        cls.env["ir.config_parameter"].sudo().set_bool(
+            "hr_rfid.save_new_webstacks", False
         )
         cls.Fail = cls.env["hr.rfid.barcode.auth.fail"]
 
@@ -1069,7 +1069,7 @@ class TestARequestThatCouldNotBeHandled(BarcodeCase):
 
         with (
             patch.object(Validator, "_bc_decide", lose_once),
-            patch("odoo.service.model.time.sleep"),
+            patch("odoo.http.retrying.time.sleep"),
         ):
             command = self._ask(self.employee_card.barcode_number)
 

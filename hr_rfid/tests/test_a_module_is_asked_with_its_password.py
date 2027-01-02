@@ -470,9 +470,11 @@ class TestAModuleIsAskedWithItsPassword(TransactionCase):
         with patch.object(type(ctrl), "_command_the_siren", return_value=command):
             told = door.siren_on()["params"]
         self.assertEqual(told["title"], "Check the sirens: some may not be switched")
-        self._with(self._that_carries_out(), door.siren_off)
+        told = self._with(self._that_carries_out(), door.siren_off)["params"]
+        self.assertEqual(told["message"], "Siren turned Off successful")
         told = self._with(self._that_carries_out(), door.siren_on)["params"]
         self.assertEqual(told["type"], "success")
+        self.assertEqual(told["message"], "Siren turned On successful")
         self.assertTrue(ctrl.siren_state)
         self._with(refuses, door.siren_off)
         self.assertTrue(ctrl.siren_state)

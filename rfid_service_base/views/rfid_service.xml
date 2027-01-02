@@ -93,7 +93,7 @@
                                     <div class="o_kanban_primary_left">
                                         <div class="o_primary">
                                             <span class="o_text_overflow">
-                                                <t t-esc="record.name.value"/>
+                                                <t t-out="record.name.value"/>
                                             </span>
                                             <div t-if="record.displayed_image_id.value">
                                                 <a name="action_new_sale" type="object">
@@ -102,24 +102,24 @@
                                             </div>
                                             <span class="o_text_overflow text-muted"
                                                   t-if="record.service_type.value">
-                                                <span class="fa fa-user mr-2" aria-label="Type" title="Type"></span>
-                                                <t t-esc="record.service_type.value"/>
+                                                <span class="oi oi-filled mr-2" data-icon="person" aria-label="Type" title="Type"></span>
+                                                <t t-out="record.service_type.value"/>
                                             </span>
                                             <div t-if="record.time_interval_start.raw_value or record.time_interval_end.raw_value"
                                                  class="text-muted d-flex align-items-center">
-                                                <span class="fa fa-clock-o mr-2" title="Start"></span>
+                                                <span class="oi mr-2" data-icon="schedule" title="Start"></span>
                                                 <field name="time_interval_start" widget="float_time"/>
                                                 <i t-if="record.time_interval_end.raw_value"
-                                                   class="fa fa-long-arrow-right mx-2 oe_read_only"
+                                                   class="oi mx-2 oe_read_only" data-icon="east"
                                                    aria-label="Arrow icon" title="Arrow"/>
                                                 <field name="time_interval_end" widget="float_time"/>
                                             </div>
 
                                             <div t-if="record.access_group_id.value"
                                                  class="text-muted">
-                                                <span class="fa fa-envelope-o mr-2" aria-label="Group"
+                                                <span class="oi mr-2" data-icon="mail" aria-label="Group"
                                                       title="Group"></span>
-                                                <t t-esc="record.access_group_id.value"/>
+                                                <t t-out="record.access_group_id.value"/>
                                             </div>
                                             <field name="tag_ids" widget="many2many_tags"
                                                    options="{'color_field': 'color'}"/>
@@ -189,7 +189,7 @@
                                 <field name="generate_barcode_card"/>
                             </group>
                             <p class="text-muted">
-                                <i class="fa fa-lightbulb-o" role="img"/>
+                                <i class="oi" data-icon="lightbulb" role="img"/>
                                 Tip: turn Fixed Time on to make every card expire at the same wall-clock cut-off (for example "all day passes end at 18:00"). Leave it off for rolling windows (e.g. "4 hours from check-in").
                             </p>
                             <group id="rfid_service_form_group2">
@@ -252,8 +252,8 @@
                     <field name="name"/>
                     <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
                     <searchpanel>
-                        <field name="service_type" icon="fa-building" enable_counters="1"/>
-                        <field name="card_type" icon="fa-users" enable_counters="1"/>
+                        <field name="service_type" icon="business" enable_counters="1"/>
+                        <field name="card_type" icon="group" icon_class="oi-filled" enable_counters="1"/>
                     </searchpanel>
                 </search>
             </field>

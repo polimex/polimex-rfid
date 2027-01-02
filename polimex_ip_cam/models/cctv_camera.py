@@ -3,10 +3,10 @@ import logging
 import re
 import secrets
 from datetime import datetime, timedelta, timezone
-
-import pytz
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from odoo import Command, _, api, fields, models
+from odoo.tools.date_utils import all_timezones
 
 from odoo.addons.hr_rfid.models.hr_rfid_webstack import get_local_ip
 
@@ -32,7 +32,7 @@ _logger = logging.getLogger(__name__)
 BARRIER_GATE_IN_LIST = '1'
 
 # put POSIX 'Etc/*' entries at the end to avoid confusing users - see bug 1086728
-_tzs = [(tz, tz) for tz in sorted(pytz.all_timezones, key=lambda tz: tz if not tz.startswith('Etc/') else '_')]
+_tzs = [(tz, tz) for tz in sorted(all_timezones, key=lambda tz: tz if not tz.startswith('Etc/') else '_')]
 def _tz_get(self):
     return _tzs
 
@@ -140,6 +140,7 @@ class CctvCamera(models.Model):
     event_secret = fields.Char(
         string='Event Key', required=True, readonly=True, copy=False,
         default=lambda self: self._new_event_secret(),
+        init_storage='_init_event_secret',
         groups='polimex_ip_cam.group_cctv_manager',
         help="The secret end of the address this camera sends its plates to. "
              "Made by the system, different for every camera.")
@@ -288,7 +289,7 @@ class CctvCamera(models.Model):
     @api.depends('tz')
     def _compute_tz_offset(self):
         for cam in self:
-            cam.tz_offset = datetime.now(pytz.timezone(cam.tz or 'GMT')).strftime('%z')
+            cam.tz_offset = datetime.now(ZoneInfo(cam.tz or 'GMT')).strftime('%z')
 
     @api.depends('connection_status')
     def _compute_connection_message(self):
@@ -415,14 +416,12 @@ class CctvCamera(models.Model):
     def _new_event_secret(self):
         return secrets.token_urlsafe(16)
 
-    def _init_column(self, column_name):
+    def _init_event_secret(self):
         """The cameras from before the update get a key each.
 
         Odoo fills a new column with one value for all rows, and that would
         be one key for all cameras.
         """
-        if column_name != 'event_secret':
-            return super()._init_column(column_name)
         self.env.cr.execute("SELECT id FROM cctv_camera WHERE event_secret IS NULL")
         for (camera_id,) in self.env.cr.fetchall():
             self.env.cr.execute(
@@ -1841,9 +1840,9 @@ class CctvCamera(models.Model):
                                 "these firmwares misstate it; the wall clock "
                                 "is compared in the camera's own time zone"))
                             reported = reported.replace(tzinfo=None)
-                        cam_tz = pytz.timezone(self.tz) if self.tz else pytz.utc
-                        reported = cam_tz.localize(reported)
-                        drift = abs((reported.astimezone(pytz.utc)
+                        cam_tz = ZoneInfo(self.tz) if self.tz else timezone.utc
+                        reported = reported.replace(tzinfo=cam_tz)
+                        drift = abs((reported.astimezone(timezone.utc)
                                      - datetime.now(timezone.utc)).total_seconds())
                         details.append('  %s' % self.env._(
                             "difference from the server clock: about %(sec)s second(s)",
@@ -1852,7 +1851,7 @@ class CctvCamera(models.Model):
                             problems.append(self.env._(
                                 "The camera clock is off by about %(sec)s seconds - "
                                 "recognitions will carry the wrong time.", sec=int(drift)))
-                    except (ValueError, pytz.UnknownTimeZoneError):
+                    except (ValueError, OSError, ZoneInfoNotFoundError):
                         details.append('  %s' % self.env._(
                             "the reported time could not be compared"))
 

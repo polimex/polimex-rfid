@@ -352,13 +352,15 @@ class TestReconcileWithTheSource(TransactionCase):
         """Пропуснатото по решение не е загуба: редът казва кое и защо."""
         rows = self._with_a_module_left_out(decided=True)
 
-        modules = rows[str(KIND_LABELS['hr.rfid.webstack'])]
+        # Not inside _(): the name of a model would go to the translators.
+        module, controller = KIND_LABELS['hr.rfid.webstack'], KIND_LABELS['hr.rfid.ctrl']
+        modules = rows[self.env._(module)]
         self.assertNotEqual(modules['status'], 'error', modules['error'])
         self.assertIn('243585', modules['error'], 'протоколът не казва кой модул е оставен')
         self.assertIn('228', modules['error'])
         self.assertIn(self.tenant.name, modules['error'], 'the company is named as it is here')
         self.assertIn('decision', modules['error'])
-        controllers = rows[str(KIND_LABELS['hr.rfid.ctrl'])]
+        controllers = rows[self.env._(controller)]
         self.assertNotEqual(controllers['status'], 'error',
                             'контролерът на оставения модул е отчетен с него: %s'
                             % controllers['error'])
@@ -367,8 +369,8 @@ class TestReconcileWithTheSource(TransactionCase):
         """Отрицателният близнак: без решение липсващият модул е грешка."""
         rows = self._with_a_module_left_out(decided=False)
 
-        self.assertEqual(rows[str(KIND_LABELS['hr.rfid.webstack'])]['status'], 'error')
-        self.assertEqual(rows[str(KIND_LABELS['hr.rfid.ctrl'])]['status'], 'error')
+        for kind in (KIND_LABELS['hr.rfid.webstack'], KIND_LABELS['hr.rfid.ctrl']):
+            self.assertEqual(rows[self.env._(kind)]['status'], 'error')
 
     # ── съгласие ──────────────────────────────────────────────
 

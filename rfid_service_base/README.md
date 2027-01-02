@@ -37,7 +37,7 @@ RFID Service Base provides the infrastructure for managing temporary access serv
 
 ## 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - hr_rfid module installed
 - Python 3.8+
 

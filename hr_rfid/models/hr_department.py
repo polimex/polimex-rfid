@@ -168,15 +168,13 @@ class HrDepartmentDefAccGrWizard(models.TransientModel):
         expired = members._whose_access_has_expired(self.def_acc_gr)
         if not expired:
             return None
-        action = self.balloon_warning_sticky(
+        return self._and_show_the_new_state(self.balloon_warning_sticky(
             self.env._('Expired access'),
             self.env._(
                 'The access to "%(group)s" has expired for: %(names)s. To let them in again, '
                 'set a new date with "Mass Add/Remove", or leave the date empty there for '
                 'permanent access.',
-                group=self.def_acc_gr.name, names=format_list(self.env, expired.mapped('name'))))
-        action['params']['next'] = {'type': 'ir.actions.act_window_close'}
-        return action
+                group=self.def_acc_gr.name, names=format_list(self.env, expired.mapped('name')))))
 
 
 class HrDepartmentMassAccGrsWiz(models.TransientModel):

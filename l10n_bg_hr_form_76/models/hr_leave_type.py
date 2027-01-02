@@ -25,7 +25,7 @@ def form76_code_in_cyrillic(code):
 
 
 class HolidaysType(models.Model):
-    _inherit = "hr.leave.type"
+    _inherit = "hr.work.entry.type"
 
     form76_code = fields.Char(
         "Form 76 Code",

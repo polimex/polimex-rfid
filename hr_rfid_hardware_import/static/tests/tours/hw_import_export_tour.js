@@ -22,7 +22,7 @@ registry.category("web_tour.tours").add("hw_import_export_tour", {
         },
         {
             content: "The export is offered with its icon",
-            trigger: "button[name='action_open_export'] i.fa-download",
+            trigger: "button[name='action_open_export'] i[data-icon='download']",
             run: "click",
         },
         {

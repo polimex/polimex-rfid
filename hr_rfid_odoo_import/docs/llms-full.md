@@ -2,17 +2,17 @@
 id: hr_rfid_odoo_import
 title: RFID Odoo Data Import
 module: hr_rfid_odoo_import
-module_version: 19.0.3.1.28
-odoo_version: '19.0'
+module_version: 20.0.3.1.28
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
 - administrator
 - developer
 companion_doc: llms.txt
-summary: Import RFID access control data from older Odoo instances (v14-v18)
+summary: Import RFID access control data from older Odoo instances (v14-v19)
 last_updated: '2027-01-01'
-source_digest: sha256:68e52ee9547bf570ec4ae48b66b43438754801aae859aaeaa936b14482afe3da
+source_digest: sha256:d67428de5f3f56747fbad10fffceac80abcb5f3dec73c0f86613dbc4e6275ad6
 depends:
 - hr_rfid
 entities:
@@ -71,9 +71,9 @@ chunking:
 ---
 
 
-# RFID Odoo Data Import - `hr_rfid_odoo_import` v19.0.3.1.28
+# RFID Odoo Data Import - `hr_rfid_odoo_import` v20.0.3.1.28
 
-Import RFID access control data from older Odoo instances (v14-v18)
+Import RFID access control data from older Odoo instances (v14-v19)
 
 > **Audience: system administrators and developers.** End users who only configure and use the module should read [`llms.txt`](llms.txt) instead.
 
@@ -83,7 +83,7 @@ Import RFID access control data from older Odoo instances (v14-v18)
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_odoo_import`
-- **Version**: `19.0.3.1.28`
+- **Version**: `20.0.3.1.28`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -102,21 +102,21 @@ RFID Odoo Data Import
    :target: https://polimex.co
    :alt: License: AGPL-3
 
-Import RFID access control data from older Odoo instances (v14-v18) into Odoo 19
+Import RFID access control data from older Odoo instances (v14-v19) into Odoo 20
 via XML-RPC API.
 
 Overview
 ========
 
 This module provides a multi-step wizard for migrating RFID access control data
-from older Odoo instances into Odoo 19. It connects to the source Odoo via
+from older Odoo instances into Odoo 20. It connects to the source Odoo via
 XML-RPC API, reads configuration and historical data, and recreates it in the
 target database.
 
 Features
 ========
 
-* **XML-RPC connection** - works with any Odoo instance (local or remote, v14-v18)
+* **XML-RPC connection** - works with any Odoo instance (local or remote, v14-v19)
 * **Version-tolerant reads** - each phase names the fields it wants and checks
   them against the source with ``fields_get()``, so a field that only exists in
   some versions is used where present and skipped where absent
@@ -299,6 +299,22 @@ as negative; your leave types are not changed. An absence that was still
 waiting for approval is different: it is not accepted until the person has a
 balance that covers it.
 
+**Which absences do not come across?** The refused and the cancelled ones, and
+drafts. A request entered for a whole company or department, and not for a
+person, does not come either: if it still waits for approval, enter it again.
+
+**Who can choose the kinds of leave that came across?** In Odoo 20 a kind of
+leave is a time type, and it belongs to a country, not to a company. A company is
+offered the time types of its country, or, when its country has none, the ones
+without a country. A kind that came therefore gets a country only when that
+country already has time types here, or when no company here is in it; otherwise
+it stays without one, next to the paid time off of Odoo. Fill in the country of
+every company before the transfer: a company without one is not offered the kinds
+of its country, and the line of the time off types names it. The same line says
+which kinds cannot be chosen in some companies - duplicate such a kind and give
+the copy the country of that company - and which can now be chosen in more
+companies than before.
+
 **Some absences and balances did not come with an earlier transfer. What now?**
 Up to version 19.0.3.1.27 the absences and balances of the time off types that
 Odoo itself brings, such as Paid Time Off, were left out. Run the transfer again
@@ -369,13 +385,15 @@ Hours" in the protocol says how many were put right.
 
 - Days from before a person was set up here (their first contract version)
   get their hours worked, and no overtime: there is no working schedule for
-  them yet, so nothing can be extra. This is also where Odoo's own
-  "Regenerate overtimes" stops.
-- Days from after that also get their extra and regular hours. Overtime a
-  manager has already approved or refused on another day keeps that decision.
-  A day, or a week under a weekly rule, that holds both a transferred stay and
-  one recorded here is worked out again as a whole, as Odoo does whenever a
-  stay of that day changes.
+  them yet, so nothing can be extra.
+- Days from after that also go through the time rules of this system, which
+  put the extra hours in attendances of their own. Extra hours a manager has
+  already approved or refused on another day keep that decision. A day, or a
+  week under a weekly rule, that holds both a transferred stay and one recorded
+  here is worked out again as a whole, as Odoo does whenever a stay of that day
+  changes.
+- The lunch hour the other system left out of the hours worked becomes the
+  break of the attendance, so the day reads the same hours as there.
 - Records already right are not changed.
 
 If the hours of some people cannot be worked out, the same line names them,
@@ -473,7 +491,7 @@ Each model below is an atomic concept: one H3 per model. Inherited models (exten
 Python class `HrDepartment` in `models/hr_department.py:6`.  Model.  Inherits: `hr.department`.
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:51`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:50`.  Model.  Inherits: `hr.employee`.
 
 #### Notable methods
 
@@ -669,10 +687,10 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_employee.py`
 
-- **`ATTENDANCE_MODEL`** *(scalar)* = `'hr.attendance'`  - line 33
-- **`EXTERNAL_ID_NAME_PATTERN`** *(expression)* = `'%s%%_%s_%%' % (EXTERNAL_ID_PREFIX, ATTENDANCE_MODEL.replace('.', '_'))`  - line 40
-- **`NAMES_SHOWN`** *(scalar)* = `3`  - line 44
-- **`DEFAULT_LOOKBACK_DAYS`** *(scalar)* = `30`  - line 48
+- **`ATTENDANCE_MODEL`** *(scalar)* = `'hr.attendance'`  - line 32
+- **`EXTERNAL_ID_NAME_PATTERN`** *(expression)* = `'%s%%_%s_%%' % (EXTERNAL_ID_PREFIX, ATTENDANCE_MODEL.replace('.', '_'))`  - line 39
+- **`NAMES_SHOWN`** *(scalar)* = `3`  - line 43
+- **`DEFAULT_LOOKBACK_DAYS`** *(scalar)* = `30`  - line 47
 
 ### `models/import_run.py`
 
@@ -690,13 +708,12 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`ATTENDANCE_CURSOR`** *(scalar)* = `'attendance:hr.attendance'`  - line 29
 - **`FIGURES_KEY`** *(scalar)* = `'attendance:figures'`  - line 32
 - **`FIGURE_TOLERANCE`** *(scalar)* = `0.0005`  - line 35
-- **`REGULAR_HOURS_DISAGREE`** *(expression)* = `SQL('abs(COALESCE(a.expected_hours, 0) - (a.worked_hours - COALESCE(a.overtime_hours, 0))) > %s', FIGURE_TOLERANCE)`  - line 40
-- **`PEOPLE_NAMED`** *(scalar)* = `5`  - line 46
-- **`FIGURES_DATA_ERRORS`** *(collection)* = `(UserError, psycopg2.IntegrityError, psycopg2.DataError)`  - line 50
-- **`FIGURES_TIMES`** *(collection)* = `['check_in', 'check_out']`  - line 53
-- **`SAME_HERE_KEY`** *(scalar)* = `'same_here'`  - line 57
-- **`DIFFERS_KEY`** *(scalar)* = `'differs'`  - line 61
-- **`EXTRA_OPTIONAL_FIELDS`** *(collection)* = `['for_date', 'shift_number', 'actual_work_time', 'actual_work_time_day', 'actual_work_time_night', 'theoretical_work_time', 'late_time', 'early_come_time', 'early_leave_time', 'overtime', 'overtime_night', 'extra_time', 'extra_night']`  - line 111
+- **`PEOPLE_NAMED`** *(scalar)* = `5`  - line 37
+- **`FIGURES_DATA_ERRORS`** *(collection)* = `(UserError, psycopg2.IntegrityError, psycopg2.DataError)`  - line 41
+- **`FIGURES_TIMES`** *(collection)* = `['check_in', 'check_out']`  - line 44
+- **`SAME_HERE_KEY`** *(scalar)* = `'same_here'`  - line 48
+- **`DIFFERS_KEY`** *(scalar)* = `'differs'`  - line 52
+- **`EXTRA_OPTIONAL_FIELDS`** *(collection)* = `['for_date', 'shift_number', 'actual_work_time', 'actual_work_time_day', 'actual_work_time_night', 'theoretical_work_time', 'late_time', 'early_come_time', 'early_leave_time', 'overtime', 'overtime_night', 'extra_time', 'extra_night']`  - line 102
 
 ### `models/importers/base_importer.py`
 
@@ -709,7 +726,9 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`LEFT_OUT`** *(scalar)* = `'left out'`  - line 44
 - **`SITE_OF`** *(scalar)* = `'site of %s'`  - line 49
 - **`OWN_GROUP`** *(scalar)* = `'own group of hr.rfid.site'`  - line 53
-- **`IMPORT_CONTEXT`** *(collection)* = `{'no_hardware_commands': True, 'tracking_disable': True, 'mail_create_nolog': True, 'mail_create_nosubscribe': True, 'mail_activity_automation_skip': True, 'no_reset_password': True}`  - line 67
+- **`MODELS_HERE`** *(collection)* = `{'hr.leave.type': 'hr.work.entry.type'}`  - line 61
+- **`SHIPPED_HERE`** *(collection)* = `{'hr_holidays.leave_type_paid_time_off': 'hr_work_entry.generic_work_entry_type_legal_leave', 'hr_holidays.leave_type_sick_time_off': 'hr_work_entry.generic_work_entry_type_sick_leave', 'hr_holidays.leave_type_compensatory_days': 'hr_work_e  # ...truncated`  - line 70
+- **`IMPORT_CONTEXT`** *(collection)* = `{'no_hardware_commands': True, 'tracking_disable': True, 'mail_create_nolog': True, 'mail_create_nosubscribe': True, 'mail_activity_automation_skip': True, 'no_reset_password': True}`  - line 98
 
 ### `models/importers/camera_importer.py`
 
@@ -731,27 +750,30 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/importers/leave_importer.py`
 
-- **`LEAVE_AS_APPROVED_THERE`** *(scalar)* = `'rfid_import_leave_as_approved_there'`  - line 32
-- **`APPROVED_STATES`** *(collection)* = `('validate',)`  - line 37
-- **`LEAVE_STATES`** *(collection)* = `('confirm', 'validate1', 'validate')`  - line 51
-- **`NEEDS_BALANCE_WORDS`** *(collection)* = `{'yes': True, 'true': True, '1': True, 'no': False, 'false': False, '0': False, '': False, 'fixed': True, 'fixed_allocation': True, 'unlimited': False}`  - line 61
-- **`LEAVE_TYPE_SAME_NAME_FIELDS`** *(collection)* = `('active', 'requires_allocation', 'request_unit', 'time_type', 'color', 'company_id', 'sequence', 'unpaid', 'support_document', 'create_calendar_meeting', 'overtime_deductible', 'form76_code', 'form76_description')`  - line 77
-- **`WHO_APPROVES`** *(collection)* = `{'officer': 'hr', 'no': 'no_validation', 'no_validation': 'no_validation', 'hr': 'hr', 'manager': 'manager', 'both': 'both'}`  - line 88
-- **`WHO_APPROVES_FIELDS`** *(collection)* = `('leave_validation_type', 'allocation_validation_type')`  - line 96
-- **`HOLIDAYS_LEFT_OUT_THERE`** *(scalar)* = `'exclude_public_holidays'`  - line 100
-- **`HOLIDAYS_COUNTED_HERE`** *(scalar)* = `'include_public_holidays_in_duration'`  - line 101
-- **`LEAVE_APPROVERS`** *(collection)* = `('first_approver_id', 'second_approver_id')`  - line 104
-- **`ALLOCATION_APPROVERS`** *(collection)* = `('approver_id', 'second_approver_id')`  - line 105
-- **`ALLOCATION_APPROVER_BEFORE`** *(scalar)* = `'first_approver_id'`  - line 108
+- **`LEAVE_AS_APPROVED_THERE`** *(scalar)* = `'rfid_import_leave_as_approved_there'`  - line 36
+- **`APPROVED_STATES`** *(collection)* = `('validate',)`  - line 41
+- **`LEAVE_STATES`** *(collection)* = `('confirm', 'validate1', 'validate')`  - line 55
+- **`NEEDS_BALANCE_WORDS`** *(collection)* = `{'yes': True, 'true': True, '1': True, 'no': False, 'false': False, '0': False, '': False, 'fixed': True, 'fixed_allocation': True, 'unlimited': False}`  - line 65
+- **`LEAVE_TYPE_SAME_NAME_FIELDS`** *(collection)* = `('active', 'requires_allocation', 'request_unit', 'color', 'sequence', 'unpaid', 'support_document', 'create_calendar_meeting', 'form76_code', 'form76_description')`  - line 81
+- **`LEAVE_TYPE_ONLY_THERE`** *(collection)* = `('company_id', 'country_id', 'time_type')`  - line 90
+- **`WORKING_ALL_THE_SAME`** *(scalar)* = `'other'`  - line 94
+- **`WHO_APPROVES`** *(collection)* = `{'officer': 'hr', 'no': 'no_validation', 'no_validation': 'no_validation', 'hr': 'hr', 'manager': 'manager', 'both': 'both'}`  - line 100
+- **`WHO_APPROVES_FIELDS`** *(collection)* = `('leave_validation_type', 'allocation_validation_type')`  - line 108
+- **`HOLIDAYS_LEFT_OUT_THERE`** *(scalar)* = `'exclude_public_holidays'`  - line 112
+- **`HOLIDAYS_COUNTED_HERE`** *(scalar)* = `'include_public_holidays_in_duration'`  - line 113
+- **`LEAVE_APPROVERS`** *(collection)* = `('first_approver_id', 'second_approver_id')`  - line 116
+- **`ALLOCATION_APPROVERS`** *(collection)* = `('approver_id', 'second_approver_id')`  - line 117
+- **`HOW_MUCH_OF_THE_DAY`** *(collection)* = `('request_unit_half', 'request_date_from_period', 'request_date_to_period')`  - line 120
+- **`ALLOCATION_APPROVER_BEFORE`** *(scalar)* = `'first_approver_id'`  - line 124
 
 ### `models/importers/people_importer.py`
 
-- **`EMPLOYEE_LINKS`** *(collection)* = `{'job_id': 'hr.job', 'parent_id': 'hr.employee', 'coach_id': 'hr.employee', 'leave_manager_id': 'res.users'}`  - line 17
-- **`EMPLOYEE_DEPARTURE`** *(collection)* = `['departure_date', 'departure_reason_id', 'departure_description']`  - line 25
-- **`DEPARTURE_REASONS_OF_14`** *(collection)* = `{'fired': 'hr.departure_fired', 'resigned': 'hr.departure_resigned', 'retired': 'hr.departure_retired'}`  - line 29
-- **`ADMIN_GROUPS`** *(collection)* = `('base.group_erp_manager', 'base.group_system')`  - line 38
-- **`OLD_COMMON_PASSWORD`** *(scalar)* = `'ChangeMe123!'`  - line 42
-- **`OLD_ACCOUNTS_CURSOR`** *(scalar)* = `'people:accounts of earlier transfers'`  - line 45
+- **`EMPLOYEE_LINKS`** *(collection)* = `{'job_id': 'hr.job', 'parent_id': 'hr.employee', 'coach_id': 'hr.employee', 'leave_manager_id': 'res.users'}`  - line 19
+- **`EMPLOYEE_DEPARTURE`** *(collection)* = `['departure_date', 'departure_reason_id', 'departure_description']`  - line 28
+- **`DEPARTURE_REASONS_OF_14`** *(collection)* = `{'fired': 'hr.departure_fired', 'resigned': 'hr.departure_resigned', 'retired': 'hr.departure_retired'}`  - line 32
+- **`ADMIN_GROUPS`** *(collection)* = `('base.group_erp_manager', 'base.group_system')`  - line 41
+- **`OLD_COMMON_PASSWORD`** *(scalar)* = `'ChangeMe123!'`  - line 45
+- **`OLD_ACCOUNTS_CURSOR`** *(scalar)* = `'people:accounts of earlier transfers'`  - line 48
 
 ### `models/importers/phase.py`
 
@@ -810,113 +832,115 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`AccessImporter.run(self, wizard)`** - `models/importers/access_importer.py:37`
   - Execute Phase 4. Each step stands on its own.
 - **`DoorRelFinisher.run(self, wizard)`** - `models/importers/access_importer.py:842`
-- **`refused_beside(start, stop, other_start, other_stop)`** - `models/importers/attendance_importer.py:64`
+- **`refused_beside(start, stop, other_start, other_stop)`** - `models/importers/attendance_importer.py:55`
   - Whether core refuses a stay of a person beside another of theirs.
-- **`people_by_id(env, ids)`** - `models/importers/attendance_importer.py:91`
+- **`people_by_id(env, ids)`** - `models/importers/attendance_importer.py:82`
   - {id: employee} for the protocol: archived people included, deleted ones left out.
   - effects: `with_context`
-- **`AttendanceImporter.run(self, wizard)`** - `models/importers/attendance_importer.py:139`
+- **`AttendanceImporter.run(self, wizard)`** - `models/importers/attendance_importer.py:130`
   - Execute Phase 6b.
-- **`normalise_source_slug(value)`** - `models/importers/base_importer.py:56`
+- **`model_here(model)`** - `models/importers/base_importer.py:82`
+  - The model of this system that keeps the records of that model.
+- **`normalise_source_slug(value)`** - `models/importers/base_importer.py:87`
   - The source identity as it appears inside an external ID.
-- **`BaseImporter.accumulate(self, key, **counts)`** - `models/importers/base_importer.py:454`
+- **`BaseImporter.accumulate(self, key, **counts)`** - `models/importers/base_importer.py:485`
   - Add this pass's slice to the step's running totals; return them.
-- **`BaseImporter.read_is_finished(self, cursor_key)`** - `models/importers/base_importer.py:466`
+- **`BaseImporter.read_is_finished(self, cursor_key)`** - `models/importers/base_importer.py:497`
   - Whether that read has reached the end of the source.
-- **`BaseImporter.accumulated_result(self, cursor_key, model, source_count, imported_count, linked_count=0, skipped_count=0, duration=0, status='done', error='', rejected_count=0)`** - `models/importers/base_importer.py:475`
+- **`BaseImporter.accumulated_result(self, cursor_key, model, source_count, imported_count, linked_count=0, skipped_count=0, duration=0, status='done', error='', rejected_count=0)`** - `models/importers/base_importer.py:506`
   - One protocol row for a RESUMABLE step - counting the whole transfer.
-- **`BaseImporter.keep_notes(self, cursor_key)`** - `models/importers/base_importer.py:506`
+- **`BaseImporter.keep_notes(self, cursor_key)`** - `models/importers/base_importer.py:537`
   - What this pass has to say, joined to what the passes before it said.
-- **`BaseImporter.progress_snapshot(self)`** - `models/importers/base_importer.py:544`
+- **`BaseImporter.progress_snapshot(self)`** - `models/importers/base_importer.py:575`
   - Where every read got to and what every step has counted, copied.
-- **`BaseImporter.restore_progress(self, snapshot)`** - `models/importers/base_importer.py:560`
+- **`BaseImporter.restore_progress(self, snapshot)`** - `models/importers/base_importer.py:591`
   - Put the reading position and the counts back where they were.
-- **`BaseImporter.everything_brought(self)`** (`@property`) - `models/importers/base_importer.py:573`
+- **`BaseImporter.everything_brought(self)`** (`@property`) - `models/importers/base_importer.py:604`
   - {kind: {source id as text: value}} of this transfer (``brought``).
-- **`BaseImporter.brought(self, kind)`** - `models/importers/base_importer.py:580`
+- **`BaseImporter.brought(self, kind)`** - `models/importers/base_importer.py:611`
   - What this transfer remembers of one kind: {source id as text: value}.
-- **`BaseImporter.brought_before(self, kind)`** - `models/importers/base_importer.py:589`
+- **`BaseImporter.brought_before(self, kind)`** - `models/importers/base_importer.py:620`
   - The same from every transfer of this system, the newest first.
-- **`BaseImporter.earlier_transfers(self)`** - `models/importers/base_importer.py:598`
+- **`BaseImporter.earlier_transfers(self)`** - `models/importers/base_importer.py:629`
   - The transfers from this system kept here, the newest first.
   - effects: `sudo`
   - touches: `hr.rfid.odoo.import.run`
-- **`BaseImporter.forgetful_transfers(self)`** - `models/importers/base_importer.py:605`
+- **`BaseImporter.forgetful_transfers(self)`** - `models/importers/base_importer.py:636`
   - Those made by a version that remembered nothing.
-- **`BaseImporter.may_have_been_brought(self, model, source_ids, line, that_brought=())`** - `models/importers/base_importer.py:609`
+- **`BaseImporter.may_have_been_brought(self, model, source_ids, line, that_brought=())`** - `models/importers/base_importer.py:640`
   - The records a transfer that remembered nothing may have worked on.
   - effects: `sudo`
   - touches: `hr.rfid.odoo.import.log`
-- **`BaseImporter.arrived(self, model, source_ids, operator, moment)`** - `models/importers/base_importer.py:624`
+- **`BaseImporter.arrived(self, model, source_ids, operator, moment)`** - `models/importers/base_importer.py:655`
   - Which of these records came across before (or after) a moment.
   - effects: `sudo`
   - touches: `ir.model.data`
-- **`BaseImporter.leave_out(self, model, source_id)`** - `models/importers/base_importer.py:633`
+- **`BaseImporter.leave_out(self, model, source_id)`** - `models/importers/base_importer.py:664`
   - A record of the other system that a person took away here.
-- **`BaseImporter.recall_left_out(self)`** - `models/importers/base_importer.py:643`
+- **`BaseImporter.recall_left_out(self)`** - `models/importers/base_importer.py:674`
   - What earlier passes of this transfer left out, into the memory.
-- **`BaseImporter.link_to_the_site_that_made_it(self)`** - `models/importers/base_importer.py:649`
+- **`BaseImporter.link_to_the_site_that_made_it(self)`** - `models/importers/base_importer.py:680`
   - The field of an access group over there that names the site it belongs to.
-- **`BaseImporter.identity_prefix(self, model)`** - `models/importers/base_importer.py:661`
+- **`BaseImporter.identity_prefix(self, model)`** - `models/importers/base_importer.py:692`
   - How this transfer starts the identity name of a record of that model.
-- **`BaseImporter.identities(self, model)`** - `models/importers/base_importer.py:665`
+- **`BaseImporter.identities(self, model)`** - `models/importers/base_importer.py:696`
   - This transfer's identity rows for that model: [{'name', 'res_id'}].
   - effects: `sudo`
   - touches: `ir.model.data`
-- **`BaseImporter.ids_brought_over(self, model)`** - `models/importers/base_importer.py:679`
+- **`BaseImporter.ids_brought_over(self, model)`** - `models/importers/base_importer.py:710`
   - The records here of that model that came from the other system.
-- **`BaseImporter.rewind_cursors(self, *cursor_keys)`** - `models/importers/base_importer.py:683`
+- **`BaseImporter.rewind_cursors(self, *cursor_keys)`** - `models/importers/base_importer.py:714`
   - Forget where the named reads got to, so they start over.
-- **`BaseImporter.find_what_was_refused(self)`** - `models/importers/base_importer.py:817`
+- **`BaseImporter.find_what_was_refused(self)`** - `models/importers/base_importer.py:848`
   - Tell the fields we may not see from those that are not there.
   - effects: `log_warn`
-- **`BaseImporter.write_what_differs(self, record, vals)`** - `models/importers/base_importer.py:897`
+- **`BaseImporter.write_what_differs(self, record, vals)`** - `models/importers/base_importer.py:928`
   - Write onto a record only the values it does not hold already.
   - effects: `with_context`
-- **`BaseImporter.what_differs(record, vals)`** (`@staticmethod`) - `models/importers/base_importer.py:914`
+- **`BaseImporter.what_differs(record, vals)`** (`@staticmethod`) - `models/importers/base_importer.py:945`
   - The part of ``vals`` that a record does not hold already.
-- **`BaseImporter.fill_what_is_empty(self, record, vals, as_one=False)`** - `models/importers/base_importer.py:948`
+- **`BaseImporter.fill_what_is_empty(self, record, vals, as_one=False)`** - `models/importers/base_importer.py:979`
   - Write onto a record only what nobody has set on it here.
   - effects: `write`
-- **`BaseImporter.made_here(self, model, field, values)`** - `models/importers/base_importer.py:964`
+- **`BaseImporter.made_here(self, model, field, values)`** - `models/importers/base_importer.py:995`
   - Which of ``values`` a record made in this system carries in ``field``.
   - effects: `sql`
   - touches: `ir.model.data`
-- **`BaseImporter.linked_here(self, model, source_val)`** - `models/importers/base_importer.py:990`
+- **`BaseImporter.linked_here(self, model, source_val)`** - `models/importers/base_importer.py:1021`
   - The record here behind a link of the other system, or False.
-- **`BaseImporter.already_imported(self, model, source_ids)`** - `models/importers/base_importer.py:1110`
+- **`BaseImporter.already_imported(self, model, source_ids)`** - `models/importers/base_importer.py:1141`
   - Map source ids that were already imported to their target ids.
   - effects: `sql`
-- **`BaseImporter.prefetch_external_ids(self, model, source_ids)`** - `models/importers/base_importer.py:1181`
+- **`BaseImporter.prefetch_external_ids(self, model, source_ids)`** - `models/importers/base_importer.py:1213`
   - Load what a previous pass already imported into the in-memory map.
-- **`BaseImporter.all_brought(self, model, domain)`** - `models/importers/base_importer.py:1198`
+- **`BaseImporter.all_brought(self, model, domain)`** - `models/importers/base_importer.py:1230`
   - {source id: target id} of every record the transfer has brought.
-- **`BaseImporter.find_by_external_id(self, model, source_id, expect_text=None, text_field='name')`** - `models/importers/base_importer.py:1213`
+- **`BaseImporter.find_by_external_id(self, model, source_id, expect_text=None, text_field='name')`** - `models/importers/base_importer.py:1245`
   - The only identity allowed: the source id, through its external ID.
   - effects: `log_warn`, `with_context`
-- **`BaseImporter.link_existing(self, model, source_id, target_id)`** - `models/importers/base_importer.py:1255`
+- **`BaseImporter.link_existing(self, model, source_id, target_id)`** - `models/importers/base_importer.py:1287`
   - Record a source->target mapping for a record we did NOT create.
   - effects: `sql`
-- **`BaseImporter.adopt_existing(self, model, source_id, record)`** - `models/importers/base_importer.py:1519`
+- **`BaseImporter.adopt_existing(self, model, source_id, record)`** - `models/importers/base_importer.py:1551`
   - Attach the transfer identity to a record the TARGET's own automation created - instead of building a twin next to it.
   - effects: `log_info`
   - touches: `ir.model.data`
-- **`BaseImporter.describe_unmatched_door(self, source_id)`** - `models/importers/base_importer.py:1567`
+- **`BaseImporter.describe_unmatched_door(self, source_id)`** - `models/importers/base_importer.py:1599`
   - One sentence from the SOURCE about a door we could not match.
   - effects: `log_warn`, `with_context`
   - touches: `hr.rfid.door`
-- **`BaseImporter.note_skip(self, model, source_id, count=1)`** - `models/importers/base_importer.py:1854`
+- **`BaseImporter.note_skip(self, model, source_id, count=1)`** - `models/importers/base_importer.py:1886`
   - Remember why a row was left behind, for the current protocol line.
-- **`BaseImporter.note_skip_reason(self, text, count=1)`** - `models/importers/base_importer.py:1866`
+- **`BaseImporter.note_skip_reason(self, text, count=1)`** - `models/importers/base_importer.py:1898`
   - Free-text variant for causes that are not a missing record.
-- **`BaseImporter.note_refusal(self, name, refusal)`** - `models/importers/base_importer.py:1874`
+- **`BaseImporter.note_refusal(self, name, refusal)`** - `models/importers/base_importer.py:1906`
   - Why this system did not take something, with whose it is.
-- **`BaseImporter.note_lost_link(self, model, source_id, outside=False)`** - `models/importers/base_importer.py:1880`
+- **`BaseImporter.note_lost_link(self, model, source_id, outside=False)`** - `models/importers/base_importer.py:1912`
   - Remember a link that could not be made, for the current protocol line.
   - effects: `log_warn`
-- **`BaseImporter.forget_pending_notes(self)`** - `models/importers/base_importer.py:1902`
+- **`BaseImporter.forget_pending_notes(self)`** - `models/importers/base_importer.py:1934`
   - Drop what was noted for a protocol line that will never be written.
-- **`BaseImporter.first_few(self, items, describe, limit, separator='; ')`** - `models/importers/base_importer.py:1982`
+- **`BaseImporter.first_few(self, items, describe, limit, separator='; ')`** - `models/importers/base_importer.py:2014`
   - ``items`` described one by one up to ``limit``, then "and N more".
 - **`CameraImporter.run(self, wizard)`** - `models/importers/camera_importer.py:54`
 - **`ConsistencyImporter.run(self, wizard)`** - `models/importers/consistency_importer.py:70`
@@ -933,8 +957,8 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - What the other system calls the time of a system event.
 - **`EventImporter.run(self, wizard)`** - `models/importers/event_importer.py:66`
   - Execute Phase 5.
-- **`LeaveImporter.run(self, wizard)`** - `models/importers/leave_importer.py:121`
-- **`PeopleImporter.run(self, wizard)`** - `models/importers/people_importer.py:78`
+- **`LeaveImporter.run(self, wizard)`** - `models/importers/leave_importer.py:137`
+- **`PeopleImporter.run(self, wizard)`** - `models/importers/people_importer.py:81`
   - Execute Phase 2.
 - **`PhaseImporter.run(self, wizard)`** - `models/importers/phase.py:80`
 - **`PhaseImporter.steps(self, *steps)`** - `models/importers/phase.py:83`
@@ -993,177 +1017,183 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
   - Step 25: hr.department SECOND PASS - update AG back-references.
 - **`DoorRelFinisher._say_which_schedules_are_misread(self)`** - `models/importers/access_importer.py:848`
   - The controllers came before their groups, so none had what to say.
-- **`AttendanceImporter._import_attendance(self)`** - `models/importers/attendance_importer.py:157`
+- **`AttendanceImporter._import_attendance(self)`** - `models/importers/attendance_importer.py:148`
   - Step 36: hr.attendance - Direct SQL batch.
   - effects: `log_error`
-- **`AttendanceImporter._leave_out_stays_recorded_here(self, columns, rows, src_ids)`** - `models/importers/attendance_importer.py:258`
-  - Leave out every stay core would refuse beside what is recorded here.
-- **`AttendanceImporter._stays_recorded_here(self, people, pending)`** - `models/importers/attendance_importer.py:325`
-  - {person: [(check-in, check-out)]} of what this system holds near them.
-  - effects: `sql`
-  - touches: `hr.attendance`
-- **`AttendanceImporter._companies_of(self, people)`** - `models/importers/attendance_importer.py:356`
-  - {person: company} here, read once for a page.
-  - effects: `sql`
-- **`AttendanceImporter._remember_left_out(self, page_ids, same, differs)`** - `models/importers/attendance_importer.py:362`
-  - Put a landed page's verdicts into the transfer's running totals.
-- **`AttendanceImporter._differs_note(self)`** - `models/importers/attendance_importer.py:380`
-  - The protocol's word on the stays left out, over the whole transfer.
-- **`AttendanceImporter._person_tz(employee)`** (`@staticmethod`) - `models/importers/attendance_importer.py:412`
-  - The zone core cuts this person's overtime days and weeks in.
-- **`AttendanceImporter._attendance_date(self, employee_id, check_in, zones)`** - `models/importers/attendance_importer.py:422`
-  - The date core gives an attendance that began at this moment.
+- **`AttendanceImporter._break_taken_there(rec)`** (`@staticmethod`) - `models/importers/attendance_importer.py:257`
+  - The hours of a stay that the other system did not count as worked.
+- **`AttendanceImporter._time_type_of(self, employee_id, time_types)`** - `models/importers/attendance_importer.py:273`
+  - The time type an attendance of this person gets here: the one their company uses.
   - effects: `sudo`
   - touches: `hr.employee`
-- **`AttendanceImporter._settle_attendance_figures(self)`** - `models/importers/attendance_importer.py:443`
+- **`AttendanceImporter._leave_out_stays_recorded_here(self, columns, rows, src_ids)`** - `models/importers/attendance_importer.py:286`
+  - Leave out every stay core would refuse beside what is recorded here.
+- **`AttendanceImporter._stays_recorded_here(self, people, pending)`** - `models/importers/attendance_importer.py:353`
+  - {person: [(check-in, check-out)]} of what this system holds near them.
+  - effects: `sql`
+  - touches: `hr.attendance`, `hr.time.rule`
+- **`AttendanceImporter._companies_of(self, people)`** - `models/importers/attendance_importer.py:402`
+  - {person: company} here, read once for a page.
+  - effects: `sql`
+- **`AttendanceImporter._remember_left_out(self, page_ids, same, differs)`** - `models/importers/attendance_importer.py:408`
+  - Put a landed page's verdicts into the transfer's running totals.
+- **`AttendanceImporter._differs_note(self)`** - `models/importers/attendance_importer.py:426`
+  - The protocol's word on the stays left out, over the whole transfer.
+- **`AttendanceImporter._person_tz(employee)`** (`@staticmethod`) - `models/importers/attendance_importer.py:458`
+  - The zone core cuts this person's days and weeks in for the time rules (hr_time_rule_source_mixin.py, _collect_time_rule_outputs).
+  - effects: `sudo`
+- **`AttendanceImporter._attendance_date(self, employee_id, check_in, zones)`** - `models/importers/attendance_importer.py:463`
+  - The date core gives an attendance that began at this moment.
+  - touches: `hr.employee`
+- **`AttendanceImporter._settle_attendance_figures(self)`** - `models/importers/attendance_importer.py:484`
   - Give the transferred attendance the figures the ORM would have.
-- **`AttendanceImporter._settle_people(self)`** - `models/importers/attendance_importer.py:472`
+- **`AttendanceImporter._settle_people(self)`** - `models/importers/attendance_importer.py:512`
   - Work through the people whose figures do not hold, as time allows.
   - effects: `log_info`, `with_context`
   - touches: `hr.attendance`, `hr.employee`
-- **`AttendanceImporter._next_person_to_settle(self, after)`** - `models/importers/attendance_importer.py:504`
+- **`AttendanceImporter._next_person_to_settle(self, after)`** - `models/importers/attendance_importer.py:544`
   - The next person of this transfer whose figures do not hold.
   - effects: `sql`
-- **`AttendanceImporter._settle_person(self, Attendance, employee)`** - `models/importers/attendance_importer.py:535`
+- **`AttendanceImporter._settle_person(self, Attendance, employee)`** - `models/importers/attendance_importer.py:575`
   - Put one person's figures right. False when their rows are busy.
   - effects: `log_warn`
-- **`AttendanceImporter._figures_to_settle(self, employee)`** - `models/importers/attendance_importer.py:599`
-  - This person's rows whose figures do not hold, split by their cure.
+- **`AttendanceImporter._figures_to_settle(self, employee)`** - `models/importers/attendance_importer.py:625`
+  - This person's rows without worked hours, split by their cure.
   - effects: `sql`, `with_context`
-- **`AttendanceImporter._note_unfigured(self, employee, rows, exc)`** - `models/importers/attendance_importer.py:648`
+- **`AttendanceImporter._note_unfigured(self, employee, rows, exc)`** - `models/importers/attendance_importer.py:667`
   - Remember, with the cursors, whose figures could not be worked out.
-- **`AttendanceImporter._figures_result(self, duration)`** - `models/importers/attendance_importer.py:671`
+- **`AttendanceImporter._figures_result(self, duration)`** - `models/importers/attendance_importer.py:690`
   - The protocol line for the hours worked, over the whole transfer.
-- **`AttendanceImporter._name_unfigured(self, failed)`** - `models/importers/attendance_importer.py:689`
+- **`AttendanceImporter._name_unfigured(self, failed)`** - `models/importers/attendance_importer.py:708`
   - Who, from which day, and what the system said - the first few.
-- **`AttendanceImporter._drop_days_already_summed_here(self, columns, rows, src_ids)`** - `models/importers/attendance_importer.py:705`
+- **`AttendanceImporter._drop_days_already_summed_here(self, columns, rows, src_ids)`** - `models/importers/attendance_importer.py:724`
   - Leave out the days this system has already summed up itself.
   - effects: `sudo`
   - touches: `hr.attendance.extra`
-- **`AttendanceImporter._note_hourly_cost(self, source_ids)`** - `models/importers/attendance_importer.py:772`
+- **`AttendanceImporter._note_hourly_cost(self, source_ids)`** - `models/importers/attendance_importer.py:791`
   - The rate and the cost of the days that have just come.
   - effects: `sudo`
   - touches: `hr.attendance.extra`
-- **`AttendanceImporter._import_attendance_extra(self)`** - `models/importers/attendance_importer.py:787`
+- **`AttendanceImporter._import_attendance_extra(self)`** - `models/importers/attendance_importer.py:806`
   - Step 37: hr.attendance.extra - Direct SQL batch.
   - effects: `log_error`
-- **`_SourceFields.__init__(self, *args)`** - `models/importers/base_importer.py:86`
+- **`_SourceFields.__init__(self, *args)`** - `models/importers/base_importer.py:117`
   - calls `super()`
-- **`_SourceFields.__contains__(self, name)`** - `models/importers/base_importer.py:90`
+- **`_SourceFields.__contains__(self, name)`** - `models/importers/base_importer.py:121`
   - calls `super()`
-- **`BaseImporter.__init__(self, env, source_url, source_db, source_uid, source_password, company_map, options, source_slug=None)`** - `models/importers/base_importer.py:104`
-- **`BaseImporter._search_read(self, model, domain, fields, order='id asc', limit=0, include_archived=True)`** - `models/importers/base_importer.py:181`
+- **`BaseImporter.__init__(self, env, source_url, source_db, source_uid, source_password, company_map, options, source_slug=None)`** - `models/importers/base_importer.py:135`
+- **`BaseImporter._search_read(self, model, domain, fields, order='id asc', limit=0, include_archived=True)`** - `models/importers/base_importer.py:212`
   - Read records from source via XML-RPC, as ``search`` + ``read``.
-- **`BaseImporter._search_dropping_refused_filters(self, model, domain, search_kwargs)`** - `models/importers/base_importer.py:242`
+- **`BaseImporter._search_dropping_refused_filters(self, model, domain, search_kwargs)`** - `models/importers/base_importer.py:273`
   - Search, and when the source refuses a FIELD used in the filter, drop that filter - never the whole step.
   - effects: `log_warn`
-- **`BaseImporter._domain_fields(domain)`** (`@staticmethod`) - `models/importers/base_importer.py:295`
+- **`BaseImporter._domain_fields(domain)`** (`@staticmethod`) - `models/importers/base_importer.py:326`
   - Field names a domain filters by, dotted paths by their first hop.
-- **`BaseImporter._domain_without_fields(domain, fields_)`** (`@staticmethod`) - `models/importers/base_importer.py:306`
+- **`BaseImporter._domain_without_fields(domain, fields_)`** (`@staticmethod`) - `models/importers/base_importer.py:337`
   - The same domain minus every leaf on the given fields.
-- **`BaseImporter._read_dropping_refused_fields(self, model, ids, fields, read_kwargs)`** - `models/importers/base_importer.py:327`
+- **`BaseImporter._read_dropping_refused_fields(self, model, ids, fields, read_kwargs)`** - `models/importers/base_importer.py:358`
   - Read, and when the source refuses a FIELD, leave the field - never the records.
   - effects: `log_warn`
-- **`BaseImporter._read_all(self, model, domain, fields, cursor_key, batch_size=1000)`** - `models/importers/base_importer.py:396`
+- **`BaseImporter._read_all(self, model, domain, fields, cursor_key, batch_size=1000)`** - `models/importers/base_importer.py:427`
   - ID-based pagination for large datasets.
   - effects: `log_info`
-- **`BaseImporter._count_refreshed_as_matched(self, model, imported_count, linked_count)`** - `models/importers/base_importer.py:529`
+- **`BaseImporter._count_refreshed_as_matched(self, model, imported_count, linked_count)`** - `models/importers/base_importer.py:560`
   - Move the records that were here already from "brought" to "matched".
-- **`BaseImporter._search_count(self, model, domain)`** - `models/importers/base_importer.py:695`
+- **`BaseImporter._search_count(self, model, domain)`** - `models/importers/base_importer.py:726`
   - Count records in source (including archived - see SOURCE_READ_CONTEXT).
-- **`BaseImporter._has_field(self, model, field_name)`** - `models/importers/base_importer.py:711`
+- **`BaseImporter._has_field(self, model, field_name)`** - `models/importers/base_importer.py:742`
   - Check if field exists in source model via fields_get().
-- **`BaseImporter._has_stored_field(self, model, field_name)`** - `models/importers/base_importer.py:715`
+- **`BaseImporter._has_stored_field(self, model, field_name)`** - `models/importers/base_importer.py:746`
   - Whether the source can actually READ that field back.
-- **`BaseImporter._readable_fields(self, model, candidates)`** - `models/importers/base_importer.py:733`
+- **`BaseImporter._readable_fields(self, model, candidates)`** - `models/importers/base_importer.py:764`
   - The subset of ``candidates`` this source can actually hand over.
   - effects: `log_warn`
-- **`BaseImporter._can_read_fields(self, model, fields)`** - `models/importers/base_importer.py:772`
+- **`BaseImporter._can_read_fields(self, model, fields)`** - `models/importers/base_importer.py:803`
   - Whether one row of ``model`` can be read with exactly these fields.
-- **`BaseImporter._get_source_fields(self, model)`** - `models/importers/base_importer.py:790`
+- **`BaseImporter._get_source_fields(self, model)`** - `models/importers/base_importer.py:821`
   - Get all source fields metadata (cached).
-- **`BaseImporter._has_model(self, model)`** - `models/importers/base_importer.py:800`
+- **`BaseImporter._has_model(self, model)`** - `models/importers/base_importer.py:831`
   - Whether the source keeps that kind of data and lets us read it.
-- **`BaseImporter._is_refused(self, model, fields)`** - `models/importers/base_importer.py:848`
+- **`BaseImporter._is_refused(self, model, fields)`** - `models/importers/base_importer.py:879`
   - Whether the source forbids this account to read those fields.
-- **`BaseImporter._load_records(self, model_name, data_list)`** - `models/importers/base_importer.py:863`
+- **`BaseImporter._load_records(self, model_name, data_list)`** - `models/importers/base_importer.py:894`
   - Create by external ID, or refresh what that external ID already names.
   - effects: `with_context`
-- **`BaseImporter._is_untouched(self, record, name)`** - `models/importers/base_importer.py:932`
+- **`BaseImporter._is_untouched(self, record, name)`** - `models/importers/base_importer.py:963`
   - Whether a value here is still what a new record starts with.
-- **`BaseImporter._find_target(self, model, source_id)`** - `models/importers/base_importer.py:1005`
+- **`BaseImporter._find_target(self, model, source_id)`** - `models/importers/base_importer.py:1036`
   - The record here that a record of the other system became.
-- **`BaseImporter._count_already_here(self, data_list)`** - `models/importers/base_importer.py:1019`
+- **`BaseImporter._count_already_here(self, data_list)`** - `models/importers/base_importer.py:1050`
   - How many of the records about to be loaded exist here already.
-- **`BaseImporter._note_refreshed(self, model_name, already_here)`** - `models/importers/base_importer.py:1025`
+- **`BaseImporter._note_refreshed(self, model_name, already_here)`** - `models/importers/base_importer.py:1056`
   - Remember, for the step's protocol line, records that were loaded over themselves (_count_refreshed_as_matched).
-- **`BaseImporter._try_load_records(self, model_name, data_list, note=True)`** - `models/importers/base_importer.py:1035`
+- **`BaseImporter._try_load_records(self, model_name, data_list, note=True)`** - `models/importers/base_importer.py:1066`
   - Load records with savepoint - skip silently on failure.
   - effects: `log_warn`
-- **`BaseImporter._try_load_records_quiet_env(self, model_env, data_list)`** - `models/importers/base_importer.py:1061`
+- **`BaseImporter._try_load_records_quiet_env(self, model_env, data_list)`** - `models/importers/base_importer.py:1092`
   - _try_load_records on a caller-prepared environment.
   - effects: `log_warn`
-- **`BaseImporter._direct_sql_insert(self, table, columns, rows, batch_size=5000)`** - `models/importers/base_importer.py:1081`
+- **`BaseImporter._direct_sql_insert(self, table, columns, rows, batch_size=5000)`** - `models/importers/base_importer.py:1112`
   - Direct SQL INSERT into target DB - bypass ORM.
-- **`BaseImporter._match_by_external_id(self, model, source_ids)`** - `models/importers/base_importer.py:1141`
+- **`BaseImporter._match_by_external_id(self, model, source_ids)`** - `models/importers/base_importer.py:1172`
   - Map source records to the SAME records shipped with our modules.
   - effects: `log_warn`
-- **`BaseImporter._shipped_on_both_sides(self, model, source_ids)`** - `models/importers/base_importer.py:1161`
+- **`BaseImporter._shipped_on_both_sides(self, model, source_ids)`** - `models/importers/base_importer.py:1192`
   - _match_by_external_id for a step that has to say why it could not.
-- **`BaseImporter._direct_sql_insert_tracked(self, table, columns, rows, model, source_ids, batch_size=5000)`** - `models/importers/base_importer.py:1276`
+- **`BaseImporter._direct_sql_insert_tracked(self, table, columns, rows, model, source_ids, batch_size=5000)`** - `models/importers/base_importer.py:1308`
   - Idempotent bulk INSERT: SQL speed + ``ir.model.data`` external ID.
   - effects: `log_info`, `log_warn`, `raise:UserError`, `sql`
-- **`BaseImporter._explain_refused_rows(self, table, columns, model, refused)`** - `models/importers/base_importer.py:1388`
+- **`BaseImporter._explain_refused_rows(self, table, columns, model, refused)`** - `models/importers/base_importer.py:1420`
   - Name the exact constraint behind every refused row, in the protocol.
   - effects: `log_warn`, `sql`
-- **`BaseImporter._xml_id_name(self, model_prefix, source_id)`** - `models/importers/base_importer.py:1437`
+- **`BaseImporter._xml_id_name(self, model_prefix, source_id)`** - `models/importers/base_importer.py:1469`
   - Name part of the external ID (without the module prefix).
-- **`BaseImporter._xml_id(self, model_prefix, source_id)`** - `models/importers/base_importer.py:1447`
+- **`BaseImporter._xml_id(self, model_prefix, source_id)`** - `models/importers/base_importer.py:1479`
   - Full XML ID for ir.model.data.
-- **`BaseImporter._get_target_id(self, model, source_id)`** - `models/importers/base_importer.py:1454`
+- **`BaseImporter._get_target_id(self, model, source_id)`** - `models/importers/base_importer.py:1486`
   - Get target ID from previously imported record.
-- **`BaseImporter._set_target_id(self, model, source_id, target_id)`** - `models/importers/base_importer.py:1466`
+- **`BaseImporter._set_target_id(self, model, source_id, target_id)`** - `models/importers/base_importer.py:1498`
   - Store source → target ID mapping.
-- **`BaseImporter._require_target_id(self, model, source_id, context_msg='')`** - `models/importers/base_importer.py:1470`
+- **`BaseImporter._require_target_id(self, model, source_id, context_msg='')`** - `models/importers/base_importer.py:1502`
   - Get target ID or raise error if not found (fail hard).
   - effects: `raise:UserError`
-- **`BaseImporter._resolve_from_imd(self, model, source_id)`** - `models/importers/base_importer.py:1499`
+- **`BaseImporter._resolve_from_imd(self, model, source_id)`** - `models/importers/base_importer.py:1531`
   - The record here that an external ID of this source names, or False.
   - effects: `sudo`
   - touches: `ir.model.data`
-- **`BaseImporter._source_company_named(self, company)`** - `models/importers/base_importer.py:1668`
+- **`BaseImporter._source_company_named(self, company)`** - `models/importers/base_importer.py:1700`
   - The company of a record of the other system, as the operator knows it.
   - effects: `sudo`
   - touches: `res.company`
-- **`BaseImporter._modules_left_out_named(self, rows)`** - `models/importers/base_importer.py:1681`
+- **`BaseImporter._modules_left_out_named(self, rows)`** - `models/importers/base_importer.py:1713`
   - 'ID 228, serial 243585 (ESBC)' for each module left out by decision.
-- **`BaseImporter._map_company(self, source_company_id)`** - `models/importers/base_importer.py:1689`
+- **`BaseImporter._map_company(self, source_company_id)`** - `models/importers/base_importer.py:1721`
   - Map source company ID to target company ID.
-- **`BaseImporter._company_domain(self)`** - `models/importers/base_importer.py:1699`
+- **`BaseImporter._company_domain(self)`** - `models/importers/base_importer.py:1731`
   - Return domain filter for source companies being imported.
-- **`BaseImporter._target_columns(self, model)`** - `models/importers/base_importer.py:1706`
+- **`BaseImporter._target_columns(self, model)`** - `models/importers/base_importer.py:1738`
   - Real database columns of a target model.
-- **`BaseImporter._scoped_domain(self, path='')`** - `models/importers/base_importer.py:1721`
+- **`BaseImporter._scoped_domain(self, path='')`** - `models/importers/base_importer.py:1753`
   - Domain restricting a model to the companies in scope.
-- **`BaseImporter._source_company_ids(self)`** - `models/importers/base_importer.py:1743`
+- **`BaseImporter._source_company_ids(self)`** - `models/importers/base_importer.py:1775`
   - Return list of source company IDs being imported.
-- **`BaseImporter._m2o_id(value)`** (`@staticmethod`) - `models/importers/base_importer.py:1750`
+- **`BaseImporter._m2o_id(value)`** (`@staticmethod`) - `models/importers/base_importer.py:1782`
   - Bare id of a Many2one value, whichever shape the read returned.
-- **`BaseImporter._map_m2o(self, model, source_val)`** - `models/importers/base_importer.py:1764`
+- **`BaseImporter._map_m2o(self, model, source_val)`** - `models/importers/base_importer.py:1796`
   - Map Many2one field: [id, name] or id → target_id or False.
-- **`BaseImporter._map_m2m(self, model, source_ids, may_be_outside=False, note=True)`** - `models/importers/base_importer.py:1788`
+- **`BaseImporter._map_m2m(self, model, source_ids, may_be_outside=False, note=True)`** - `models/importers/base_importer.py:1820`
   - Map Many2many field: [id1, id2, ...] → [(6, 0, [target_ids])].
-- **`BaseImporter._common_fields(self, source_model, target_model)`** - `models/importers/base_importer.py:1829`
+- **`BaseImporter._common_fields(self, source_model, target_model)`** - `models/importers/base_importer.py:1861`
   - Get fields that exist in both source and target.
-- **`BaseImporter._drain_links(self, name)`** - `models/importers/base_importer.py:1914`
+- **`BaseImporter._drain_links(self, name)`** - `models/importers/base_importer.py:1946`
   - The links noted under ``name`` since the last line: how many, and which records they point at.
-- **`BaseImporter._drain_lost_links(self)`** - `models/importers/base_importer.py:1933`
+- **`BaseImporter._drain_lost_links(self)`** - `models/importers/base_importer.py:1965`
   - What is to be said about the links lost since the last line.
-- **`BaseImporter._drain_skip_summary(self)`** - `models/importers/base_importer.py:1957`
+- **`BaseImporter._drain_skip_summary(self)`** - `models/importers/base_importer.py:1989`
   - The reasons collected since the last line, as one sentence.
-- **`BaseImporter._make_result(self, model, source_count, imported_count, linked_count=0, skipped_count=0, duration=0, status='done', error='', rejected_count=0, decided_count=0)`** - `models/importers/base_importer.py:1994`
+- **`BaseImporter._make_result(self, model, source_count, imported_count, linked_count=0, skipped_count=0, duration=0, status='done', error='', rejected_count=0, decided_count=0)`** - `models/importers/base_importer.py:2026`
   - One row of the import protocol.
-- **`BaseImporter._log(self, msg, *args)`** - `models/importers/base_importer.py:2050`
+- **`BaseImporter._log(self, msg, *args)`** - `models/importers/base_importer.py:2082`
   - Log a message.
   - effects: `log_info`
 - **`CameraImporter._check_credentials_are_readable(self)`** - `models/importers/camera_importer.py:67`
@@ -1322,104 +1352,125 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 - **`EventImporter._import_th_logs(self)`** - `models/importers/event_importer.py:620`
   - Step 28: hr.rfid.ctrl.th.log - Direct SQL batch.
   - effects: `log_error`
-- **`AsApprovedThere.__init__(self)`** - `models/importers/leave_importer.py:46`
-- **`LeaveImporter._needs_balance(value)`** (`@staticmethod`) - `models/importers/leave_importer.py:129`
+- **`AsApprovedThere.__init__(self)`** - `models/importers/leave_importer.py:50`
+- **`LeaveImporter._needs_balance(value)`** (`@staticmethod`) - `models/importers/leave_importer.py:145`
   - The older system's word for it, as the yes/no box here.
   - effects: `log_warn`
-- **`LeaveImporter._who_approves(self, rec, field)`** - `models/importers/leave_importer.py:147`
+- **`LeaveImporter._who_approves(self, rec, field)`** - `models/importers/leave_importer.py:163`
   - The other system's word for who approves, in this system's words.
   - effects: `raise:UserError`
-- **`LeaveImporter._approvers(self, rec, fields_to_read, approver_fields)`** - `models/importers/leave_importer.py:165`
+- **`LeaveImporter._approvers(self, rec, fields_to_read, approver_fields)`** - `models/importers/leave_importer.py:181`
   - Who approved over there, as employees here.
-- **`LeaveImporter._as_counted_there(self, leave, rec, as_approved_there)`** - `models/importers/leave_importer.py:186`
+- **`LeaveImporter._as_counted_there(self, leave, rec, as_approved_there)`** - `models/importers/leave_importer.py:202`
   - Give an approved absence the days and hours it has over there.
   - effects: `log_warn`
-- **`LeaveImporter._leave_env(self, model, as_approved_there=None)`** - `models/importers/leave_importer.py:231`
+- **`LeaveImporter._leave_env(self, model, as_approved_there=None)`** - `models/importers/leave_importer.py:247`
   - The model, entered the way core imports leaves - quietly.
   - effects: `with_context`
-- **`LeaveImporter._import_leave_types(self)`** - `models/importers/leave_importer.py:253`
-  - Step 2c-1: hr.leave.type.
-- **`LeaveImporter._import_allocations(self)`** - `models/importers/leave_importer.py:358`
+- **`LeaveImporter._whose_type(self, rec, countries, with_kinds)`** - `models/importers/leave_importer.py:272`
+  - The country a kind of leave is offered in here.
+  - effects: `sudo`
+  - touches: `res.company`
+- **`LeaveImporter._said_of_who_is_offered(self, came, with_kinds)`** - `models/importers/leave_importer.py:307`
+  - Where the kinds that came are offered to others than over there.
+  - effects: `sudo`
+  - touches: `res.company`
+- **`LeaveImporter._asked_as_here(self, rec, leave_type, employee)`** - `models/importers/leave_importer.py:363`
+  - How much of the day an absence takes, asked the way this system asks.
+- **`LeaveImporter._hour_of(moment, day, zone)`** (`@staticmethod`) - `models/importers/leave_importer.py:395`
+  - The hour of that day at a moment, between 0 and 24 (its midnight).
+- **`LeaveImporter._import_leave_types(self)`** - `models/importers/leave_importer.py:402`
+  - Step 2c-1: hr.leave.type, which are time types here.
+- **`LeaveImporter._import_allocations(self)`** - `models/importers/leave_importer.py:535`
   - Step 2c-2: hr.leave.allocation - approved balances only.
-- **`LeaveImporter._approve_as_there(self, allocation)`** - `models/importers/leave_importer.py:470`
+- **`LeaveImporter._approve_as_there(self, allocation)`** - `models/importers/leave_importer.py:647`
   - Approve a balance that is approved over there.
   - effects: `log_warn`, `with_context`
-- **`LeaveImporter._approvers_not_here_note(self, count)`** - `models/importers/leave_importer.py:488`
-- **`LeaveImporter._import_leaves(self)`** - `models/importers/leave_importer.py:497`
+- **`LeaveImporter._approvers_not_here_note(self, count)`** - `models/importers/leave_importer.py:665`
+- **`LeaveImporter._import_leaves(self)`** - `models/importers/leave_importer.py:674`
   - Step 2c-3: hr.leave - the absences, in their real states.
-- **`PeopleImporter._contacts_this_tenant_uses(self, co_domain)`** - `models/importers/people_importer.py:95`
+  - effects: `sudo`
+  - touches: `hr.employee`
+- **`PeopleImporter._contacts_this_tenant_uses(self, co_domain)`** - `models/importers/people_importer.py:98`
   - Ids of the contacts this tenant's cards and access groups refer to.
-- **`PeopleImporter._import_partners(self)`** - `models/importers/people_importer.py:116`
+- **`PeopleImporter._import_partners(self)`** - `models/importers/people_importer.py:119`
   - Step 5: res.partner - scope depends on user choice.
-- **`PeopleImporter._link_partner_parents(self, model, domain)`** - `models/importers/people_importer.py:249`
+- **`PeopleImporter._link_partner_parents(self, model, domain)`** - `models/importers/people_importer.py:252`
   - Attach every imported contact to its parent contact.
   - effects: `log_warn`, `with_context`
-- **`PeopleImporter._resolve_country(self, source_country)`** - `models/importers/people_importer.py:273`
+- **`PeopleImporter._resolve_country(self, source_country)`** - `models/importers/people_importer.py:276`
   - ID на държавата в целта, по ISO код от external ID-то на източника.
   - effects: `log_warn`
-- **`PeopleImporter._import_users(self)`** - `models/importers/people_importer.py:303`
+- **`PeopleImporter._import_users(self)`** - `models/importers/people_importer.py:306`
   - Step 6: res.users - optional, recognised by external ID only.
   - effects: `log_warn`, `with_context`
-- **`PeopleImporter._first_people(self, names)`** - `models/importers/people_importer.py:443`
-- **`PeopleImporter._what_users_still_need(self, source_records, groups)`** - `models/importers/people_importer.py:446`
+- **`PeopleImporter._first_people(self, names)`** - `models/importers/people_importer.py:451`
+- **`PeopleImporter._what_users_still_need(self, source_records, groups)`** - `models/importers/people_importer.py:454`
   - What an administrator here has to give the brought users by hand.
   - effects: `sql`
   - touches: `res.users`
-- **`PeopleImporter._admin_groups(self)`** (`@cached_property`) - `models/importers/people_importer.py:497`
+- **`PeopleImporter._admin_groups(self)`** (`@cached_property`) - `models/importers/people_importer.py:505`
   - The groups that make an administrator, as records.
   - touches: `res.groups`
-- **`PeopleImporter._groups_to_transfer(self, source_records)`** - `models/importers/people_importer.py:502`
+- **`PeopleImporter._groups_to_transfer(self, source_records)`** - `models/importers/people_importer.py:510`
   - The groups of the source users, matched by external ID.
   - effects: `log_warn`
   - touches: `res.groups`
-- **`PeopleImporter._groups_of(self, rec, groups)`** - `models/importers/people_importer.py:527`
+- **`PeopleImporter._groups_of(self, rec, groups)`** - `models/importers/people_importer.py:535`
   - The groups here that a user of the other system is to have.
   - touches: `res.groups`
-- **`PeopleImporter._not_for_portal(self, wanted)`** - `models/importers/people_importer.py:534`
+- **`PeopleImporter._not_for_portal(self, wanted)`** - `models/importers/people_importer.py:542`
   - Groups that make an internal user: a portal one cannot hold them.
-- **`PeopleImporter._groups_missing_here(self, rec, groups)`** - `models/importers/people_importer.py:539`
+- **`PeopleImporter._groups_missing_here(self, rec, groups)`** - `models/importers/people_importer.py:547`
   - The groups over there that this user does not get here, by id there.
-- **`PeopleImporter._names_of_groups(self, source_ids)`** - `models/importers/people_importer.py:547`
+- **`PeopleImporter._names_of_groups(self, source_ids)`** - `models/importers/people_importer.py:555`
   - How the other system calls its groups; their numbers if it won't say.
   - effects: `log_warn`
-- **`PeopleImporter._close_old_accounts(self)`** - `models/importers/people_importer.py:559`
+- **`PeopleImporter._close_old_accounts(self)`** - `models/importers/people_importer.py:567`
   - The accounts earlier transfers made with one password for all.
   - effects: `sql`, `with_context`
   - touches: `res.users`
-- **`PeopleImporter._accounts_brought(self)`** - `models/importers/people_importer.py:617`
+- **`PeopleImporter._accounts_brought(self)`** - `models/importers/people_importer.py:625`
   - The accounts here that came from the other system, archived too.
   - effects: `with_context`
   - touches: `res.users`
-- **`PeopleImporter._import_jobs(self)`** - `models/importers/people_importer.py:622`
+- **`PeopleImporter._import_jobs(self)`** - `models/importers/people_importer.py:630`
   - hr.job - the positions of the companies in scope.
   - effects: `with_context`
-- **`PeopleImporter._here_by_source_id(self, model, records)`** - `models/importers/people_importer.py:681`
+- **`PeopleImporter._here_by_source_id(self, model, records)`** - `models/importers/people_importer.py:689`
   - [(source record, record here)] of those that are here.
-- **`PeopleImporter._write_links(self, record, vals)`** - `models/importers/people_importer.py:692`
+- **`PeopleImporter._write_links(self, record, vals)`** - `models/importers/people_importer.py:700`
   - One record's links, on their own: a refusal costs only them.
-  - effects: `log_warn`, `with_context`
-- **`PeopleImporter._place_employees(self)`** - `models/importers/people_importer.py:705`
+  - effects: `with_context`
+- **`PeopleImporter._accepted(self, record, vals, write)`** - `models/importers/people_importer.py:705`
+  - Whether this system took the values; why not is noted for the protocol.
+  - effects: `log_warn`
+- **`PeopleImporter._describe_departure(self, employee, vals)`** - `models/importers/people_importer.py:717`
+  - Write down that somebody who has left here too has left, and when.
+  - effects: `with_context`
+  - touches: `hr.employee.departure`
+- **`PeopleImporter._place_employees(self)`** - `models/importers/people_importer.py:760`
   - The user and the department of everybody who has none here.
-- **`PeopleImporter._note_not_here(self, model, records, pairs)`** - `models/importers/people_importer.py:777`
+- **`PeopleImporter._note_not_here(self, model, records, pairs)`** - `models/importers/people_importer.py:832`
   - Records of the other system a step had to pass over, as reasons.
-- **`PeopleImporter._set_department_managers(self)`** - `models/importers/people_importer.py:788`
+- **`PeopleImporter._set_department_managers(self)`** - `models/importers/people_importer.py:843`
   - The manager of every department that has none here.
-- **`PeopleImporter._link_employees(self)`** - `models/importers/people_importer.py:813`
+- **`PeopleImporter._link_employees(self)`** - `models/importers/people_importer.py:868`
   - Job, manager, coach and approver of everybody - what is empty here.
-- **`PeopleImporter._bring_departures(self)`** - `models/importers/people_importer.py:873`
+- **`PeopleImporter._bring_departures(self)`** - `models/importers/people_importer.py:928`
   - Why and when somebody left - who has left here too, and has none.
-- **`PeopleImporter._departure_reason_of_14(self, employee, choice)`** - `models/importers/people_importer.py:913`
-- **`PeopleImporter._departure_reasons(self, records)`** - `models/importers/people_importer.py:922`
+- **`PeopleImporter._departure_reason_of_14(self, employee, choice)`** - `models/importers/people_importer.py:968`
+- **`PeopleImporter._departure_reasons(self, records)`** - `models/importers/people_importer.py:977`
   - {reason there: reason here}; the ones somebody added are made here.
-- **`PeopleImporter._find_user(self, source_val)`** - `models/importers/people_importer.py:942`
+- **`PeopleImporter._find_user(self, source_val)`** - `models/importers/people_importer.py:997`
   - The user here, None when left out by choice, False when not here.
-- **`PeopleImporter._claimed_users(self)`** (`@cached_property`) - `models/importers/people_importer.py:947`
+- **`PeopleImporter._claimed_users(self)`** (`@cached_property`) - `models/importers/people_importer.py:1002`
   - Users who already are somebody here: one user, one person.
   - effects: `with_context`
   - touches: `hr.employee`
-- **`PeopleImporter._employees_domain(self)`** (`@cached_property`) - `models/importers/people_importer.py:957`
+- **`PeopleImporter._employees_domain(self)`** (`@cached_property`) - `models/importers/people_importer.py:1012`
   - Which employees of the other system come, or None when nobody does.
-- **`PeopleImporter._import_employees(self)`** - `models/importers/people_importer.py:970`
+- **`PeopleImporter._import_employees(self)`** - `models/importers/people_importer.py:1025`
   - Step 7: hr.employee - scope depends on user choice.
 - **`_target_available(env, requirement)`** - `models/importers/phase.py:16`
   - Whether this system can receive that kind of data.
@@ -1574,20 +1625,30 @@ List of `ir.ui.view` records created or extended by this module.
 Who can do what. Answer access-related questions from this section.
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `access_hr_rfid_odoo_import_wiz` | `model_hr_rfid_odoo_import_wiz` | `base.group_system` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.odoo.import.wiz`
 
-| `access_hr_rfid_odoo_import_company_line` | `model_hr_rfid_odoo_import_company_line` | `base.group_system` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `base.group_system`: create, read, update, delete, all records (`access_hr_rfid_odoo_import_wiz`)
 
-| `access_hr_rfid_odoo_import_conflict` | `model_hr_rfid_odoo_import_conflict` | `base.group_system` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.odoo.import.company.line`
 
-| `access_hr_rfid_odoo_import_log` | `model_hr_rfid_odoo_import_log` | `base.group_system` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `base.group_system`: create, read, update, delete, all records (`access_hr_rfid_odoo_import_company_line`)
 
-| `access_hr_rfid_odoo_import_run` | `model_hr_rfid_odoo_import_run` | `base.group_system` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.odoo.import.conflict`
+
+- **Grant** to `base.group_system`: create, read, update, delete, all records (`access_hr_rfid_odoo_import_conflict`)
+
+#### `hr.rfid.odoo.import.log`
+
+- **Grant** to `base.group_system`: create, read, update, delete, all records (`access_hr_rfid_odoo_import_log`)
+
+#### `hr.rfid.odoo.import.run`
+
+- **Grant** to `base.group_system`: create, read, update, delete, all records (`access_hr_rfid_odoo_import_run`)
+
 
 
 ## Data & Automation <a id='data'></a>
@@ -1696,9 +1757,9 @@ rather than as a fault of the transfer.
 ##### Attendance hours after a transfer
 
 The attendance step writes `hr.attendance` rows with SQL for speed, so the
-stored figures (`worked_hours`, `overtime_hours`, `expected_hours`) are not
-computed by the insert itself. The one figure it does write, the record's
-`date`, is core's own rule for it (`hr_attendance.py:90`: the check-in read in
+stored `worked_hours` is not computed and core's time rules (`hr.time.rule`) do not
+run: none of it is computed by the insert itself. The one figure it does write, the record's
+`date`, is core's own rule for it (`hr_attendance.py`, `_compute_date`: the check-in read in
 `employee._get_tz()`), so a stay begun after midnight in Sofia carries that
 morning's date as a record made by the doors would; rows an earlier transfer
 dated by UTC get the right date when the step below works them out. A step of its own,
@@ -1710,31 +1771,26 @@ right. It shows in the protocol as the line "Worked Hours".
   attendance that has already landed.
 - **Whose.** The people this source brought across (found by their external
   IDs) into the companies of THIS transfer, and every attendance of theirs
-  whose figures do not hold, whatever its date: no worked hours at all, or
-  regular hours further than `FIGURE_TOLERANCE` from worked minus extra. A new
+  that has no worked hours, whatever its date. A new
   transfer over an earlier one therefore repairs the earlier one.
-- **How.** Core's `_update_overtime` deletes and recreates every overtime line
-  in the range it is given, and a recreated line loses its approval or
-  refusal. It also needs the person's schedule, which core has only inside a
-  version (`hr.employee._get_version_periods`): before the first version it
-  counts the whole day as approved extra time (measured: 08:00-17:00 read 9
-  extra and -1 regular, for a day entered by hand too). So the rows are cured
-  three ways:
-  - regular hours that disagree, with worked hours present: only
-    `expected_hours` is recomputed, and the overtime lines are left alone;
-  - no worked hours, before the first version: `modified(['check_in',
-    'check_out'])` (the idiom core uses after its own raw updates) and nothing
-    else - no rules apply there, exactly as core's "Regenerate overtimes"
-    leaves them (`_attendances_to_regenerate_for` stops at the version);
-  - no worked hours, inside a version: the same, then core's
-    `_update_overtime()`, as `hr.attendance.create` does. It is handed one run
-    of such rows at a time, cut at every row that has its hours and at every
-    local week (MO-SU in the person's zone, as core counts weeks), so a correct
-    day between them is never in its range. A day or week holding both kinds
-    is worked out again as a whole, as core does on any edit of it.
-  - `expected_hours` is marked explicitly in all three, because core marks it
-    in the overtime run only since odoo/odoo 17577a1f9c6 (in 19.0 since
-    30.03.2026).
+- **The break.** Odoo 19 and older take the lunch of the schedule out of the
+  hours worked; Odoo 20 takes out only the `break_duration` written on the
+  attendance. So the difference between the stay and the source's
+  `worked_hours` is written there, and the day reads the hours it had.
+- **How.** Core's time rules work out again every day in the range they are
+  given: they cut the extra time from a stay into attendances of its own
+  (`source_attendance_id`, `time_rule_id`), and an output made again loses its
+  refusal. They also need the person's schedule, which core has only
+  inside a version (`hr.employee._get_version_periods`): before the first
+  version the whole day would be extra time. So the rows are cured two ways:
+  - before the first version: `modified(['check_in', 'check_out'])` (the idiom
+    core uses after its own raw updates) and nothing else;
+  - inside a version: the same, then core's `_trigger_time_rules()`, as
+    `create` does. It is handed one run of such rows at a time, cut at every
+    row that has its hours and at every local week (MO-SU in the person's
+    zone), so a correct day between them is never in its range. A day or week
+    holding both kinds is worked out again as a whole, as core does on any
+    edit of it.
 - **Time.** Where it got to (`read_cursors['attendance:figures']`) and what it
   could not do (`step_totals['attendance:figures']`) travel with the cursors.
   A pass that runs out of time stops between people and the next pass carries
@@ -1743,7 +1799,7 @@ right. It shows in the protocol as the line "Worked Hours".
   `import_run._process_pass` returns to any phase that did not finish instead
   of ending the run without it.
 - **When it cannot.** Each unit has its own savepoint. A unit that core's
-  overtime run refuses stays without figures, so the next transfer finds it
+  time rules refuse stays without figures, so the next transfer finds it
   again. The line turns "partial" and names the people, the first day (in the
   person's own zone) and what the system answered, with the advice to put
   those days right and run the transfer again. Only data errors (`UserError`,
@@ -1752,8 +1808,7 @@ right. It shows in the protocol as the line "Worked Hours".
 - **No history entries.** The step runs with the import context
   (`tracking_disable`), so the transferred attendances get no tracking message.
 - Customer case (12.10.2026): after a transfer more than half of the closed
-  attendances read 0 hours worked, and about a third had regular hours that
-  were not worked minus extra.
+  attendances read 0 hours worked.
 
 Tests: `tests/test_transferred_attendance_has_hours.py`
 (tags `rfid_odoo_import`, `rfid_import_attendance_hours`), and
@@ -1883,9 +1938,12 @@ Helpers (renamed from the `*_ledger` names, same behaviour):
   verifies as `OLD_COMMON_PASSWORD` get `password = NULL`. The check is slow on
   purpose, so it is resumable by a cursor of its own.
 
-- `PeopleImporter._bring_departures` writes the departure on `version_id` of
-  who is archived here too and has none of the three fields. The reasons that
-  ship with `hr` are matched by their external ID, the others are made here.
+- `PeopleImporter._bring_departures` makes the departure
+  (`hr.employee.departure`) of who is archived here too and has none, already
+  applied, so core's daily job leaves it alone. Core keeps a departure only
+  with its day and its reason; without one of them the line of the step names
+  the person. The reasons that ship with `hr` are matched by their external ID,
+  the others are made here.
 
 ###### Settings that come with a record
 
@@ -2029,7 +2087,7 @@ attendance AND its `ir.model.data` row untouched.
 ##### A stay already recorded here is kept
 
 The attendance step inserts with SQL, past core's `hr.attendance._check_validity`
-(`hr_attendance.py:206-246`), so before the insert
+(`hr_attendance.py`), so before the insert
 `AttendanceImporter._leave_out_stays_recorded_here` holds every row not yet
 carried by this transfer (its source id has no external ID) to that rule:
 
@@ -2245,6 +2303,6 @@ Commit `b839ce5dc2` (2026-03-19): [FIX] hr_rfid_odoo_import: Improve data comple
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_odoo_import`
-- Source digest: `sha256:68e52ee9547bf570ec4ae48b66b43438754801aae859aaeaa936b14482afe3da`
-- Generated at: `2027-01-01T19:41:50+00:00`
+- Source digest: `sha256:d67428de5f3f56747fbad10fffceac80abcb5f3dec73c0f86613dbc4e6275ad6`
+- Generated at: `2027-01-01T23:26:09+00:00`
 - Generator: `polimex_module_knowledge`

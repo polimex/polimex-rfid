@@ -7,7 +7,7 @@ audience:
 - user
 summary: Enhances employee attendance tracking with additional work time calculations
 last_updated: '2027-01-01'
-source_digest: sha256:5345a24c29f8535dbcdf81cde9e267bb0b0605bca136a551f35eba800c4a67f3
+source_digest: sha256:661e9dc16b215cd23ea8376035ec0ab691c86006755ceebe42a9e808490ee2d9
 companion_doc: llms-full.md
 ---
 
@@ -65,7 +65,7 @@ Late Attendance extends Odoo's attendance system with sophisticated late arrival
 
 #### 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - hr_attendance module
 - hr module
 - Python 3.8+

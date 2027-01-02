@@ -3,8 +3,10 @@ import logging
 import time
 import xmlrpc.client
 from dataclasses import dataclass, field
+from datetime import timedelta
 from functools import cached_property
 
+from odoo import fields
 from odoo.tools import SQL
 from .base_importer import IMPORT_CONTEXT, NAMED_PEOPLE, REFUSALS
 from .phase import PhaseImporter
@@ -21,7 +23,8 @@ EMPLOYEE_LINKS = {
     'leave_manager_id': 'res.users',
 }
 
-#: Why and when a person left. Kept on the record of their work here.
+#: Why and when a person left. Kept as a departure of theirs here
+#: (hr.employee.departure), read through the person.
 EMPLOYEE_DEPARTURE = ['departure_date', 'departure_reason_id', 'departure_description']
 
 #: Odoo 14 keeps the reason as a choice (its hr/models/hr_employee.py,
@@ -323,12 +326,17 @@ class PeopleImporter(PhaseImporter):
             ))
             return
 
+        # The groups of a user are 'group_ids' since Odoo 19.
+        groups_there = ('group_ids' if 'group_ids' in self.b._get_source_fields(model)
+                        else 'groups_id')
         source_records = self.b._search_read(
             model,
             [('id', 'in', user_ids)],
-            ['name', 'login', 'partner_id', 'groups_id', 'active', 'company_id',
+            ['name', 'login', 'partner_id', groups_there, 'active', 'company_id',
              'share'],
         )
+        for rec in source_records:
+            rec['groups_id'] = rec.get(groups_there)
         imported = 0
         linked = 0
         skipped = 0
@@ -497,7 +505,7 @@ class PeopleImporter(PhaseImporter):
     def _admin_groups(self):
         """The groups that make an administrator, as records."""
         return self.env['res.groups'].union(
-            *(self.env.ref(xml_id) for xml_id in ADMIN_GROUPS))
+            [self.env.ref(xml_id) for xml_id in ADMIN_GROUPS])
 
     def _groups_to_transfer(self, source_records):
         """The groups of the source users, matched by external ID.
@@ -526,9 +534,9 @@ class PeopleImporter(PhaseImporter):
 
     def _groups_of(self, rec, groups):
         """The groups here that a user of the other system is to have."""
-        wanted = self.env['res.groups'].union(*(
+        wanted = self.env['res.groups'].union([
             groups.here[gid] for gid in rec.get('groups_id') or []
-            if gid in groups.here))
+            if gid in groups.here])
         return wanted - self._not_for_portal(wanted) if rec.get('share') else wanted
 
     def _not_for_portal(self, wanted):
@@ -585,7 +593,7 @@ class PeopleImporter(PhaseImporter):
                         "UPDATE res_users SET password = NULL WHERE id = %s", user_id))
                     Users.browse(user_id).invalidate_recordset(['password'])
                     # Whoever is signed in with it is signed out.
-                    self.env.registry.clear_cache()
+                    self.env.transaction.invalidate_ormcache()
                     totals['closed'] = [*totals.get('closed', ()), login]
                 self.b.read_cursors[OLD_ACCOUNTS_CURSOR] = user_id
                 if self.b.time_is_up and self.b.time_is_up():
@@ -663,7 +671,7 @@ class PeopleImporter(PhaseImporter):
                     'active': rec.get('active', True),
                     # Left out, whoever runs the transfer would be the
                     # recruiter of every job.
-                    'user_id': False,
+                    'recruiter_id': False,
                 },
                 'noupdate': True,
             }])
@@ -691,16 +699,63 @@ class PeopleImporter(PhaseImporter):
 
     def _write_links(self, record, vals):
         """One record's links, on their own: a refusal costs only them."""
+        return self._accepted(record, vals, record.with_context(
+            **IMPORT_CONTEXT, rfid_import_keep_managers=True).write)
+
+    def _accepted(self, record, vals, write):
+        """Whether this system took the values; why not is noted for the protocol."""
         try:
             with self.env.cr.savepoint():
-                record.with_context(
-                    **IMPORT_CONTEXT, rfid_import_keep_managers=True).write(vals)
+                write(vals)
             return True
         except REFUSALS as exc:
-            _logger.warning("Links %s refused on %s: %s", vals, record, exc,
+            _logger.warning("Values %s refused on %s: %s", vals, record, exc,
                             exc_info=True)
             self.b.note_refusal(record.display_name, exc)
             return False
+
+    def _describe_departure(self, employee, vals):
+        """Write down that somebody who has left here too has left, and when.
+
+        As a departure that is over: with a day it was applied, or core's job
+        would apply it now - archive the person's user and delete what came
+        after (hr_employee_departure.py, _cron_apply_departure).
+
+        Core takes a departure only after the person's first version
+        (_check_departure_validity), and the versions of who came with a
+        transfer begin on the day of the transfer. So theirs is written for
+        the day after it and then given its own day. Somebody with a contract
+        here is left to core's answer: their contract would end on that day.
+
+        :return: False when this system refuses; the reason is noted
+        """
+        if not (vals.get('departure_date') and vals.get('departure_reason_id')):
+            self.b.note_refusal(employee.display_name, self.env._(
+                'the leaving is kept here only with both its day and its '
+                'reason - enter it by hand'))
+            return False
+        day = fields.Date.to_date(vals['departure_date'])
+        vals = {
+            **vals,
+            'employee_id': employee.id,
+            'dismissal_date': day,
+            'departure_date': day,
+            'action_date': day + timedelta(days=1),
+            'apply_date': day,
+        }
+        versions = employee.version_ids
+        begins = min(versions.mapped('date_version'), default=day)
+
+        def write(values):
+            accepted = values
+            if begins >= day and not any(versions.mapped('contract_date_start')):
+                accepted = {**values, 'departure_date': begins + timedelta(days=1)}
+            departure = self.env['hr.employee.departure'].with_context(
+                **IMPORT_CONTEXT, active_test=False).create(accepted)
+            departure.write({field: values[field]
+                             for field in ('departure_date', 'action_date')})
+
+        return self._accepted(employee, vals, write)
 
     def _place_employees(self):
         """The user and the department of everybody who has none here.
@@ -900,7 +955,7 @@ class PeopleImporter(PhaseImporter):
             elif rec.get('departure_reason'):
                 vals['departure_reason_id'] = self._departure_reason_of_14(
                     employee, rec['departure_reason'])
-            if self._write_links(employee.version_id, vals):
+            if self._describe_departure(employee, vals):
                 filled += 1
             else:
                 skipped += 1

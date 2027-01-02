@@ -84,3 +84,9 @@ class AliasMixin(models.AbstractModel):
         #         'type': 'warning',
         #         'sticky': False,
         #     }}
+
+    @api.model
+    def _and_show_the_new_state(self, balloon):
+        """A balloon alone leaves the screen as it was before the button."""
+        balloon['params']['next'] = {'type': 'ir.actions.act_window_close'}
+        return balloon

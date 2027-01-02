@@ -7,7 +7,7 @@ audience:
 - user
 summary: "\n        RFID System Portal plugin\n    "
 last_updated: '2027-01-01'
-source_digest: sha256:1bee74cfea3c55acfc077b6498f3e4b95ef422f18402a923dcba9f50e82caa2a
+source_digest: sha256:dcab48f020be773e5eeee6efddf11c8db653ba79e30de9d9c11dd344aca5648f
 companion_doc: llms-full.md
 ---
 
@@ -62,7 +62,7 @@ RFID Portal Access extends Odoo's portal functionality to provide self-service R
 
 #### 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - hr_rfid module
 - portal module (Odoo standard)
 - website module (Odoo standard)

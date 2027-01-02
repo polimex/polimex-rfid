@@ -84,7 +84,7 @@ class OnboardingOnboarding(models.Model):
         We prevent the collision instead of cleaning up after it, the way
         core keeps two transactions from processing the same incoming mail
         twice: a try-lock on a key derived from what must stay unique
-        (odoo/addons/mail/models/mail_thread.py:1470-1475). Whoever does not
+        (odoo/addons/mail/models/mail_thread.py). Whoever does not
         get the lock does not insert at all, so no error is produced.
         """
         self.ensure_one()
@@ -111,8 +111,8 @@ class OnboardingOnboarding(models.Model):
             # outcome here, not a fault, which is why the PostgreSQL error
             # line is muted for the duration exactly as core mutes it for
             # its own may-lose-a-race inserts
-            # (odoo/addons/base/wizard/base_partner_merge.py:173,
-            # odoo/addons/product/models/product_product.py:768,
+            # (odoo/addons/base/wizard/base_partner_merge.py,
+            # odoo/addons/product/models/product_product.py,
             # odoo/addons/mail/models/mail_presence.py:70-73). The flush is
             # explicit so the insert - and any rejection of it - happens
             # while both guards are still in place.
@@ -123,7 +123,7 @@ class OnboardingOnboarding(models.Model):
             # Read it back: whoever won has committed it, so it is there for
             # every request whose view of the database is newer than that
             # commit. Requests older than it (Odoo runs REPEATABLE READ -
-            # odoo/sql_db.py:373) keep looking at a database without it and
+            # odoo/sql_db.py) keep looking at a database without it and
             # get the initial state instead; the next page load reads it
             # normally either way.
             self.invalidate_recordset()
@@ -188,12 +188,11 @@ class OnboardingOnboarding(models.Model):
             #
             # When two requests collide over the same row, or one cannot take a
             # lock, Odoo does not fail the request - it rolls back and runs it
-            # again from the start, up to five times (odoo/service/model.py:192
-            # catches IntegrityError, OperationalError and ConcurrencyError,
-            # odoo/service/model.py:29 lists the database errors it waits and
-            # retries on - a lock it could not take, a deadlock, and two
-            # transactions changing the same thing at once - and
-            # odoo/service/model.py:216-228 does the waiting). Answering here
+            # again from the start, up to five times (odoo/http/retrying.py
+            # catches IntegrityError, OperationalError and ConcurrencyError;
+            # PG_CONCURRENCY_EXCEPTIONS_TO_RETRY lists the database errors it
+            # waits and retries on - a lock it could not take, a deadlock, and
+            # two transactions changing the same thing at once). Answering here
             # would spend that second attempt on a page whose banner is quietly
             # missing.
             #
@@ -207,7 +206,7 @@ class OnboardingOnboarding(models.Model):
             # tell the operator one small thing was skipped while the whole page
             # is already lost. Core takes the same position wherever a
             # best-effort handler sits over the database
-            # (odoo/addons/mail/models/mail_mail.py:918 - "chances are that the
+            # (odoo/addons/mail/models/mail_mail.py - "chances are that the
             # cursor ... [is] unusable, causing further errors").
             raise
         except Exception:

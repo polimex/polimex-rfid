@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Part of Polimex Modules. See LICENSE file for full copyright and licensing details.
-from odoo import api, fields, models, tools
+from odoo import api, fields, models
 
 
 class HrLegalRate(models.Model):
@@ -73,7 +73,7 @@ class HrLegalRate(models.Model):
     )
 
     @api.model
-    @tools.ormcache('code', 'date', 'company_id')
+    @api.ormcache('code', 'date', 'company_id')
     def _get_rate(self, code, date, company_id=None):
         """Return the coefficient for ``code`` effective on ``date``.
 
@@ -104,15 +104,15 @@ class HrLegalRate(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
-        self.env.registry.clear_cache()
+        self.env.transaction.invalidate_ormcache()
         return records
 
     def write(self, vals):
         res = super().write(vals)
-        self.env.registry.clear_cache()
+        self.env.transaction.invalidate_ormcache()
         return res
 
     def unlink(self):
         res = super().unlink()
-        self.env.registry.clear_cache()
+        self.env.transaction.invalidate_ormcache()
         return res

@@ -10,6 +10,11 @@ import logging
 
 _logger = logging.getLogger(__name__)
 
+# A company is no customer of the till. Odoo 20 calls a company whoever has a VAT
+# number, and a person who works for themselves has one: a company here is a
+# contact with people of its own.
+CUSTOMERS = [("type", "=", "contact"), ("child_ids", "not any", [("type", "=", "contact")])]
+
 
 class BaseRFIDService(models.Model):
     _name = 'rfid.service.sale'
@@ -109,7 +114,7 @@ Status is automatically calculated based on dates, visits, and access permission
         string='Customer', 
         check_company=True, 
         index=True,
-        domain=["&", ("is_company", "=", False), ("type", "=", "contact")],
+        domain=CUSTOMERS,
         help="""Customer who purchased this service.
         
 • Individual: Must be a person, not a company contact

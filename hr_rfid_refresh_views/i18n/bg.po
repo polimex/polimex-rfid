@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-06-04 16:39+0000\n"
-"PO-Revision-Date: 2025-06-04 19:39+0300\n"
+"PO-Revision-Date: 2027-01-02 00:45\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -20,17 +20,12 @@ msgstr ""
 #. module: hr_rfid_refresh_views
 #: model:ir.model,name:hr_rfid_refresh_views.model_hr_rfid_ctrl_alarm_group
 msgid "Alarm system groups"
-msgstr "Групи алармени системи"
+msgstr "Групи на алармената система"
 
 #. module: hr_rfid_refresh_views
 #: model:ir.model,name:hr_rfid_refresh_views.model_hr_rfid_command
 msgid "Command to controller"
-msgstr "Команда към контролера"
-
-#. module: hr_rfid_refresh_views
-#: model:ir.model,name:hr_rfid_refresh_views.model_res_company
-msgid "Company"
-msgstr "Компании"
+msgstr "Команда към контролер"
 
 #. module: hr_rfid_refresh_views
 #: model:ir.model,name:hr_rfid_refresh_views.model_hr_rfid_ctrl
@@ -43,35 +38,36 @@ msgid "Controller Alarm Lines"
 msgstr "Алармени линии на контролера"
 
 #. module: hr_rfid_refresh_views
+#: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_hr_rfid_command__display_name
+#: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_hr_rfid_ctrl__display_name
+#: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_hr_rfid_ctrl_alarm__display_name
+#: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_hr_rfid_ctrl_alarm_group__display_name
+#: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_hr_rfid_door__display_name
+#: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_hr_rfid_event__display_name
+#: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_hr_rfid_webstack__display_name
+msgid "Display Name"
+msgstr "Име за показване"
+
+#. module: hr_rfid_refresh_views
 #: model:ir.model,name:hr_rfid_refresh_views.model_hr_rfid_door
 msgid "Door"
 msgstr "Врата"
 
 #. module: hr_rfid_refresh_views
-#: model:ir.model.fields,help:hr_rfid_refresh_views.field_res_company__realtime_refresh
-msgid ""
-"Enable automatic refresh of RFID views when hardware events occur.\n"
-"\n"
-"• When enabled: Views automatically update when controllers, doors, webstacks, commands, alarms, or events change\n"
-"• Live updates: Users see changes immediately without manual page refresh\n"
-"• Performance: Uses browser notifications to update only when necessary\n"
-"• Use cases: Control rooms, security monitoring, real-time dashboards\n"
-"\n"
-"Note: Requires modern browser with WebSocket support. Disable if experiencing performance issues."
-msgstr ""
-"Активирайте автоматичното опресняване на изгледите за RFID при възникване на хардуерни събития.\n"
-"\n"
-"- Когато е разрешено: Изгледите се обновяват автоматично при промяна на контролери, врати, уеб стекове, команди, аларми или събития\n"
-"- Актуализации в реално време: Потребителите виждат промените незабавно, без да е необходимо ръчно опресняване на страницата\n"
-"- Производителност: Използва известия от браузъра, за да се актуализира само когато е необходимо\n"
-"- Случаи на употреба: Контролни зали, наблюдение на сигурността, табла за управление в реално време\n"
-"\n"
-"Забележка: Изисква модерен браузър с поддръжка на WebSocket. Деактивирайте, ако имате проблеми с производителността."
-
-#. module: hr_rfid_refresh_views
 #: model:ir.model,name:hr_rfid_refresh_views.model_hr_rfid_event
 msgid "Helper for RFID Events"
-msgstr "Помощник за събития RFID"
+msgstr "Помощник за RFID събития"
+
+#. module: hr_rfid_refresh_views
+#: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_hr_rfid_command__id
+#: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_hr_rfid_ctrl__id
+#: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_hr_rfid_ctrl_alarm__id
+#: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_hr_rfid_ctrl_alarm_group__id
+#: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_hr_rfid_door__id
+#: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_hr_rfid_event__id
+#: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_hr_rfid_webstack__id
+msgid "ID"
+msgstr "ID"
 
 #. module: hr_rfid_refresh_views
 #: model:ir.model,name:hr_rfid_refresh_views.model_hr_rfid_webstack
@@ -79,6 +75,11 @@ msgid "Module"
 msgstr "Модул"
 
 #. module: hr_rfid_refresh_views
-#: model:ir.model.fields,field_description:hr_rfid_refresh_views.field_res_company__realtime_refresh
-msgid "Real-time View Refresh"
-msgstr "Опресняване в реално време"
+#: model:ir.module.module,shortdesc:base.module_hr_rfid_refresh_views
+msgid "RFID Refresh Views"
+msgstr "Опресняване на RFID изгледи"
+
+#. module: base
+#: model:ir.module.module,summary:base.module_hr_rfid_refresh_views
+msgid "Refresh RFID views"
+msgstr "Опресняване на RFID изгледи"

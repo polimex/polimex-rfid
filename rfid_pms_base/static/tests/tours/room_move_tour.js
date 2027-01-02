@@ -22,7 +22,7 @@ registry.category("web_tour.tours").add("rfid_pms_base_room_move_tour", {
         },
         {
             content: "Source room shows Move button (only present when reservation is set)",
-            trigger: ".o_kanban_record:contains(Move-Src) button:has(.fa-arrow-right)",
+            trigger: ".o_kanban_record:contains(Move-Src) button:has([data-icon='arrow_forward'])",
             run: "click",
         },
         {
@@ -45,10 +45,13 @@ registry.category("web_tour.tours").add("rfid_pms_base_room_move_tour", {
             run: "click",
         },
         {
-            content: "Wizard closed — back on kanban",
-            trigger:
-                ".o_kanban_view .o_kanban_record:contains(Move-Dst), " +
-                ".o_data_row:contains(Move-Dst)",
+            // Not .modal: the steps above the rooms carry a hidden one of their own.
+            content: "Wizard closed",
+            trigger: "body:not(:has(.o_dialog))",
+        },
+        {
+            content: "Back on kanban, the guest is in the new room",
+            trigger: ".o_kanban_view .o_kanban_record:contains(Move-Dst):contains(Tour-Parent)",
         },
     ],
 });

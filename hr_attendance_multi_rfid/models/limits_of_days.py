@@ -18,8 +18,9 @@ schedule that changes around the day - the stay is asked by itself.
 from bisect import bisect_right
 from collections import defaultdict
 from datetime import timedelta
+from zoneinfo import ZoneInfo
 
-from pytz import timezone, utc
+from odoo.tools.date_utils import localized
 
 ONE_DAY = timedelta(days=1)
 
@@ -45,7 +46,7 @@ class LimitsOfDays:
             .sudo()
             .search(
                 [
-                    ("time_type", "=", "leave"),
+                    ("count_as", "=", "absence"),
                     ("date_from", "<=", last + DAYS_AROUND),
                     ("date_to", ">=", first - DAYS_AROUND),
                 ]
@@ -75,7 +76,7 @@ class LimitsOfDays:
         if employee_id not in self.people:
             self.people[employee_id] = self._person(employee_id)
         employee, resource_id, changes, schedules = self.people[employee_id]
-        came = utc.localize(check_in).astimezone(timezone(employee._local_tz()))
+        came = localized(check_in).astimezone(ZoneInfo(employee._local_tz()))
         day = came.date()
         if day in self.leave_days[resource_id]:
             return None
@@ -91,8 +92,7 @@ class LimitsOfDays:
             return None
         # Which day the stay is of (hr.employee._day_of_a_stay): on such a
         # schedule the weekday and the clock say it, for everybody alike.
-        week_type = self.env["resource.calendar.attendance"].get_week_type
-        entry = calendar.id, day.weekday(), week_type(day), came.hour, came.minute
+        entry = calendar.id, self._page(calendar, day), came.hour, came.minute
         if entry not in self.days_after:
             self.days_after[entry] = employee._day_of_a_stay(check_in) - day
         day += self.days_after[entry]
@@ -104,13 +104,20 @@ class LimitsOfDays:
             employee.tz,
             calendar.id,
             present.id,
-            day.weekday(),
-            week_type(day),
+            self._page(calendar, day),
             # Of the day before it by the clock: that one may allow more.
             self.days_after[entry],
             # A holiday is one date of its own.
             day if day in self.leave_days[False] else None,
         )
+
+    def _page(self, calendar, day):
+        """Which of the days of a schedule this one is.
+
+        The weekday where every week is the same. Otherwise the date: two weeks
+        in turn, or hours entered for one day only.
+        """
+        return day.weekday() if calendar.calendar_type == "fixed" else day
 
     def _person(self, employee_id):
         """What is the same on every day of theirs."""
@@ -142,7 +149,8 @@ class LimitsOfDays:
         begins, _ends = employee._local_days_bounds(day, day)
         resource = employee.resource_id
         nothing = calendar.browse()
-        if resource._get_calendar_at(begins, begins.tzinfo)[resource] != calendar:
+        at_the_time = resource._get_calendar_data_at(begins, begins.tzinfo)[resource]
+        if at_the_time["resource_calendar_id"] != calendar:
             return nothing
         # In contract, but before the first schedule entered for it: core
         # already counts by that one (hr.employee._get_expected_attendances).
@@ -158,7 +166,7 @@ class LimitsOfDays:
         if calendar.id not in self.fixed:
             self.fixed[calendar.id] = (
                 bool(calendar)
-                and not calendar.flexible_hours
+                and not calendar._is_flexible()
                 and not calendar._works_until_midnight()
             )
         return self.fixed[calendar.id]

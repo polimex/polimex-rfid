@@ -11,7 +11,6 @@ import { registry } from "@web/core/registry";
  * but does not accept typing is exactly the failure this is meant to catch.
  */
 registry.category("web_tour.tours").add("rfid_transfer_gate_tour", {
-    url: "/odoo/action-hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_action",
     steps: () => [
         {
             content: "The connection details can be typed in",

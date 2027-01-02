@@ -122,8 +122,8 @@
                                 domain="[]" context="{'group_by':'controller_id'}"/>
                     </group>
                     <searchpanel>
-                        <field name="event_action" string="Event Type" icon="fa-info-circle" color="#875A7B"/>
-                        <field name="item_sold_id" string="Item Sold" icon="fa-info-circle" color="#875A7B"/>
+                        <field name="event_action" string="Event Type" icon="info" icon_class="oi-filled" color="#875A7B"/>
+                        <field name="item_sold_id" string="Item Sold" icon="info" icon_class="oi-filled" color="#875A7B"/>
                     </searchpanel>
                 </search>
             </field>

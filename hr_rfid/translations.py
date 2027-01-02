@@ -11,7 +11,7 @@ import logging
 import re
 
 from odoo.tools import SQL
-from odoo.tools.translate import get_po_paths
+from odoo.tools.translate import StoredTranslations, get_po_paths
 
 _logger = logging.getLogger(__name__)
 
@@ -100,7 +100,9 @@ def _wrong_texts(field, english, lang, translation, is_wrong):
     if not translation:
         return {}
     if callable(field.translate):
-        terms = field.get_translation_dictionary(english, {lang: translation})
+        terms = StoredTranslations._get_translation_dictionary(
+            field, english, {lang: translation}
+        )
         texts = {term: by_lang[lang] for term, by_lang in terms.items()}
     else:
         texts = {english: translation}

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="sale_wiz_form_inherit" model="ir.ui.view">
             <field name="name">Sale RFID Service</field>
             <field name="model">rfid.service.sale.wiz</field>
             <field name="inherit_id" ref="rfid_service_base.sale_wiz_form"/>
+            <field name="priority">99</field>
             <field name="arch" type="xml">
                 <xpath expr="//button[@name='email_card']" position="after">
                     <button name="share_card" type="object"
-                            string="Share" icon="fa-share-alt" data-hotkey="s"
+                            string="Share" icon="share" icon_class="oi-filled" data-hotkey="s"
                             invisible="not generate_barcode_card or (not email and not mobile)"/>
                 </xpath>
                 <xpath expr="//field[@name='email']" position="replace">
@@ -25,5 +25,4 @@
             </field>
         </record>
 
-    </data>
 </odoo>

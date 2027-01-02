@@ -1,10 +1,9 @@
 # -*- coding: utf-8 -*-
 # Part of Polimex Modules. See LICENSE file for full copyright and licensing details.
 import importlib.util
-from datetime import date, datetime, time
+from datetime import UTC, date, datetime, time
 from unittest.mock import patch
-
-from pytz import timezone, utc
+from zoneinfo import ZoneInfo
 
 from odoo import fields
 from odoo.exceptions import ValidationError
@@ -13,7 +12,7 @@ from odoo.tests.common import TransactionCase
 from odoo.tools import mute_logger
 from odoo.tools.misc import file_path
 
-SOFIA = timezone("Europe/Sofia")
+SOFIA = ZoneInfo("Europe/Sofia")
 
 
 @tagged("post_install", "-at_install", "l10n_bg_overtime", "bg_holidays")
@@ -32,7 +31,7 @@ class TestBgPublicHolidays(TransactionCase):
             cls.company.resource_calendar_id = cls.env["resource.calendar"].create(
                 {"name": "Test Cal", "company_id": cls.company.id}
             )
-        cls.company.resource_calendar_id.tz = "Europe/Sofia"
+        cls.company.tz = "Europe/Sofia"
 
     def test_seeded_legal_rates(self):
         """КТ чл. 262 multipliers are seeded and resolvable."""
@@ -84,7 +83,7 @@ class TestBgPublicHolidays(TransactionCase):
         # The day of a holiday is the company's own day: its first moment is
         # stored in UTC, which in Sofia is the evening before.
         days = {
-            utc.localize(leave.date_from).astimezone(SOFIA).date()
+            leave.date_from.replace(tzinfo=UTC).astimezone(SOFIA).date()
             for leave in self._company_holidays()
         }
         return {day for day in days if day.year == year}
@@ -92,7 +91,7 @@ class TestBgPublicHolidays(TransactionCase):
     def _liberation_day(self, year):
         return self._company_holidays().filtered(
             lambda leave: leave.name == "Liberation Day"
-            and utc.localize(leave.date_from).astimezone(SOFIA).date()
+            and leave.date_from.replace(tzinfo=UTC).astimezone(SOFIA).date()
             == date(year, 3, 3)
         )
 
@@ -100,8 +99,8 @@ class TestBgPublicHolidays(TransactionCase):
         self.assertEqual(
             len(leave), 1, "3 March %s must be held once, for everybody" % year
         )
-        begins = utc.localize(leave.date_from).astimezone(SOFIA)
-        ends = utc.localize(leave.date_to).astimezone(SOFIA)
+        begins = leave.date_from.replace(tzinfo=UTC).astimezone(SOFIA)
+        ends = leave.date_to.replace(tzinfo=UTC).astimezone(SOFIA)
         self.assertEqual(
             (begins.date(), begins.hour, begins.minute),
             (date(year, 3, 3), 0, 0),
@@ -114,12 +113,11 @@ class TestBgPublicHolidays(TransactionCase):
         )
 
     def _schedule(self, name, company):
-        """A Monday-to-Friday schedule of that company, 8 hours a day in Sofia."""
+        """A Monday-to-Friday schedule of that company, 8 hours a day."""
         return self.env["resource.calendar"].create(
             {
                 "name": name,
                 "company_id": company.id,
-                "tz": "Europe/Sofia",
             }
         )
 
@@ -136,8 +134,8 @@ class TestBgPublicHolidays(TransactionCase):
     def _owed_hours(self, employee, day):
         """Hours the person owes on that day of theirs, holidays deducted -
         what every daily figure and the time-off count read."""
-        start = SOFIA.localize(datetime.combine(day, time.min))
-        stop = SOFIA.localize(datetime.combine(day, time.max))
+        start = datetime.combine(day, time.min, tzinfo=SOFIA)
+        stop = datetime.combine(day, time.max, tzinfo=SOFIA)
         return employee._get_work_days_data_batch(start, stop)[employee.id]["hours"]
 
     # -- the official days -----------------------------------------------
@@ -178,8 +176,8 @@ class TestBgPublicHolidays(TransactionCase):
         next_year = fields.Date.today().year + 1
         self.env["res.company"].with_user(root)._cron_generate_bg_public_holidays()
         noon = (
-            SOFIA.localize(datetime(next_year, 3, 3, 12))
-            .astimezone(utc)
+            datetime(next_year, 3, 3, 12, tzinfo=SOFIA)
+            .astimezone(UTC)
             .replace(tzinfo=None)
         )
         held = self._company_holidays().filtered(
@@ -322,11 +320,11 @@ class TestBgPublicHolidays(TransactionCase):
                 "company_id": self.company.id,
                 "calendar_id": shifts.id,
                 "resource_id": False,
-                "date_from": SOFIA.localize(datetime(2032, 3, 3))
-                .astimezone(utc)
+                "date_from": datetime(2032, 3, 3, tzinfo=SOFIA)
+                .astimezone(UTC)
                 .replace(tzinfo=None),
-                "date_to": SOFIA.localize(datetime(2032, 3, 3, 23, 59, 59))
-                .astimezone(utc)
+                "date_to": datetime(2032, 3, 3, 23, 59, 59, tzinfo=SOFIA)
+                .astimezone(UTC)
                 .replace(tzinfo=None),
             }
         )
@@ -351,13 +349,13 @@ class TestBgPublicHolidays(TransactionCase):
                 "company_id": self.company.id,
                 "calendar_id": (schedule or self.company.resource_calendar_id).id,
                 "resource_id": False,
-                "date_from": SOFIA.localize(datetime.combine(day, time.min))
-                .astimezone(utc)
+                "date_from": datetime.combine(day, time.min, tzinfo=SOFIA)
+                .astimezone(UTC)
                 .replace(tzinfo=None),
-                "date_to": SOFIA.localize(datetime.combine(day, time.max))
-                .astimezone(utc)
+                "date_to": datetime.combine(day, time.max, tzinfo=SOFIA)
+                .astimezone(UTC)
                 .replace(tzinfo=None),
-                "time_type": "leave",
+                "count_as": "absence",
             }
         )
 
@@ -480,9 +478,12 @@ class TestBgPublicHolidays(TransactionCase):
         shifts = self._schedule("Shifts", self.company)
         person = self._employee("On shifts", shifts)
         self._old_holiday("Liberation Day", date(2033, 3, 3))
-        leave_type = self.env["hr.leave.type"].create(
+        leave_type = self.env["hr.work.entry.type"].create(
             {
                 "name": "Paid leave (test)",
+                "code": "TESTPAID",
+                "count_as": "absence",
+                "unit_of_measure": "day",
                 "requires_allocation": False,
                 "leave_validation_type": "no_validation",
                 "request_unit": "day",
@@ -491,7 +492,7 @@ class TestBgPublicHolidays(TransactionCase):
         leave = self.env["hr.leave"].create(
             {
                 "employee_id": person.id,
-                "holiday_status_id": leave_type.id,
+                "work_entry_type_id": leave_type.id,
                 "request_date_from": date(2033, 3, 2),
                 "request_date_to": date(2033, 3, 4),
             }
@@ -526,7 +527,7 @@ class TestBgPublicHolidays(TransactionCase):
                 "resource_id": False,
                 "date_from": datetime(2033, 3, 3, 0, 0),
                 "date_to": datetime(2033, 3, 3, 23, 59, 59),
-                "time_type": "leave",
+                "count_as": "absence",
             }
         )
 
@@ -550,13 +551,13 @@ class TestBgPublicHolidays(TransactionCase):
                     "company_id": abroad.id,
                     "calendar_id": schedule.id,
                     "resource_id": False,
-                    "date_from": SOFIA.localize(datetime(2033, 12, 25))
-                    .astimezone(utc)
+                    "date_from": datetime(2033, 12, 25, tzinfo=SOFIA)
+                    .astimezone(UTC)
                     .replace(tzinfo=None),
-                    "date_to": SOFIA.localize(datetime(2033, 12, 25, 23, 59, 59))
-                    .astimezone(utc)
+                    "date_to": datetime(2033, 12, 25, 23, 59, 59, tzinfo=SOFIA)
+                    .astimezone(UTC)
                     .replace(tzinfo=None),
-                    "time_type": "leave",
+                    "count_as": "absence",
                 }
             )
         )
@@ -577,13 +578,13 @@ class TestBgPublicHolidays(TransactionCase):
                 "company_id": self.company.id,
                 "calendar_id": self.company.resource_calendar_id.id,
                 "resource_id": False,
-                "date_from": SOFIA.localize(datetime(2033, 12, 24))
-                .astimezone(utc)
+                "date_from": datetime(2033, 12, 24, tzinfo=SOFIA)
+                .astimezone(UTC)
                 .replace(tzinfo=None),
-                "date_to": SOFIA.localize(datetime(2033, 12, 31, 23, 59, 59))
-                .astimezone(utc)
+                "date_to": datetime(2033, 12, 31, 23, 59, 59, tzinfo=SOFIA)
+                .astimezone(UTC)
                 .replace(tzinfo=None),
-                "time_type": "leave",
+                "count_as": "absence",
             }
         )
 

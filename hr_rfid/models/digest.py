@@ -91,11 +91,15 @@ class Digest(models.Model):
             ])
             record.kpi_hr_rfid_card_value = cards
 
-    def _compute_kpis_actions(self, company, user):
-        res = super(Digest, self)._compute_kpis_actions(company, user)
-        res['kpi_hr_rfid_denied'] = 'hr_rfid.hr_rfid_event_user_action&menu_id=%s' % self.env.ref('hr_rfid.hr_rfid_root_menu').id
-        res['kpi_hr_rfid_granted'] = 'hr_rfid.hr_rfid_event_user_action&menu_id=%s' % self.env.ref('hr_rfid.hr_rfid_root_menu').id
-        res['kpi_hr_rfid_system'] = 'hr_rfid.hr_rfid_event_user_action&menu_id=%s' % self.env.ref('hr_rfid.hr_rfid_root_menu').id
-        res['kpi_hr_rfid_command'] = 'hr_rfid.hr_rfid_event_user_action&menu_id=%s' % self.env.ref('hr_rfid.hr_rfid_root_menu').id
-        res['kpi_hr_rfid_card'] = 'hr_rfid.hr_rfid_card_action&menu_id=%s' % self.env.ref('hr_rfid.hr_rfid_root_menu').id
+    def _get_kpi_custom_settings(self, company, user):
+        res = super()._get_kpi_custom_settings(company, user)
+        menu_id = self.env.ref('hr_rfid.hr_rfid_root_menu').id
+        events = f'hr_rfid.hr_rfid_event_user_action?menu_id={menu_id}'
+        res['kpi_action'].update({
+            'kpi_hr_rfid_denied': events,
+            'kpi_hr_rfid_granted': events,
+            'kpi_hr_rfid_system': events,
+            'kpi_hr_rfid_command': events,
+            'kpi_hr_rfid_card': f'hr_rfid.hr_rfid_card_action?menu_id={menu_id}',
+        })
         return res

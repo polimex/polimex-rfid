@@ -19,8 +19,8 @@ import ast
 import re
 from pathlib import Path
 
+from odoo.models import get_public_method
 from odoo.modules.module import get_module_path
-from odoo.service.model import get_public_method
 from odoo.tests.common import TransactionCase, tagged
 
 NOT_A_NUMBER = ("char", "text", "html", "selection")

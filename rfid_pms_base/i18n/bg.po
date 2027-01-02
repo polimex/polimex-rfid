@@ -19,19 +19,19 @@ msgstr ""
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
 msgid ""
-"<i class=\"fa fa-home me-2\" role=\"img\" aria-label=\"Enterprise\" "
-"title=\"Enterprise\"/>"
+"<i class=\"oi me-2\" data-icon=\"home\" role=\"img\" aria-"
+"label=\"Enterprise\" title=\"Enterprise\"/>"
 msgstr ""
-"<i class=\"fa fa-home me-2\" role=\"img\" aria-label=\"Enterprise\" "
-"title=\"Enterprise\"/>"
+"<i class=\"oi me-2\" data-icon=\"home\" role=\"img\" aria-"
+"label=\"Enterprise\" title=\"Enterprise\"/>"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_form
 msgid ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                            Tip: rooms sharing the same Group value cluster together in the Hotel Rooms kanban. Use it to split the kanban by floor or wing (e.g. \"Floor 3\" / \"Suites\" / \"Annex\")."
 msgstr ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                            Съвет: стаите с еднаква стойност в полето „Група“ се събират заедно в канбан изгледа „Хотелски стаи“. Използвайте го, за да разделите канбан изгледа по етажи или крила (напр. „Етаж 3“ / „Апартаменти“ / „Анекс“)."
 
 #. module: rfid_pms_base
@@ -492,6 +492,11 @@ msgstr "Нова резервация"
 #: model:ir.model.fields,field_description:rfid_pms_base.field_rfid_pms_base_card_encode_wiz__reservation
 msgid "New Reservation Number"
 msgstr "Номер на нова резервация"
+
+#. module: rfid_pms_base
+#: model:res.groups.privilege,placeholder:rfid_pms_base.res_groups_privilege_pms
+msgid "No"
+msgstr "Не"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
@@ -1009,7 +1014,7 @@ msgstr "Въвеждане"
 msgid "Onboarding Step"
 msgstr "Стъпка при внедряване"
 
-#. module: base
+#. module: rfid_pms_base
 #: model:ir.module.module,summary:base.module_rfid_pms_base
 msgid "RFID PMS system Base structures"
 msgstr "Базови структури на RFID PMS системата"

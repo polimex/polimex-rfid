@@ -9,7 +9,6 @@ lists, which open with a "today" default filter) are not empty when today has
 events - the regression behind "clicks open empty lists".
 """
 
-import base64
 import json
 import re
 from datetime import datetime, timedelta
@@ -98,7 +97,7 @@ class TestRfidDashboards(TransactionCase):
     def _docs(self):
         for xmlid in DASHBOARDS:
             dash = self.env.ref(xmlid)
-            yield dash, json.loads(base64.b64decode(dash.spreadsheet_binary_data))
+            yield dash, json.loads(dash.spreadsheet_binary_data.content)
 
     def test_records_registered(self):
         for xmlid in DASHBOARDS:
@@ -184,7 +183,7 @@ class TestRfidDashboards(TransactionCase):
                     )
 
     def test_aggregations_execute(self):
-        """Every pivot and odoo-chart read_group runs on the real ORM."""
+        """What every pivot and odoo-chart groups and sums runs on the real ORM."""
         for dash, doc in self._docs():
             for pivot in doc["pivots"].values():
                 gbs = [
@@ -196,9 +195,9 @@ class TestRfidDashboards(TransactionCase):
                     f"{m['fieldName']}:{'sum' if m.get('aggregator') in (None, 'sum_currency') else m['aggregator']}"
                     for m in pivot["measures"]
                     if m["fieldName"] != "__count"
-                ]
-                self.env[pivot["model"]].read_group(
-                    pivot["domain"], aggs, gbs, lazy=False
+                ] or ["__count"]
+                self.env[pivot["model"]].formatted_read_group(
+                    pivot["domain"], gbs, aggs
                 )
             for sh in doc["sheets"]:
                 for fig in sh["figures"]:
@@ -207,15 +206,14 @@ class TestRfidDashboards(TransactionCase):
                         continue
                     meta = data["metaData"]
                     aggs = (
-                        []
+                        ["__count"]
                         if meta["measure"] == "__count"
                         else [f"{meta['measure']}:sum"]
                     )
-                    self.env[meta["resModel"]].read_group(
+                    self.env[meta["resModel"]].formatted_read_group(
                         data["searchParams"]["domain"],
-                        aggs,
                         meta.get("groupBy", []),
-                        lazy=False,
+                        aggs,
                     )
 
     def test_readonly_serialization(self):

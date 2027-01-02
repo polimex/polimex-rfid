@@ -19,17 +19,16 @@ class TestRfidServiceTours(HttpCase):
         # DB's default language (workflow rule 8 - language-agnostic).
         read_english(cls.env)
         # start_tour() logs in as login="admin" - set THAT user's timezone
-        # (the wizard's onchange does pytz.timezone(user.tz)).
+        # (the wizard's onchange does ZoneInfo(user.tz)).
         admin = cls.env["res.users"].search([("login", "=", "admin")], limit=1)
         admin.tz = "Europe/Sofia"
         cls.partner_parent = cls.env["res.partner"].create({
             "name": "Tour Visitors Parent",
-            "is_company": True,
         })
 
         cls.webstack = cls.env["hr.rfid.webstack"].create({
             "name": "TourSvcStack",
-            "serial": "TOURSVC001",
+            "serial": "TOURSV",
             "company_id": cls.company.id,
             "available": "a",
             "tz": "Europe/Sofia",

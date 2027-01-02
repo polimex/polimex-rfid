@@ -138,15 +138,15 @@
                     <div class="oe_button_box" name="button_box">
                         <!-- Smart button for Whitelist -->
                         <button class="oe_stat_button" name="%(action_cctv_camera_whitelist)d" type="action"
-                                icon="fa-users" invisible="rfid_whitelist_count == 0">
+                                icon="group" icon_class="oi-filled" invisible="rfid_whitelist_count == 0">
                             <field string="Whitelist" name="rfid_whitelist_count" widget="statinfo"/>
                         </button>
                         <button class="oe_stat_button" name="%(action_cctv_camera_blacklist)d" type="action"
-                                icon="fa-users" invisible="rfid_blacklist_count == 0">
+                                icon="group" icon_class="oi-filled" invisible="rfid_blacklist_count == 0">
                             <field string="Blacklist" name="rfid_blacklist_count" widget="statinfo"/>
                         </button>
                         <button class="oe_stat_button" name="action_show_reader" type="object"
-                                icon="fa-users" string="Readers" invisible="not reader_ids"/>
+                                icon="group" icon_class="oi-filled" string="Readers" invisible="not reader_ids"/>
                     </div>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <div class="oe_avatar">
@@ -271,8 +271,8 @@
                 <field name="description"/>
                 <field name="connection_status"/>
                 <searchpanel>
-                    <field name="company_id" groups="base.group_multi_company" icon="fa-building" enable_counters="1"/>
-                    <field name="brand" icon="fa-users" enable_counters="1"/>
+                    <field name="company_id" groups="base.group_multi_company" icon="business" enable_counters="1"/>
+                    <field name="brand" icon="group" icon_class="oi-filled" enable_counters="1"/>
                 </searchpanel>
                 <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
                 <group>

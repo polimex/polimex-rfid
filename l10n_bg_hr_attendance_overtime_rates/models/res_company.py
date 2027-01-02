@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 # Part of Polimex Modules. See LICENSE file for full copyright and licensing details.
 import logging
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from dateutil.easter import easter, EASTER_ORTHODOX
-from pytz import timezone, utc
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
@@ -46,11 +46,11 @@ def _bg_public_holiday_days(year):
 
 def _day_bounds(day, tz):
     """A whole day in that zone, its first and last moment, as stored (naive UTC)."""
-    start = tz.localize(datetime.combine(day, time.min))
-    stop = tz.localize(datetime.combine(day, time.max))
+    start = datetime.combine(day, time.min, tzinfo=tz)
+    stop = datetime.combine(day, time.max, tzinfo=tz)
     return (
-        start.astimezone(utc).replace(tzinfo=None),
-        stop.astimezone(utc).replace(tzinfo=None),
+        start.astimezone(UTC).replace(tzinfo=None),
+        stop.astimezone(UTC).replace(tzinfo=None),
     )
 
 
@@ -63,10 +63,9 @@ class ResCompany(models.Model):
     _inherit = "res.company"
 
     def _bg_holiday_zone(self):
-        """The zone the company's days run in: its working schedule's, else
-        the company's own address, else UTC."""
+        """The zone the company's days run in: the company's own, else UTC."""
         self.ensure_one()
-        return timezone(self.resource_calendar_id.tz or self.partner_id.tz or "UTC")
+        return ZoneInfo(self.tz or "UTC")
 
     @api.model
     def _bg_companies(self):
@@ -92,19 +91,17 @@ class ResCompany(models.Model):
         working schedule a person is on. So it is a Public Holiday with no
         working schedule and no resource - the form core's Time Off -> Public
         Holidays makes when "Working Hours" is left empty, and the one core
-        applies to every schedule (resource/models/resource_calendar.py:515,
-        ``calendar_id in [False] + schedules``) of the company it belongs to
-        (the same file, :535).
+        applies to every schedule (resource/models/resource_calendar.py,
+        _leave_intervals_batch) of the company it belongs to.
 
         The day runs midnight to midnight in the zone the company works in
-        (_bg_holiday_zone) - what every daily figure reads. Core moves the
-        bounds it is given only for a holiday tied to a schedule
-        (hr_holidays/models/resource.py, _prepare_public_holidays_values), so
-        these are stored as given, whoever runs this: an officer in Sofia, one
+        (_bg_holiday_zone) - what every daily figure reads. Core stores the
+        bounds as given, whoever runs this: an officer in Sofia, one
         elsewhere, or the yearly cron that has no zone at all.
 
         Core refuses two public holidays over the same hours of one company,
-        for everyone or for one schedule (hr_holidays/models/resource.py,
+        for everyone or for one schedule
+        (hr_holidays/models/resource_calendar_leaves.py,
         _check_compare_dates). A day that already holds one is left as it is,
         so re-running is safe and a day the company entered by hand stays; the
         wizard lists the whole year, so the holiday that holds such a day is in
@@ -151,7 +148,7 @@ class ResCompany(models.Model):
                         "resource_id": False,
                         "date_from": date_from,
                         "date_to": date_to,
-                        "time_type": "leave",
+                        "count_as": "absence",
                     }
                 )
             created |= Leave.create(vals_list)
@@ -167,7 +164,7 @@ class ResCompany(models.Model):
         schedule (shifts, part time, a night schedule) worked through the
         holiday in every daily figure and in pay. For every company in
         Bulgaria, a public holiday tied to one of its schedules that is one
-        official day - it begins on that day in the schedule's zone and lasts
+        official day - it begins on that day in the company's zone and lasts
         no longer than a day (the versions before the zone fix made it from
         midnight UTC, 02:00 in Sofia) - is released from the schedule; so are
         the days left on a schedule the company no longer uses as its main
@@ -177,7 +174,8 @@ class ResCompany(models.Model):
         - a day another public holiday of the company overlaps (core refuses
           the overlap);
         - a day whose release core refuses while it counts the time off on it
-          again (hr_holidays/models/resource.py, write -> _reevaluate_leaves);
+          again (hr_holidays/models/resource_calendar_leaves.py, write ->
+          _reevaluate_leaves);
           one such day does not stop the others or the upgrade.
         Not touched: days already over (their time off and pay are settled),
         closures of several days, holidays on any other date, and a company
@@ -195,15 +193,15 @@ class ResCompany(models.Model):
                 ]
             )
             official = {}
+            zone = company._bg_holiday_zone()
             for leave in company_holidays:
                 if (
                     not leave.calendar_id
-                    or leave.time_type != "leave"
+                    or leave.count_as != "absence"
                     or leave.date_to < now
                 ):
                     continue
-                zone = timezone(leave.calendar_id.tz or "UTC")
-                day = utc.localize(leave.date_from).astimezone(zone).date()
+                day = leave.date_from.replace(tzinfo=UTC).astimezone(zone).date()
                 if day.year not in official:
                     official[day.year] = {
                         d for d, _name in _bg_public_holiday_days(day.year)

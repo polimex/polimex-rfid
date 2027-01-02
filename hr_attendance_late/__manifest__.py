@@ -2,7 +2,7 @@
 # noinspection PyStatementEffect
 {
     'name': 'Late Attendance',
-    'version': '19.0.2.4.11',
+    'version': '20.0.2.4.11',
     'category': 'Human Resources',
     'summary': 'Enhances employee attendance tracking with additional work time calculations',
     'author': 'Polimex Dev Team',
@@ -13,15 +13,14 @@
     'depends': ['hr_attendance', 'digest', 'hr_attendance_multi_rfid'],
 
     'data': [
-        'security/ir.model.access.csv',
         'views/hr_department.xml',
         'views/digest_views.xml',
         'views/hr_legal_rate_views.xml',
         'wizards/hr_attendance_extra_wizard.xml',
         'views/hr_attendance_extra.xml',
         'views/resource_calendar.xml',
-        'security/multi_company.xml',
-        'security/hr_attendance_extra_security.xml',
+
+        'security/ir.access.csv',
     ],
 
     'demo': [

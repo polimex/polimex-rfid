@@ -13,11 +13,11 @@ database than a short one.
 
 from datetime import date, timedelta
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.tests.common import tagged
 from odoo.tools import mute_logger
 
-from .common import in_sofia, set_public_holidays_aside
+from .common import in_sofia
 from .test_a_new_entry_after_a_forgotten_badge import ForgottenBadgeCase
 
 DAY = (("morning", 8.0, 12.0), ("lunch", 12.0, 13.0), ("afternoon", 13.0, 17.0))
@@ -34,7 +34,6 @@ class TestTheCheckAsksEachKindOfDayOnce(ForgottenBadgeCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        set_public_holidays_aside(cls.env)
         cls.env["hr.attendance"].search([]).unlink()
         cls.env.company.auto_check_out_tolerance = 1.0
         cls.short = cls._weekly_calendar(
@@ -42,6 +41,37 @@ class TestTheCheckAsksEachKindOfDayOnce(ForgottenBadgeCase):
         )
         cls.full = cls._weekly_calendar(
             "Eight hours", {"01234": DAY}, hours_per_day=8.0
+        )
+
+    def _two_weeks_in_turn(self, name, even, odd):
+        """A schedule whose weeks take turns, from long before the stays on."""
+        first = MONDAY - timedelta(weeks=20)
+        return self.env["resource.calendar"].create(
+            {
+                "name": name,
+                "company_id": self.company.id,
+                "calendar_type": "variable",
+                "hours_per_week": 30.0,
+                "days_per_week": 5.0,
+                "hours_per_day": 8.0,
+                "attendance_ids": [
+                    Command.create(
+                        {
+                            "date": first + timedelta(weeks=week, days=day),
+                            "hour_from": start,
+                            "hour_to": stop,
+                            "recurrency": True,
+                            "recurrency_type": "weeks",
+                            "recurrency_interval": 2,
+                            "recurrency_end_type": "forever",
+                        }
+                    )
+                    for week, periods in enumerate((even, odd))
+                    for day in range(5)
+                    for period, start, stop in periods
+                    if period != "lunch"
+                ],
+            }
         )
 
     def _stay_of(self, person, day, hours, came=8, **values):
@@ -81,7 +111,7 @@ class TestTheCheckAsksEachKindOfDayOnce(ForgottenBadgeCase):
                 "company_id": self.company.id,
                 "date_from": in_sofia(day, hour_from),
                 "date_to": in_sofia(day, hour_to),
-                "time_type": "leave",
+                "count_as": "absence",
             }
         )
 
@@ -112,13 +142,14 @@ class TestTheCheckAsksEachKindOfDayOnce(ForgottenBadgeCase):
         abroad.write({"auto_check_out": True, "auto_check_out_tolerance": 3.0})
         off = self.env["res.company"].create({"name": "Without the check"})
         off.auto_check_out = False
-        two_weeks = self._weekly_calendar(
-            "Two weeks", {"01234": DAY}, hours_per_day=8.0
+        two_weeks = self._two_weeks_in_turn("Two weeks", DAY, DAY[:1])
+        no_fixed_hours = self._weekly_calendar(
+            "No fixed hours",
+            {},
+            calendar_type="undefined",
+            hours_per_day=0.0,
+            hours_per_week=0.0,
         )
-        two_weeks.switch_calendar_type()
-        two_weeks.attendance_ids.filtered(
-            lambda row: row.week_type == "1" and row.hour_from >= 12
-        ).unlink()
         nights = self._weekly_calendar(
             "Night",
             {"01234": (("morning", 0.0, 6.0), ("afternoon", 22.0, 24.0))},
@@ -141,7 +172,7 @@ class TestTheCheckAsksEachKindOfDayOnce(ForgottenBadgeCase):
             "floating": self._person(
                 "Floating",
                 self._weekly_calendar(
-                    "Floating", {}, hours_per_day=6.0, flexible_hours=True
+                    "Floating", {}, hours_per_day=6.0, calendar_type="undefined"
                 ),
             ),
             "every day": self._person(
@@ -153,14 +184,15 @@ class TestTheCheckAsksEachKindOfDayOnce(ForgottenBadgeCase):
             "moved": moved,
             "off": self._person("On leave", self.full),
             "elsewhere": self._person("New York", self.full, tz="America/New_York"),
-            "no zone": self._person("No zone", self.full, tz=False),
+            # Odoo 20 keeps nobody without a time zone: theirs is the company's.
+            "no zone": self._person("No zone", self.full, tz=self.company.tz or "UTC"),
             "abroad": self._person("Abroad", self.full, company_id=abroad.id),
             "unchecked": self._person("Unchecked", self.full, company_id=off.id),
-            # Core gives the day of somebody with no schedule all its hours,
+            # Core gives the day of somebody with no fixed hours all its hours,
             # whatever schedule the company or the person has now.
-            "free": self._person("Free", self.full, resource_calendar_id=False),
+            "free": self._person("Free", no_fixed_hours),
             "was free": self._with_history(
-                self._person("Was free", self.full, resource_calendar_id=False),
+                self._person("Was free", no_fixed_hours),
                 {MONDAY + timedelta(days=30): self.full},
             ),
             # The contract is older than the first schedule entered for it.
@@ -178,7 +210,7 @@ class TestTheCheckAsksEachKindOfDayOnce(ForgottenBadgeCase):
                 self._person("Nights until Monday", self.full),
                 {
                     MONDAY + timedelta(days=30): nights,
-                    this_monday + timedelta(days=7): self.env["resource.calendar"],
+                    this_monday + timedelta(days=7): no_fixed_hours,
                 },
             ),
         }
@@ -249,6 +281,18 @@ class TestTheCheckAsksEachKindOfDayOnce(ForgottenBadgeCase):
         )
 
         self.assertEqual(self._settled_by_the_check(off | ordinary), off)
+
+    def test_nor_does_the_other_week(self):
+        """NEGATIVE: full days one week, four hours the next, a Monday each."""
+        person = self._person(
+            "In turn", self._two_weeks_in_turn("In turn", DAY, DAY[:1])
+        )
+        full, short = (
+            self._create([self._stay_of(person, day, 6)])
+            for day in (MONDAY, MONDAY + timedelta(days=7))
+        )
+
+        self.assertEqual(self._settled_by_the_check(full | short), short)
 
     def test_nor_does_a_holiday(self):
         person, other = (self._person(name, self.full) for name in ("One", "Two"))

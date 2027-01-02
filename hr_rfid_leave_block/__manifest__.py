@@ -2,7 +2,7 @@
 # Part of Polimex Modules. See LICENSE file for full copyright and licensing details.
 {
     'name': 'RFID Access Block on Leave',
-    'version': '19.0.1.0.9',
+    'version': '20.0.1.0.9',
     'category': 'Human Resources',
     'summary': 'Suspend RFID cards while an employee is on approved leave',
     'author': 'Polimex Dev Team',
@@ -12,10 +12,10 @@
     'depends': ['hr_rfid', 'hr_holidays'],
 
     'data': [
-        'security/ir.model.access.csv',
-        'security/hr_rfid_leave_block_rules.xml',
         'data/ir_cron.xml',
         'views/hr_rfid_leave_block_views.xml',
+
+        'security/ir.access.csv',
     ],
 
     'demo': [

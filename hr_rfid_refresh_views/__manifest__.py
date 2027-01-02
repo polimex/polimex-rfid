@@ -11,7 +11,7 @@
 
     # for the full list
     'category': 'Administration',
-    'version': '19.0.1.3.6',
+    'version': '20.0.1.3.6',
     'license': 'AGPL-3',
 
     # any module necessary for this one to work correctly
@@ -19,7 +19,6 @@
 
     # always loaded
     'data': [
-        # 'security/ir.model.access.csv',
         'views/hr_rfid_ctrl_alarm_group.xml',
         'views/hr_rfid_ctrl_alarm.xml',
         'views/hr_rfid_door.xml',

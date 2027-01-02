@@ -96,7 +96,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_attendance_extra_wizard__display_name
 #: model:ir.model.fields,field_description:hr_attendace_rfid_hr_hourly_cost.field_hr_employee__display_name
 msgid "Display Name"
-msgstr "Показвано име"
+msgstr "Име за показване"
 
 #. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.model,name:hr_attendace_rfid_hr_hourly_cost.model_hr_employee
@@ -188,7 +188,7 @@ msgstr ""
 msgid "Wizard for attendance extra calculations"
 msgstr "Съветник за допълнителни изчисления на присъствието"
 
-#. module: base
+#. module: hr_attendace_rfid_hr_hourly_cost
 #: model:ir.module.module,shortdesc:base.module_hr_attendace_rfid_hr_hourly_cost
 msgid "RFID Hourly Cost"
 msgstr "RFID почасово заплащане"

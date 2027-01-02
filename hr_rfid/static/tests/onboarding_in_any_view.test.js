@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import {expect, test, beforeEach} from "@odoo/hoot";
+import {beforeEach, describe, expect, test} from "@odoo/hoot";
 import {waitForNone} from "@odoo/hoot-dom";
 import {animationFrame} from "@odoo/hoot-mock";
 import {defineMailModels} from "@mail/../tests/mail_test_helpers";
@@ -17,6 +17,8 @@ import {
 import {registry} from "@web/core/registry";
 import {listView} from "@web/views/list/list_view";
 import {ListController} from "@web/views/list/list_controller";
+
+describe.current.tags("desktop", "hr_rfid");
 
 /**
  * The banner belongs to the action, not to a view class.
@@ -53,6 +55,12 @@ class HrRfidWebstack extends models.Model {
                 <field name="last_ip"/>
             </list>
         `,
+        kanban: /* xml */ `
+            <kanban>
+                <templates><t t-name="card"><field name="name"/></t></templates>
+            </kanban>
+        `,
+        form: /* xml */ `<form><field name="name"/></form>`,
     };
 }
 
@@ -146,6 +154,53 @@ test("another module claiming the view class does not take the banner away", asy
     expect(".o_list_view .o_onboarding_main").toHaveCount(1, {
         message: "the banner follows the action, so any view class may be used",
     });
+});
+
+test("the banner is shown above the cards too", async () => {
+    onRpc("onboarding.onboarding", "get_onboarding_panel_html", () => PANEL);
+
+    await mountView({
+        type: "kanban",
+        resModel: "hr.rfid.webstack",
+        context: {onboarding_route_name: "hr_rfid_setup"},
+    });
+    await animationFrame();
+
+    expect(".o_kanban_view .o_onboarding_main").toHaveCount(1);
+    expect(".o_kanban_record:contains(Webstack)").toHaveCount(2);
+});
+
+test("the steps are read again once the window of a step is closed", async () => {
+    const step = `<a type="action" data-reload-on-close="true" href="#"
+        data-model="onboarding.onboarding.step" data-method="open_step">Add</a>`;
+    let isDone = false;
+    onRpc("onboarding.onboarding", "get_onboarding_panel_html", () =>
+        PANEL.replace("Add a webstack", isDone ? "All done!" : "Add a webstack").replace(
+            "</h5>",
+            `</h5>${step}`,
+        ),
+    );
+    onRpc("onboarding.onboarding.step", "open_step", () => ({
+        type: "ir.actions.act_window",
+        res_model: "hr.rfid.webstack",
+        views: [[false, "form"]],
+        target: "new",
+    }));
+    await mountView({
+        type: "list",
+        resModel: "hr.rfid.webstack",
+        context: {onboarding_route_name: "hr_rfid_setup"},
+    });
+    expect(".o_onboarding_step_title").toHaveText("Add a webstack");
+
+    await contains(".o_onboarding_step a[type='action']").click();
+    await contains(".o_dialog .o_form_view .o_field_widget[name='name'] input").edit("Gate");
+    isDone = true;
+    await contains(".o_dialog .btn-close").click();
+    await waitForNone(".o_dialog");
+    await animationFrame();
+
+    expect(".o_onboarding_step_title").toHaveText("All done!");
 });
 
 /** The answers of the panel wait for the test: gives the way to send each. */

@@ -38,7 +38,7 @@ registry.category("web_tour.tours").add("hr_rfid_new_site_is_filled_tour", {
         {
             content: "Add a module",
             trigger:
-                ".o_field_widget[name='webstack_ids'] .o_field_x2many_list_row_add a",
+                ".o_field_widget[name='webstack_ids'] .o_field_x2many_list_row_add button",
             run: "click",
         },
         {
@@ -54,13 +54,13 @@ registry.category("web_tour.tours").add("hr_rfid_new_site_is_filled_tour", {
         {
             content: "A controller can be added too",
             trigger:
-                ".o_field_widget[name='controller_ids'] .o_field_x2many_list_row_add a",
+                ".o_field_widget[name='controller_ids'] .o_field_x2many_list_row_add button",
         },
         page("access_group_list"),
         {
             content: "Add an access group",
             trigger:
-                ".tab-pane.active .o_field_widget[name='access_group_ids'] .o_field_x2many_list_row_add a",
+                ".tab-pane.active .o_field_widget[name='access_group_ids'] .o_field_x2many_list_row_add button",
             run: "click",
         },
         {
@@ -77,7 +77,7 @@ registry.category("web_tour.tours").add("hr_rfid_new_site_is_filled_tour", {
         {
             content: "And a group of alarm lines",
             trigger:
-                ".o_field_widget[name='alarm_line_group_ids'] .o_field_x2many_list_row_add a",
+                ".o_field_widget[name='alarm_line_group_ids'] .o_field_x2many_list_row_add button",
         },
         {
             content: "Save",
@@ -170,7 +170,7 @@ const offered = (names, notOffered) => [
     {
         content: "Give one more group",
         trigger:
-            ".o_field_widget[name='hr_rfid_access_group_ids'] .o_field_x2many_list_row_add a",
+            ".o_field_widget[name='hr_rfid_access_group_ids'] .o_field_x2many_list_row_add button",
         run: "click",
     },
     {

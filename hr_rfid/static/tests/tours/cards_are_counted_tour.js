@@ -41,7 +41,7 @@ registry.category("web_tour.tours").add("hr_rfid_cards_are_counted_tour", {
         },
         {
             content: "Open the menu the warning names",
-            trigger: ".o_form_view .o_cp_action_menus button:has(.fa-cog)",
+            trigger: ".o_form_view .o_cp_action_menus button:has([data-icon='more_vert'])",
             run: "click",
         },
         {

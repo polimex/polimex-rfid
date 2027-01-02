@@ -37,7 +37,7 @@
                             <br/>
                             <button name="regenerate_display_key" type="object" string="Generate a new URL"
                                     confirm="Are you sure you want to generate a new URL?"
-                                    class="btn-link oe-inline" icon="fa-refresh"
+                                    class="btn-link oe-inline" icon="refresh"
                                     title="If your address is compromised, you can refresh it to generate a new one."/>
                         </group>
                     </group>

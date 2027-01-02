@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.tools.sql import column_exists, create_column
+from odoo.tools import SQL
 
 # Legal-rate codes resolved per worked day from hr.legal.rate (dated).
 RATE_OVERTIME_WORKDAY = 'overtime_workday'   # multiplier, e.g. 1.5
@@ -37,6 +37,7 @@ class HrAttendanceExtraCost(models.Model):
         'Hourly Cost',
         compute='_compute_hourly_cost',
         store=True,
+        init_storage='_init_hourly_cost',
         currency_field='currency_id',
         aggregator='avg',
         groups="hr.group_hr_user",
@@ -85,23 +86,20 @@ class HrAttendanceExtraCost(models.Model):
              "night hour worked — regular, overtime or holiday — on top of the "
              "rates above.")
 
-    def _auto_init(self):
+    def _init_hourly_cost(self):
         """Give the days already calculated the rate their cost stands on.
 
         Until now every day followed the employee's rate, so that is the rate
-        of all of them. Filled here in one go, before the ORM adds the column:
-        it would compute the days one by one, each looking for its rate among
+        of all of them. Filled here in one go, as the column is created: the
+        ORM would compute the days one by one, each looking for its rate among
         the others (_rate_kept_for).
         """
-        if not column_exists(self.env.cr, self._table, 'hourly_cost'):
-            create_column(self.env.cr, self._table, 'hourly_cost', 'numeric')
-            self.env.cr.execute("""
-                UPDATE hr_attendance_extra day
-                   SET hourly_cost = employee.hourly_cost
-                  FROM hr_employee employee
-                 WHERE employee.id = day.employee_id
-            """)
-        return super()._auto_init()
+        self.env.cr.execute(SQL("""
+            UPDATE hr_attendance_extra day
+               SET hourly_cost = employee.hourly_cost
+              FROM hr_employee employee
+             WHERE employee.id = day.employee_id
+        """))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -122,7 +120,7 @@ class HrAttendanceExtraCost(models.Model):
     @api.depends('employee_id')
     def _compute_hourly_cost(self):
         """Core keeps one hourly cost per employee, with no dates to it but
-        those in the chatter (hr_hourly_cost, hr.employee.hourly_cost, tracked):
+        those in the chatter (hr.employee.hourly_cost, tracked):
         the day keeps its own."""
         changes = self.env.context.get(KNOWN_CHANGES)
         if changes is None:
@@ -170,14 +168,14 @@ class HrAttendanceExtraCost(models.Model):
         """True if this day is an official public holiday for the employee.
 
         Reads global (resource-less) Public Holidays the same way core
-        resolves them (resource_calendar.py:509-511 and
-        hr_employee._get_public_holidays): a record bound to the employee's
+        resolves them (hr.employee._get_public_holidays of hr_holidays): a
+        record bound to the employee's
         working calendar OR bound to no calendar at all - the form the core
         Time Off -> Public Holidays menu creates. The strict calendar match
         used before made menu-entered holidays invisible here, so work on
         them was paid at the rest-day rate instead of the holiday rate.
         Scoped to the employee's company: another company's holiday is not
-        this employee's day off (same guard as resource_calendar.py:531).
+        this employee's day off.
         Used to split rest-day pay (lower) from official-holiday pay
         (higher)."""
         self.ensure_one()
@@ -198,7 +196,7 @@ class HrAttendanceExtraCost(models.Model):
             ('calendar_id', 'in', [False, calendar.id]),
             ('company_id', 'in', [False, self.employee_id.company_id.id]),
             ('resource_id', '=', False),
-            ('time_type', '=', 'leave'),
+            ('count_as', '=', 'absence'),
             ('date_from', '<', dt_to),
             ('date_to', '>', dt_from),
         ], limit=1))

@@ -2,8 +2,8 @@
 id: hr_rfid_vending
 title: RFID Vending Control
 module: hr_rfid_vending
-module_version: 19.0.1.8.17
-odoo_version: '19.0'
+module_version: 20.0.1.8.18
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Manage EXECUTIVE based vending machines
 last_updated: '2027-01-01'
-source_digest: sha256:4f462095b11b0d65dd46c64252feec6b53ee4d8e80df70862f7d9b1615ec2b83
+source_digest: sha256:1e90fa911d47a9cc218ae8b20ee7b99e467ecdd40ad4d13c0aab5eb0964f8caa
 depends:
 - hr_rfid
 - product
@@ -59,8 +59,8 @@ auto_install: false
 counts:
   models: 18
   views: 24
-  access_rules: 14
-  record_rules: 7
+  access_rules: 15
+  record_rules: 6
   crons: 2
   images: 2
 images:
@@ -82,7 +82,7 @@ chunking:
 ---
 
 
-# RFID Vending Control - `hr_rfid_vending` v19.0.1.8.17
+# RFID Vending Control - `hr_rfid_vending` v20.0.1.8.18
 
 Manage EXECUTIVE based vending machines
 
@@ -94,7 +94,7 @@ Manage EXECUTIVE based vending machines
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_vending`
-- **Version**: `19.0.1.8.17`
+- **Version**: `20.0.1.8.18`
 - **Category**: Vending
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -367,7 +367,7 @@ Python class `Digest` in `models/digest.py:9`.  Model.  Inherits: `digest.digest
 | `kpi_hr_rfid_vending_sale_count_value` | Integer | Kpi Hr Rfid Vending Sale Count Value |  | - | Live count of individual vending purchases during the digest window. |
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_employee.py:25`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_employee.py:24`.  Model.  Inherits: `hr.employee`.
 
 #### Fields
 
@@ -578,7 +578,7 @@ Python class `ProductPricelistItem` in `models/product_pricelist.py:47`.  Model.
   - calls `super() `unlink``
 
 ### `product.template` <a id='model-product-template'></a>
-Python class `ProductTemplate` in `models/product_template.py:6`.  Model.  Inherits: `product.template`.
+Python class `ProductTemplate` in `models/product_template.py:10`.  Model.  Inherits: `product.template`.
 
 #### Notable methods
 
@@ -627,7 +627,7 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_employee.py`
 
-- **`VENDING_MONEY_FIELDS`** *(collection)* = `('hr_rfid_vending_balance', 'hr_rfid_vending_recharge_balance', 'hr_rfid_vending_negative_balance', 'hr_rfid_vending_limit', 'hr_rfid_vending_daily_limit', 'daily_limit_type', 'hr_rfid_vending_auto_refill', 'hr_rfid_vending_refill_amount',   # ...truncated`  - line 11
+- **`VENDING_MONEY_FIELDS`** *(collection)* = `('hr_rfid_vending_balance', 'hr_rfid_vending_recharge_balance', 'hr_rfid_vending_negative_balance', 'hr_rfid_vending_limit', 'hr_rfid_vending_daily_limit', 'daily_limit_type', 'hr_rfid_vending_auto_refill', 'hr_rfid_vending_refill_amount',   # ...truncated`  - line 10
 
 ### `models/hr_rfid_command.py`
 
@@ -655,6 +655,10 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`CASH_ON_CARD`** *(scalar)* = `50`  - line 31
 - **`CASH_ON_CARD_ITEM`** *(scalar)* = `99`  - line 33
 - **`CREDIT_REQUEST_ANSWERED_WITHIN`** *(expression)* = `datetime.timedelta(minutes=5)`  - line 37
+
+### `models/product_template.py`
+
+- **`PRICES`** *(collection)* = `{'list_price', 'pricelist_rule_ids', 'fixed_pricelist_rule_ids'}`  - line 7
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -720,58 +724,61 @@ Who can do what. Answer access-related questions from this section.
 **Groups defined**: `group_customer`, `group_operator`
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `access_vending_balance_history_view_own_department_data` | `model_hr_rfid_vending_balance_history` | `hr_rfid.hr_rfid_view_own_department` | ✓ |  |  |  |
+#### `hr.rfid.vending.balance.history`
 
-| `access_vending_balance_history_group_customer` | `model_hr_rfid_vending_balance_history` | `hr_rfid_vending.group_customer` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_view_own_department`: read, condition `[('employee_id.department_id', 'in', user.employee_ids.department_id.ids or [0])]` (`hr_rfid_vending_department_vending_balance_history_rule`)
+- **Restriction** for everyone: read, delete, condition `[('employee_id.department_id', 'in', user.employee_ids.department_id.ids or [0])] if user.has_group('hr_rfid.hr_rfid_view_own_department') else []` (`restriction_vending_balance_history_own_department`)
+- **Grant** to `hr_rfid_vending.group_customer`: read, all records (`access_vending_balance_history_group_customer`)
+- **Grant** to `hr_rfid_vending.group_operator`: create, read, update, delete, all records (`access_vending_balance_history_group_operator`)
+- **Restriction** for everyone: read, condition `['|', '|', ('employee_id.company_id', 'in', company_ids), ('employee_id.company_id', '=', False), ('item_id.company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_vending_balance_history_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `['|', ('employee_id.company_id', 'in', company_ids), ('employee_id.company_id', '=', False)]` (`ir_rule_hr_rfid_vending_balance_history_multi_company_write`)
 
-| `access_vending_balance_history_group_operator` | `model_hr_rfid_vending_balance_history` | `hr_rfid_vending.group_operator` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.vending.event`
 
-| `access_vending_event_view_own_department_data` | `model_hr_rfid_vending_event` | `hr_rfid.hr_rfid_view_own_department` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_view_own_department`: read, condition `[('employee_id.department_id', 'in', user.employee_ids.department_id.ids or [0])]` (`hr_rfid_vending_operator_department_vending_events_rule`)
+- **Restriction** for everyone: read, condition `[('employee_id.department_id', 'in', user.employee_ids.department_id.ids or [0])] if user.has_group('hr_rfid.hr_rfid_view_own_department') and not user.has_group('hr_rfid_vending.group_operator') else []` (`restriction_vending_event_own_department`)
+- **Grant** to `hr_rfid_vending.group_customer`: read, all records (`access_vending_event_group_customer`)
+- **Grant** to `hr_rfid_vending.group_operator`: create, update, all records (`access_vending_event_group_operator`)
+- **Grant** to `hr_rfid_vending.group_operator`: read, delete, all records (`hr_rfid_group_operator_vending_events_rule`)
+- **Restriction** for everyone: create, read, update, delete, condition `['|', '|', ('controller_id', '=', False), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_vending_event_user_multi_company`)
 
-| `access_vending_event_group_customer` | `model_hr_rfid_vending_event` | `hr_rfid_vending.group_customer` | ✓ |  |  |  |
+#### `hr.rfid.ctrl.vending.row`
 
-| `access_vending_event_group_operator` | `model_hr_rfid_vending_event` | `hr_rfid_vending.group_operator` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid_vending.group_operator`: create, read, update, delete, all records (`access_hr_rfid_vending_row`)
 
-| `access_hr_rfid_vending_row` | `model_hr_rfid_ctrl_vending_row` | `hr_rfid_vending.group_operator` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.vending.auto.refill`
 
-| `access_hr_rfid_vending_auto_refill` | `model_hr_rfid_vending_auto_refill` | `hr_rfid_vending.group_operator` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid_vending.group_operator`: create, read, update, delete, all records (`access_hr_rfid_vending_auto_refill`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_vending_auto_refill_multi_company`)
 
-| `access_hr_employee_vending_balance_wiz` | `model_hr_employee_vending_balance_wiz` | `hr_rfid_vending.group_operator` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.employee.vending.balance.wiz`
 
-| `access_hr_rfid_ctrl_vending_settings` | `model_hr_rfid_ctrl_vending_settings` | `hr_rfid_vending.group_operator` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid_vending.group_operator`: create, read, update, delete, all records (`access_hr_employee_vending_balance_wiz`)
 
-| `access_hr_rfid_ctrl_cash_wiz` | `hr_rfid_vending.model_hr_rfid_ctrl_cash_wiz` | `hr_rfid_vending.group_operator` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.ctrl.vending.settings`
 
-| `access_hr_rfid_ctrl_cash_log` | `hr_rfid_vending.model_hr_rfid_ctrl_cash_log` | `hr_rfid_vending.group_operator` | ✓ | ✓ | ✓ |  |
+- **Grant** to `hr_rfid_vending.group_operator`: create, read, update, delete, all records (`access_hr_rfid_ctrl_vending_settings`)
 
-| `access_vending_event_reverse_wiz` | `hr_rfid_vending.model_hr_rfid_vending_event_reverse` | `hr_rfid_vending.group_operator` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.ctrl.cash.wiz`
 
-| `access_product_template_vending_operator` | `model_product_template` | `hr_rfid_vending.group_operator` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid_vending.group_operator`: create, read, update, delete, all records (`access_hr_rfid_ctrl_cash_wiz`)
 
+#### `hr.rfid.ctrl.cash.log`
 
-### Record rules (ir.rule)
+- **Grant** to `hr_rfid_vending.group_operator`: create, read, update, all records (`access_hr_rfid_ctrl_cash_log`)
 
-- **`ir_rule_hr_rfid_vending_event_user_multi_company`** on `model_hr_rfid_vending_event` - perms=`RWCD`, groups=`global`, domain=`['|', '|', ('controller_id', '=', False), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_vending_balance_history_multi_company`** on `model_hr_rfid_vending_balance_history` - perms=`R`, groups=`global`, domain=`[
-                '|', '|',
-                ('employee_id.company_id', 'in', company_ids),
-                ('employee_id.company_id', '=', False),
-                ('item_id.company_id', 'in', company_ids)
-            ]`
-- **`ir_rule_hr_rfid_vending_balance_history_multi_company_write`** on `model_hr_rfid_vending_balance_history` - perms=`WCD`, groups=`global`, domain=`[
-                '|', ('employee_id.company_id', 'in', company_ids), ('employee_id.company_id', '=', False)
-            ]`
-- **`ir_rule_hr_rfid_vending_auto_refill_multi_company`** on `model_hr_rfid_vending_auto_refill` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`hr_rfid_vending_operator_department_vending_events_rule`** on `hr_rfid_vending.model_hr_rfid_vending_event` - perms=`RD`, groups=`hr_rfid.hr_rfid_view_own_department`, domain=`
-        [('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]
-      `
-- **`hr_rfid_group_operator_vending_events_rule`** on `hr_rfid_vending.model_hr_rfid_vending_event` - perms=`RD`, groups=`hr_rfid_vending.group_operator`, domain=`[(1,'=',1)] `
-- **`hr_rfid_vending_department_vending_balance_history_rule`** on `hr_rfid_vending.model_hr_rfid_vending_balance_history` - perms=`RD`, groups=`hr_rfid.hr_rfid_view_own_department`, domain=`[('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]`
+#### `hr.rfid.vending.event.reverse`
+
+- **Grant** to `hr_rfid_vending.group_operator`: create, read, update, delete, all records (`access_vending_event_reverse_wiz`)
+
+#### `product.template`
+
+- **Grant** to `hr_rfid_vending.group_operator`: create, read, update, delete, all records (`access_product_template_vending_operator`)
+
 
 
 ## Data & Automation <a id='data'></a>
@@ -941,11 +948,11 @@ Candidate entries collected automatically from the module's own code comments an
 
 > What type of error?
 
-#### TODO: Replace this search() override with a proper ir.rule for ...
+#### TODO: Replace this search() override with a proper ir.access row for ...
 
 **TODO** in `models/hr_rfid_vending_event.py:177`
 
-> Replace this search() override with a proper ir.rule for group_customer.
+> Replace this search() override with a proper ir.access row for group_customer.
 
 #### TODO: Reduce item quantity
 
@@ -1065,6 +1072,6 @@ Commit `f96d2b4fc1` (2022-11-15): Fixes for Toni
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_vending`
-- Source digest: `sha256:4f462095b11b0d65dd46c64252feec6b53ee4d8e80df70862f7d9b1615ec2b83`
-- Generated at: `2027-01-01T17:34:24+00:00`
+- Source digest: `sha256:1e90fa911d47a9cc218ae8b20ee7b99e467ecdd40ad4d13c0aab5eb0964f8caa`
+- Generated at: `2027-01-01T23:06:59+00:00`
 - Generator: `polimex_module_knowledge`

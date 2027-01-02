@@ -1,4 +1,3 @@
-import base64
 import logging
 from datetime import timedelta
 
@@ -227,7 +226,7 @@ class HrRfidPayrollExportRun(models.Model):
         if profile.delivery == "download":
             self.sudo().write({"state": "done", "delivered": False, "message": False})
             return True
-        content = base64.b64decode(self.sudo().with_context(bin_size=False).file or b"")
+        content = self.sudo().file.content
         try:
             if self.row_count and not content:
                 # A file with lines reads back empty: its stored copy is gone

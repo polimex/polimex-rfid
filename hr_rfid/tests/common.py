@@ -173,7 +173,6 @@ class RFIDAppCase(common.TransactionCase):
 
         cls.test_partner = cls.env['res.partner'].create({
             'name': 'Test Partner',
-            'company_type': 'person',
             'is_company': False,
             'type': 'contact',
             'company_id': cls.test_company_id,
@@ -838,7 +837,6 @@ class RFIDHttpCase(HttpCase):
 
         cls.test_partner = cls.env['res.partner'].create({
             'name': 'Test Partner',
-            'company_type': 'person',
             'is_company': False,
             'type': 'contact',
             'company_id': cls.test_company_id,

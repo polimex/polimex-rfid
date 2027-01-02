@@ -352,7 +352,7 @@ class TestAModuleSaysItsInputsAndOutputs(InputsAndOutputsCase):
 
         with (
             patch.object(type(self.new), "_io_keep_state", clash_once),
-            patch("odoo.service.model.time.sleep"),
+            patch("odoo.http.retrying.time.sleep"),
         ):
             self.assertEqual(self.tell(block()).told, {"status": 200})
         self.assertEqual(self.changes(), ["Input 2 closed"])

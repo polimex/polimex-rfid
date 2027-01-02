@@ -53,13 +53,13 @@ class TestAForgottenDayEndsWithTheSchedule(ForgottenBadgeCase):
 
         With a week to fill, core answers "what was expected that day" for a
         floating schedule with a stand-in window around noon
-        (resource_calendar.py:419) - here 05:00 to 19:00 - and its end is the
-        end of nothing.
+        (resource.calendar, _attendance_intervals_batch) - here 05:00 to 19:00 -
+        and its end is the end of nothing.
         """
         return self._every_day_calendar(
             "Floating 14",
-            (("morning", 8.0, 22.0),),
-            flexible_hours=True,
+            (),
+            calendar_type="undefined",
             hours_per_day=14.0,
             hours_per_week=40.0,
         )
@@ -247,7 +247,7 @@ class TestAForgottenDayEndsWithTheSchedule(ForgottenBadgeCase):
                 "company_id": self.company.id,
                 "date_from": self.at(self.monday, 12),
                 "date_to": self.at(self.monday, 17),
-                "time_type": "leave",
+                "count_as": "absence",
             }
         )
 
@@ -471,13 +471,11 @@ class TestTheScheduleEndsWhereThePersonIs(ForgottenBadgeCase):
                 ("afternoon", 13.0, 17.0),
             ),
             hours_per_day=8.0,
-            tz="Europe/Sofia",
         )
         cls.sofia_nights = cls._every_day_calendar(
             "Sofia Nights 22-06",
             (("morning", 0.0, 6.0), ("afternoon", 22.0, 24.0)),
             hours_per_day=8.0,
-            tz="Europe/Sofia",
         )
 
     def _in_sofia_on(self, name, calendar):

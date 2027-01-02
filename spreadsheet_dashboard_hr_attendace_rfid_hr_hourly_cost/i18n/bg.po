@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-17 08:11+0000\n"
-"PO-Revision-Date: 2026-07-17 00:17\n"
+"PO-Revision-Date: 2027-01-02 01:00\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -52,6 +52,11 @@ msgid "Labour Cost"
 msgstr "Разходи за труд"
 
 #. module: spreadsheet_dashboard_hr_attendace_rfid_hr_hourly_cost
+#: model:ir.module.module,shortdesc:base.module_spreadsheet_dashboard_hr_attendace_rfid_hr_hourly_cost
+msgid "Labour Cost Dashboard"
+msgstr "Табло за разходите за труд"
+
+#. module: spreadsheet_dashboard_hr_attendace_rfid_hr_hourly_cost
 #. odoo-javascript
 #: code:addons/spreadsheet_dashboard_hr_attendace_rfid_hr_hourly_cost/data/files/labour_cost_dashboard.json:0
 msgid "Night Supplement"
@@ -80,6 +85,13 @@ msgstr "Дял на извънредния труд"
 #: code:addons/spreadsheet_dashboard_hr_attendace_rfid_hr_hourly_cost/data/files/labour_cost_dashboard.json:0
 msgid "Period"
 msgstr "Период"
+
+#. module: spreadsheet_dashboard_hr_attendace_rfid_hr_hourly_cost
+#: model:ir.module.module,summary:base.module_spreadsheet_dashboard_hr_attendace_rfid_hr_hourly_cost
+msgid "Ready-made Dashboards KPI board for RFID labour cost"
+msgstr ""
+"Готово табло с KPI в приложението „Табла“ за разходите за труд, отчетени "
+"чрез RFID"
 
 #. module: spreadsheet_dashboard_hr_attendace_rfid_hr_hourly_cost
 #. odoo-javascript

@@ -56,6 +56,6 @@ class TestPlatesAreChangedByTheirCompany(TransactionCase):
             self.assertEqual(plate.event_action, "2")
             seen = plate.with_user(manager).search([("id", "=", plate.id)])
             self.assertEqual(seen, plate)
-        with mute_logger("odoo.addons.base.models.ir_rule"):
+        with mute_logger("odoo.addons.base.models.ir_access"):
             with self.assertRaises(AccessError):
                 their_plate.with_user(manager).write({"event_action": "2"})

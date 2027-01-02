@@ -1,0 +1,22 @@
+id,name,model_id,group_id/id,operation,domain
+hr_rfid_vending_department_vending_balance_history_rule,Vending: Only show department's balance histories,hr.rfid.vending.balance.history,hr_rfid.hr_rfid_view_own_department,r,"[('employee_id.department_id', 'in', user.employee_ids.department_id.ids or [0])]"
+restriction_vending_balance_history_own_department,Vending: own department's people see only its balance histories,hr.rfid.vending.balance.history,,rd,"[('employee_id.department_id', 'in', user.employee_ids.department_id.ids or [0])] if user.has_group('hr_rfid.hr_rfid_view_own_department') else []"
+access_vending_balance_history_group_customer,vending.balance.history,hr.rfid.vending.balance.history,hr_rfid_vending.group_customer,r,
+access_vending_balance_history_group_operator,vending.balance.history operator,hr.rfid.vending.balance.history,hr_rfid_vending.group_operator,crud,
+ir_rule_hr_rfid_vending_balance_history_multi_company,HR RFID Vending Balance History: Multi Company,hr.rfid.vending.balance.history,,r,"['|', '|', ('employee_id.company_id', 'in', company_ids), ('employee_id.company_id', '=', False), ('item_id.company_id', 'in', company_ids)]"
+ir_rule_hr_rfid_vending_balance_history_multi_company_write,HR RFID Vending Balance History: Multi Company (change),hr.rfid.vending.balance.history,,cud,"['|', ('employee_id.company_id', 'in', company_ids), ('employee_id.company_id', '=', False)]"
+hr_rfid_vending_operator_department_vending_events_rule,Vending: Only show department's vending events,hr.rfid.vending.event,hr_rfid.hr_rfid_view_own_department,r,"[('employee_id.department_id', 'in', user.employee_ids.department_id.ids or [0])]"
+restriction_vending_event_own_department,"Vending: own department's people see only its vending events, unless they are operators",hr.rfid.vending.event,,r,"[('employee_id.department_id', 'in', user.employee_ids.department_id.ids or [0])] if user.has_group('hr_rfid.hr_rfid_view_own_department') and not user.has_group('hr_rfid_vending.group_operator') else []"
+access_vending_event_group_customer,vending.event.,hr.rfid.vending.event,hr_rfid_vending.group_customer,r,
+access_vending_event_group_operator,vending.event operator,hr.rfid.vending.event,hr_rfid_vending.group_operator,cu,
+hr_rfid_group_operator_vending_events_rule,Vending: Operator vending events,hr.rfid.vending.event,hr_rfid_vending.group_operator,rd,
+ir_rule_hr_rfid_vending_event_user_multi_company,HR RFID User Vending Events: Multi Company,hr.rfid.vending.event,,crud,"['|', '|', ('controller_id', '=', False), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids)]"
+access_hr_rfid_vending_row,hr.rfid.operator.vending.row,hr.rfid.ctrl.vending.row,hr_rfid_vending.group_operator,crud,
+access_hr_rfid_vending_auto_refill,hr.rfid.operator.vending.auto.refill,hr.rfid.vending.auto.refill,hr_rfid_vending.group_operator,crud,
+ir_rule_hr_rfid_vending_auto_refill_multi_company,HR RFID Vending Auto Refill: Multi Company,hr.rfid.vending.auto.refill,,crud,"[('company_id', 'in', company_ids)]"
+access_hr_employee_vending_balance_wiz,access_hr_employee_vending_balance_wiz,hr.employee.vending.balance.wiz,hr_rfid_vending.group_operator,crud,
+access_hr_rfid_ctrl_vending_settings,access_hr_rfid_ctrl_vending_settings,hr.rfid.ctrl.vending.settings,hr_rfid_vending.group_operator,crud,
+access_hr_rfid_ctrl_cash_wiz,access_hr_rfid_ctrl_cash_wiz,hr.rfid.ctrl.cash.wiz,hr_rfid_vending.group_operator,crud,
+access_hr_rfid_ctrl_cash_log,access_hr_rfid_ctrl_cash_log,hr.rfid.ctrl.cash.log,hr_rfid_vending.group_operator,cru,
+access_vending_event_reverse_wiz,access_vending_event_reverse_wiz,hr.rfid.vending.event.reverse,hr_rfid_vending.group_operator,crud,
+access_product_template_vending_operator,product.template.manager,product.template,hr_rfid_vending.group_operator,crud,

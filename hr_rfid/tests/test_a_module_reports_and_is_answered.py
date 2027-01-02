@@ -41,6 +41,7 @@ from odoo.tests.common import HttpCase, new_test_user, tagged
 from odoo.tools import mute_logger
 from odoo.tools.safe_eval import safe_eval
 
+from ..controllers import main
 from ..controllers.polimex import (
     CMD_ANSWER_TIMEOUT_S,
     CMD_MAX_RETRIES,
@@ -354,7 +355,7 @@ class TestWhoIsListenedTo(ConversationCase):
 
     def test_a_module_nobody_registered_is_refused(self):
         """NEGATIVE: an unknown module is refused and not created, unless the site says to take new ones."""
-        self.params.set_param("hr_rfid.save_new_webstacks", "False")
+        self.params.set_bool("hr_rfid.save_new_webstacks", False)
 
         reply = self.say("499001", {"FW": "1.44", "heartbeat": 1}, key="E5F6")
 
@@ -362,6 +363,24 @@ class TestWhoIsListenedTo(ConversationCase):
         self.assertFalse(
             self.env["hr.rfid.webstack"].search([("serial", "=", "499001")])
         )
+
+    def test_a_module_that_says_more_than_we_keep_is_heard(self):
+        """The address of a module on IPv6, a long version, a long key: what
+        does not fit is cut, and the report is not refused for it."""
+        self.params.set_bool("hr_rfid.save_new_webstacks", True)
+        long_address = "2001:0db8:1234:5678:9abc:def0:1234:5678"
+        with patch.object(main, "_get_remote_ip_address", return_value=long_address):
+            self.say(self.new, {"FW": "1.44.20270101", "heartbeat": 1})
+            self.say("499001", {"FW": "1.44", "heartbeat": 1}, key="E5F6A7B8")
+
+        self.assertEqual(self.new.last_ip, long_address[:26])
+        self.assertEqual(self.new.version, "1.44.2")
+        added = (
+            self.env["hr.rfid.webstack"]
+            .with_context(active_test=False)
+            .search([("serial", "=", "499001")])
+        )
+        self.assertEqual((added.last_ip, added.key), (long_address[:26], "E5F6"))
 
     # -- an old module that is not accepted keeps what it has to report --
     #
@@ -401,7 +420,7 @@ class TestWhoIsListenedTo(ConversationCase):
         return response
 
     def test_an_old_module_nobody_registered_keeps_its_passages(self):
-        self.params.set_param("hr_rfid.save_new_webstacks", "False")
+        self.params.set_bool("hr_rfid.save_new_webstacks", False)
 
         reply = self._old_passage("234999", "A1B2", fields.Datetime.now())
 
@@ -470,7 +489,7 @@ class TestWhoIsListenedTo(ConversationCase):
         It is written down with the key it showed, so the operator finds it
         in the list. It is listened to only once they switch it on.
         """
-        self.params.set_param("hr_rfid.save_new_webstacks", "True")
+        self.params.set_bool("hr_rfid.save_new_webstacks", True)
 
         reply = self.say("499002", {"FW": "1.44", "heartbeat": 1}, key="E5F6")
 
@@ -1032,8 +1051,8 @@ class TestWhenItFailsHere(ConversationCase):
         super().setUp()
         # The site does not keep its communication: what survives a failure
         # survives because it failed, not because everything is kept.
-        self.env["ir.config_parameter"].sudo().set_param(
-            "hr_rfid.save_webstack_communications", "false"
+        self.env["ir.config_parameter"].sudo().set_bool(
+            "hr_rfid.save_webstack_communications", False
         )
 
     def _failing(self, error=None):

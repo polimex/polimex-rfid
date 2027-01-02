@@ -1,4 +1,5 @@
 import { registry } from "@web/core/registry";
+import { offeredToSearch } from "./find_card";
 
 /*
  * E2E tours of the barcode screens. The records are made by
@@ -98,6 +99,7 @@ registry.category("web_tour.tours").add("hr_rfid_barcode_scans_tour", {
             trigger: "input.o_searchview_input",
             run: "edit TOUR-UNKNOWN",
         },
+        offeredToSearch("TOUR-UNKNOWN"),
         {
             content: "with Enter",
             trigger: "input.o_searchview_input",
@@ -261,7 +263,7 @@ registry.category("web_tour.tours").add("hr_rfid_barcode_module_tour", {
     steps: () => [
         {
             content: "Open the Barcode page",
-            trigger: ".o_form_view .o_notebook a[name='barcode']",
+            trigger: ".o_form_view .o_notebook .nav-link[name='barcode']",
             run: "click",
         },
         {

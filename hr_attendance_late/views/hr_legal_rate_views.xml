@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <data>
         <record id="hr_legal_rate_view_list" model="ir.ui.view">
             <field name="name">hr.legal.rate.list</field>
             <field name="model">hr.legal.rate</field>
@@ -42,7 +41,7 @@
                             </group>
                         </group>
                         <p class="text-muted">
-                            <i class="fa fa-lightbulb-o" role="img"/>
+                            <i class="oi" data-icon="lightbulb" role="img"/>
                             Tip: when the law changes, add a NEW row with the new
                             Valid From date — do not edit the old one. Past worked
                             days keep their historical coefficient, and the new
@@ -97,5 +96,4 @@
                   action="hr_legal_rate_action"
                   sequence="50"
                   groups="hr_attendance.group_hr_attendance_manager"/>
-    </data>
 </odoo>

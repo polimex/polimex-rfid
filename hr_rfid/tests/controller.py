@@ -142,7 +142,8 @@ class RFIDController(RFIDAppCase):
 
         response = self._hearbeat(self.c_180.webstack_id)
         self.assertEqual(response, {'cmd': {'id': id, 'c': 'F0', 'd': ''}}, '(%s)' % self.c_180.name)
-        response = self._send_cmd_response(response, '0107000601000703090000090000080401050208000401050807000008010900')
+        # Its own serial number: the iCON130 before it stays on the same module.
+        response = self._send_cmd_response(response, '0107000601010703090000090000080401050208000401050807000008010900')
         self.assertTrue(response['cmd']['c'] == 'D7')
         response = self._send_cmd_response(response)
         self.assertTrue(response['cmd']['c'] == 'DC')

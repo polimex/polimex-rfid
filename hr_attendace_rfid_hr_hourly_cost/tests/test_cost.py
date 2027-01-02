@@ -1,9 +1,8 @@
 # Copyright 2026 Polimex Holding Ltd.
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from unittest.mock import patch
-
-from pytz import timezone, utc
+from zoneinfo import ZoneInfo
 
 from odoo.tests.common import TransactionCase, freeze_time, new_test_user, tagged
 
@@ -13,7 +12,7 @@ from odoo.addons.hr_attendance_multi_rfid.tests.common import (
     set_public_holidays_aside,
 )
 
-SOFIA = timezone('Europe/Sofia')
+SOFIA = ZoneInfo('Europe/Sofia')
 SATURDAY = date(2026, 6, 6)
 
 
@@ -42,7 +41,7 @@ class TestAttendanceCostRates(TransactionCase):
         # Where the company and the person work. Sofia is ahead of UTC, so a
         # day there and the same date in UTC are different stretches of time -
         # exactly what tells a holiday from the evening before it.
-        cls.company.resource_calendar_id.tz = 'Europe/Sofia'
+        cls.company.tz = 'Europe/Sofia'
         # ...and the HR officer who enters the holidays sits there too, as
         # the Public Holidays form takes the day in the user's own zone.
         cls.env.user.tz = 'Europe/Sofia'
@@ -64,7 +63,7 @@ class TestAttendanceCostRates(TransactionCase):
                 'resource_id': False,
                 'date_from': day_from,
                 'date_to': day_to,
-                'time_type': 'leave',
+                'count_as': 'absence',
             })
         cls.emp = cls.env['hr.employee'].create({
             'name': 'Cost Rate Emp', 'company_id': cls.company.id, 'hourly_cost': 10.0,
@@ -417,10 +416,10 @@ class TestAttendanceCostRates(TransactionCase):
     @staticmethod
     def _sofia_day(day):
         """A Sofia day as the database stores it: its first and last moment in UTC."""
-        start = SOFIA.localize(datetime.combine(day, time.min))
-        stop = SOFIA.localize(datetime.combine(day, time.max))
-        return (start.astimezone(utc).replace(tzinfo=None),
-                stop.astimezone(utc).replace(tzinfo=None))
+        start = datetime.combine(day, time.min, tzinfo=SOFIA)
+        stop = datetime.combine(day, time.max, tzinfo=SOFIA)
+        return (start.astimezone(UTC).replace(tzinfo=None),
+                stop.astimezone(UTC).replace(tzinfo=None))
 
     @classmethod
     def _ensure_rate(cls, code, date_from, value):
@@ -485,7 +484,7 @@ class TestAttendanceCostRates(TransactionCase):
             'resource_id': False,
             'date_from': self._sofia_day(day)[0],
             'date_to': self._sofia_day(day + timedelta(days=1))[0],
-            'time_type': 'leave',
+            'count_as': 'absence',
         })
         self.assertTrue(self._mk(day.strftime('%Y-%m-%d'))._is_public_holiday())
         after = day + timedelta(days=1)
@@ -530,7 +529,7 @@ class TestAttendanceCostRates(TransactionCase):
             'resource_id': False,
             'date_from': day_from,
             'date_to': day_to,
-            'time_type': 'leave',
+            'count_as': 'absence',
         })
         rec = self._mk(day.strftime('%Y-%m-%d'), extra_time=6.0)
         self.assertTrue(rec._is_public_holiday(),
@@ -552,7 +551,7 @@ class TestAttendanceCostRates(TransactionCase):
             'resource_id': False,
             'date_from': day_from,
             'date_to': day_to,
-            'time_type': 'leave',
+            'count_as': 'absence',
         })
         rec = self._mk('2026-12-27', extra_time=6.0)  # a Sunday elsewhere off
         self.assertFalse(

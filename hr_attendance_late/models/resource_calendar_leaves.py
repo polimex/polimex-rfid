@@ -12,7 +12,7 @@ FIELDS_THAT_CHANGE_A_DAY = (
     "resource_id",
     "calendar_id",
     "company_id",
-    "time_type",
+    "count_as",
 )
 
 

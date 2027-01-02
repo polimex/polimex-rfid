@@ -24,7 +24,7 @@ import { OnboardingBanner } from "../../components/onboarding/onboarding";
  *     context="{'onboarding_route_name': '<route_name of the onboarding>'}"
  *
  * This departs from Odoo's own habit - core sale ships sale_onboarding_list as
- * a js_class (addons/sale/views/sale_order_views.xml:235) and composes by
+ * a js_class (addons/sale/views/sale_order_views.xml:253) and composes by
  * chaining view classes (sale_onboarding_list extends sale_file_upload_list).
  * Chaining works while one module owns the view; it does not scale to a banner
  * shared by six modules that must each combine with whatever else the view

@@ -36,16 +36,20 @@ msgstr "gruppo %s"
 
 #. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_hierarchy_view
-msgid "<i class=\"fa fa-shield text-danger ms-auto\" title=\"Arm the Group\"/>"
-msgstr "<i class=\"fa fa-shield text-danger ms-auto\" title=\"Inserisci il gruppo\"/>"
+msgid ""
+"<i class=\"oi text-danger ms-auto\" data-icon=\"security\" title=\"Arm the "
+"Group\"/>"
+msgstr ""
+"<i class=\"oi text-danger ms-auto\" data-icon=\"security\" title=\"Inserisci"
+" il gruppo\"/>"
 
 #. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_hierarchy_view
 msgid ""
-"<i class=\"fa fa-universal-access text-success ms-auto\" title=\"Disarm the "
-"Group\"/>"
+"<i class=\"oi text-success ms-auto\" data-icon=\"accessibility\" "
+"title=\"Disarm the Group\"/>"
 msgstr ""
-"<i class=\"fa fa-universal-access text-success ms-auto\" "
+"<i class=\"oi text-success ms-auto\" data-icon=\"accessibility\" "
 "title=\"Disinserisci il gruppo\"/>"
 
 #. module: hr_rfid_site_manager
@@ -541,6 +545,11 @@ msgid ""
 msgstr ""
 "Nome del sito (edificio, piano, stanza, ecc.). Deve essere univoco "
 "all'interno del sito padre."
+
+#. module: hr_rfid_site_manager
+#: model:res.groups.privilege,placeholder:hr_rfid_site_manager.res_groups_privilege_site
+msgid "No"
+msgstr "No"
 
 #. module: hr_rfid_site_manager
 #: model_terms:ir.actions.act_window,help:hr_rfid_site_manager.act_site_from_sites
@@ -1059,16 +1068,6 @@ msgid "User rights for the RFID Site module"
 msgstr "Diritti utente per il modulo Sito RFID"
 
 #. module: hr_rfid_site_manager
-#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__website_message_ids
-msgid "Website Messages"
-msgstr "Messaggi sito web"
-
-#. module: hr_rfid_site_manager
-#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__website_message_ids
-msgid "Website communication history"
-msgstr "Cronologia comunicazioni sito web"
-
-#. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
 msgid ""
 "Webstack network modules (the hubs that talk to the controllers) located at "
@@ -1118,7 +1117,7 @@ msgstr "per sito"
 msgid "hr_rfid_site_tree"
 msgstr "hr_rfid_site_tree"
 
-#. module: base
+#. module: hr_rfid_site_manager
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_site_manager
 msgid "RFID Site Manager"
 msgstr "Gestione siti RFID"

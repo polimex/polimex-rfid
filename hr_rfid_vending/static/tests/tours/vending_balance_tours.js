@@ -34,7 +34,7 @@ const openMoreButtons = [
 ];
 const openVendingPage = {
     content: "Open the Vending page",
-    trigger: ".o_notebook_headers a[name='vending']",
+    trigger: ".o_notebook_headers .nav-link[name='vending']",
     run: "click",
 };
 const shows = (field, amount) => ({

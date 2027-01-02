@@ -32,78 +32,57 @@ class TestAttendanceLateCommon(TransactionCase):
         cls.calendar = cls.env['resource.calendar'].create({
             'name': 'Test Calendar 40h/week',
             'company_id': cls.company.id,
-            'tz': 'UTC',
             'hours_per_day': 8.0,
             'attendance_ids': [
                 (0, 0, {
-                    'name': 'Monday Morning',
                     'dayofweek': '0',
                     'hour_from': 8,
                     'hour_to': 12,
-                    'day_period': 'morning'
                 }),
                 (0, 0, {
-                    'name': 'Monday Afternoon',
                     'dayofweek': '0',
                     'hour_from': 13,
                     'hour_to': 17,
-                    'day_period': 'afternoon'
                 }),
                 (0, 0, {
-                    'name': 'Tuesday Morning',
                     'dayofweek': '1',
                     'hour_from': 8,
                     'hour_to': 12,
-                    'day_period': 'morning'
                 }),
                 (0, 0, {
-                    'name': 'Tuesday Afternoon',
                     'dayofweek': '1',
                     'hour_from': 13,
                     'hour_to': 17,
-                    'day_period': 'afternoon'
                 }),
                 (0, 0, {
-                    'name': 'Wednesday Morning',
                     'dayofweek': '2',
                     'hour_from': 8,
                     'hour_to': 12,
-                    'day_period': 'morning'
                 }),
                 (0, 0, {
-                    'name': 'Wednesday Afternoon',
                     'dayofweek': '2',
                     'hour_from': 13,
                     'hour_to': 17,
-                    'day_period': 'afternoon'
                 }),
                 (0, 0, {
-                    'name': 'Thursday Morning',
                     'dayofweek': '3',
                     'hour_from': 8,
                     'hour_to': 12,
-                    'day_period': 'morning'
                 }),
                 (0, 0, {
-                    'name': 'Thursday Afternoon',
                     'dayofweek': '3',
                     'hour_from': 13,
                     'hour_to': 17,
-                    'day_period': 'afternoon'
                 }),
                 (0, 0, {
-                    'name': 'Friday Morning',
                     'dayofweek': '4',
                     'hour_from': 8,
                     'hour_to': 12,
-                    'day_period': 'morning'
                 }),
                 (0, 0, {
-                    'name': 'Friday Afternoon',
                     'dayofweek': '4',
                     'hour_from': 13,
                     'hour_to': 17,
-                    'day_period': 'afternoon'
                 }),
             ]
         })
@@ -114,6 +93,9 @@ class TestAttendanceLateCommon(TransactionCase):
             'company_id': cls.company.id,
             'department_id': cls.department.id,
             'resource_calendar_id': cls.calendar.id,
+            'tz': 'UTC',
+            # Measured by this schedule since then, not since today.
+            'date_version': '2026-01-01',
         })
         
         # When a forgotten stay is settled, and what it is then credited,

@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-06 13:24+0000\n"
-"PO-Revision-Date: 2026-12-26 00:53\n"
+"PO-Revision-Date: 2027-01-02 00:52\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -36,17 +36,21 @@ msgstr "%s grupo"
 
 #. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_hierarchy_view
-msgid "<i class=\"fa fa-shield text-danger ms-auto\" title=\"Arm the Group\"/>"
-msgstr "<i class=\"fa fa-shield text-danger ms-auto\" title=\"Armar el Grupo\"/>"
+msgid ""
+"<i class=\"oi text-danger ms-auto\" data-icon=\"security\" title=\"Arm the "
+"Group\"/>"
+msgstr ""
+"<i class=\"oi text-danger ms-auto\" data-icon=\"security\" title=\"Armar el "
+"Grupo\"/>"
 
 #. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_hierarchy_view
 msgid ""
-"<i class=\"fa fa-universal-access text-success ms-auto\" title=\"Disarm the "
-"Group\"/>"
+"<i class=\"oi text-success ms-auto\" data-icon=\"accessibility\" "
+"title=\"Disarm the Group\"/>"
 msgstr ""
-"<i class=\"fa fa-universal-access text-success ms-auto\" title=\"Desarmar el"
-" Grupo\"/>"
+"<i class=\"oi text-success ms-auto\" data-icon=\"accessibility\" "
+"title=\"Desarmar el Grupo\"/>"
 
 #. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_controller_view_kanban
@@ -348,7 +352,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_webstack_replace_wiz__display_name
 #: model:ir.model.fields,field_description:hr_rfid_site_manager.field_res_partner__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: hr_rfid_site_manager
 #: model:ir.model,name:hr_rfid_site_manager.model_hr_rfid_door
@@ -541,6 +545,11 @@ msgid ""
 msgstr ""
 "Nombre del sitio (edificio, planta, sala, etc.). Debe ser único dentro del "
 "sitio padre."
+
+#. module: hr_rfid_site_manager
+#: model:res.groups.privilege,placeholder:hr_rfid_site_manager.res_groups_privilege_site
+msgid "No"
+msgstr "No"
 
 #. module: hr_rfid_site_manager
 #: model_terms:ir.actions.act_window,help:hr_rfid_site_manager.act_site_from_sites
@@ -1064,16 +1073,6 @@ msgid "User rights for the RFID Site module"
 msgstr "Permisos de usuario para el módulo de Sitio RFID"
 
 #. module: hr_rfid_site_manager
-#: model:ir.model.fields,field_description:hr_rfid_site_manager.field_hr_rfid_site__website_message_ids
-msgid "Website Messages"
-msgstr "Mensajes del Sitio Web"
-
-#. module: hr_rfid_site_manager
-#: model:ir.model.fields,help:hr_rfid_site_manager.field_hr_rfid_site__website_message_ids
-msgid "Website communication history"
-msgstr "Historial de comunicaciones del sitio web"
-
-#. module: hr_rfid_site_manager
 #: model_terms:ir.ui.view,arch_db:hr_rfid_site_manager.hr_rfid_site_view_form
 msgid ""
 "Webstack network modules (the hubs that talk to the controllers) located at "
@@ -1123,7 +1122,7 @@ msgstr "por Sitio"
 msgid "hr_rfid_site_tree"
 msgstr "hr_rfid_site_tree"
 
-#. module: base
+#. module: hr_rfid_site_manager
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_site_manager
 msgid "RFID Site Manager"
 msgstr "Gestor de sitios RFID"

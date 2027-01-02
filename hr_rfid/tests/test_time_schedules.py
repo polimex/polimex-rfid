@@ -10,7 +10,7 @@ import logging
 _logger = logging.getLogger(__name__)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_schedules')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_schedules')
 class TestTimeScheduleIntervals(RFIDAppCase):
     """Test time schedule interval constraints."""
 

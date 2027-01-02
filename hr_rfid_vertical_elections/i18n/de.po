@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-12-26 02:07\n"
+"PO-Revision-Date: 2027-01-02 00:54\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -68,8 +68,31 @@ msgstr ""
 
 #. module: hr_rfid_vertical_elections
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vertical_elections.vote_session_view_kanban
-msgid "<i class=\"fa fa-long-arrow-right mx-1\" title=\"Until\"/>"
-msgstr "<i class=\"fa fa-long-arrow-right mx-1\" title=\"Bis\"/>"
+msgid "<i class=\"oi mx-1\" data-icon=\"east\" title=\"Until\"/>"
+msgstr "<i class=\"oi mx-1\" data-icon=\"east\" title=\"Bis\"/>"
+
+#. module: hr_rfid_vertical_elections
+#: model_terms:ir.ui.view,arch_db:hr_rfid_vertical_elections.vote_session_view_kanban
+msgid ""
+"<i class=\"oi\" data-icon=\"arrow_upward\"/>\n"
+"                                            Yes:"
+msgstr ""
+"<i class=\"oi\" data-icon=\"arrow_upward\"/>\n"
+"                                            Ja:"
+
+#. module: hr_rfid_vertical_elections
+#: model_terms:ir.ui.view,arch_db:hr_rfid_vertical_elections.vote_session_view_kanban
+msgid "<i class=\"oi\" data-icon=\"sentiment_sad\" title=\"Final Vote\"/>"
+msgstr ""
+"<i class=\"oi\" data-icon=\"sentiment_sad\" title=\"Endgültige Abstimmung\"/>"
+
+#. module: hr_rfid_vertical_elections
+#: model_terms:ir.ui.view,arch_db:hr_rfid_vertical_elections.vote_session_view_kanban
+msgid ""
+"<i class=\"oi\" data-icon=\"sentiment_satisfied\" title=\"Final Vote\"/>"
+msgstr ""
+"<i class=\"oi\" data-icon=\"sentiment_satisfied\" title=\"Endgültige "
+"Abstimmung\"/>"
 
 #. module: hr_rfid_vertical_elections
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vertical_elections.vote_session_view_kanban
@@ -238,6 +261,12 @@ msgstr "Aktivitäten"
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_session__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr "Aktivitätsausnahme-Dekoration"
+
+#. module: hr_rfid_vertical_elections
+#: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_item__activity_plans_ids
+#: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_session__activity_plans_ids
+msgid "Activity Plans"
+msgstr "Aktivitätspläne"
 
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_item__activity_state
@@ -585,12 +614,6 @@ msgid "Followers (Partners)"
 msgstr "Abonnenten (Partner)"
 
 #. module: hr_rfid_vertical_elections
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_item__activity_type_icon
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__activity_type_icon
-msgid "Font awesome icon e.g. fa-tasks"
-msgstr "Font-Awesome-Symbol, z.B. fa-tasks"
-
-#. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_display__display_url
 msgid ""
 "Full public URL of the kiosk page. Open this on the device that voters "
@@ -703,12 +726,12 @@ msgstr "Wenn aktiviert, erfordern neue Nachrichten Ihre Aufmerksamkeit."
 
 #. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_display__message_has_error
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_item__message_has_error
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_participants__message_has_error
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__message_has_error
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_display__message_has_sms_error
+#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_item__message_has_error
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_item__message_has_sms_error
+#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_participants__message_has_error
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_participants__message_has_sms_error
+#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__message_has_error
 #: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Wenn aktiviert, weisen einige Nachrichten einen Zustellungsfehler auf."
@@ -832,6 +855,12 @@ msgid "Live count of Yes ballots in this session."
 msgstr "Laufende Anzahl der Ja-Stimmen in dieser Sitzung."
 
 #. module: hr_rfid_vertical_elections
+#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_item__activity_type_icon
+#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__activity_type_icon
+msgid "Material Symbols icon e.g. checklist"
+msgstr "Material-Symbols-Icon, z. B. Checkliste"
+
+#. module: hr_rfid_vertical_elections
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_display__message_has_error
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_item__message_has_error
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_participants__message_has_error
@@ -921,6 +950,7 @@ msgstr "Typ der nächsten Aktivität"
 #: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_session__vote_no
 #: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_session__final_vote__no
 #: model:ir.model.fields.selection,name:hr_rfid_vertical_elections.selection__voting_vote__vote__no
+#: model:res.groups.privilege,placeholder:hr_rfid_vertical_elections.res_groups_privilege_voting
 msgid "No"
 msgstr "Nein"
 
@@ -1685,22 +1715,6 @@ msgid "Voting state:"
 msgstr "Abstimmungsstatus:"
 
 #. module: hr_rfid_vertical_elections
-#: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_display__website_message_ids
-#: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_item__website_message_ids
-#: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_participants__website_message_ids
-#: model:ir.model.fields,field_description:hr_rfid_vertical_elections.field_voting_session__website_message_ids
-msgid "Website Messages"
-msgstr "Website-Nachrichten"
-
-#. module: hr_rfid_vertical_elections
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_display__website_message_ids
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_item__website_message_ids
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_participants__website_message_ids
-#: model:ir.model.fields,help:hr_rfid_vertical_elections.field_voting_session__website_message_ids
-msgid "Website communication history"
-msgstr "Website-Kommunikationsverlauf"
-
-#. module: hr_rfid_vertical_elections
 #: model_terms:voting.display,description:hr_rfid_vertical_elections.vote_display_boardroom
 msgid "Welcome to the 2026 Annual General Meeting. Tap your badge to vote."
 msgstr ""
@@ -1730,7 +1744,6 @@ msgstr "Ja"
 #. odoo-javascript
 #: code:addons/hr_rfid_vertical_elections/static/src/display/display_view/display_view.xml:0
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vertical_elections.report_voting_session
-#: model_terms:ir.ui.view,arch_db:hr_rfid_vertical_elections.vote_session_view_kanban
 msgid "Yes:"
 msgstr "Ja:"
 
@@ -1739,12 +1752,12 @@ msgstr "Ja:"
 msgid "re-Voted"
 msgstr "Erneut abgestimmt"
 
-#. module: base
+#. module: hr_rfid_vertical_elections
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_vertical_elections
 msgid "RFID Elections"
 msgstr "RFID-Wahlen"
 
-#. module: base
+#. module: hr_rfid_vertical_elections
 #: model:ir.module.module,summary:base.module_hr_rfid_vertical_elections
 msgid "HR RFID Vertical Elections"
 msgstr "HR RFID Vertical Wahlen"

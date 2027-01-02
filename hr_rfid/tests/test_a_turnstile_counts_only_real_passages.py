@@ -30,7 +30,14 @@ ARMS_TURNED = 64
 NO_TURN_TEXT = "does not report whether its arms turned"
 
 
-@tagged("standard", "at_install", "rfid", "rfid_events", "rfid_turnstile_passage")
+@tagged(
+    "standard",
+    "post_install",
+    "-at_install",
+    "rfid",
+    "rfid_events",
+    "rfid_turnstile_passage",
+)
 class TestATurnstileCountsOnlyRealPassages(RFIDController, HttpCase):
     _registry_readonly_enabled = False
 

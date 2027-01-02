@@ -2,7 +2,7 @@
 # noinspection PyStatementEffect
 {
     'name': 'RFID Attendance',
-    'version': '19.0.1.6.17',
+    'version': '20.0.1.6.17',
     'category': 'Human Resources',
     'summary': 'Manage employee attendance',
     'author': 'Polimex Dev Team',
@@ -20,9 +20,6 @@
     },
 
     'data': [
-        'security/ir.model.access.csv',
-        'security/resource_calendar_multi_company.xml',
-        'security/attendance_recalc_run_rules.xml',
         'data/attendance_recalc_cron.xml',
         'views/hr_attendance.xml',
         'views/hr_rfid_webstack_views.xml',
@@ -31,6 +28,8 @@
         'views/resource_calendar_views.xml',
         'views/attendance_recalc_run_views.xml',
         'wizards/hr_recalc_attendance_wizard.xml',
+
+        'security/ir.access.csv',
     ],
 
     'demo': [

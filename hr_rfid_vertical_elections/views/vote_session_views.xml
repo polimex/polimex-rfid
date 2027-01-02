@@ -86,7 +86,7 @@
                                         <li>
                                             <!--                                            <strong>Start: </strong>-->
                                             <field name="start_datetime"/>
-                                            <i class="fa fa-long-arrow-right mx-1" title="Until"/>
+                                            <i class="oi mx-1" data-icon="east" title="Until"/>
                                             <field name="end_datetime"/>
                                         </li>
                                     </t>
@@ -96,7 +96,8 @@
                                                 <span style="font-weight:bold;" class="mt4 text-success">
                                                     <strong>Final Vote:</strong>
                                                 </span>
-                                                <span style="font-weight:bold;" class="fa mt4 fa-smile-o text-success">
+                                                <span style="font-weight:bold;" class="mt4 text-success">
+                                                    <i class="oi" data-icon="sentiment_satisfied" title="Final Vote"/>
                                                     <field name="final_vote"/>
                                                 </span>
                                             </t>
@@ -104,7 +105,8 @@
                                                 <span style="font-weight:bold;" class="mt4 text-danger">
                                                     <strong>Final Vote:</strong>
                                                 </span>
-                                                <span style="font-weight:bold;" class="fa mt4 fa-frown-o text-danger">
+                                                <span style="font-weight:bold;" class="mt4 text-danger">
+                                                    <i class="oi" data-icon="sentiment_sad" title="Final Vote"/>
                                                     <field name="final_vote"/>
                                                 </span>
                                             </t>
@@ -127,7 +129,8 @@
                             <div class="o_kanban_record_bottom">
                                 <div class="oe_kanban_bottom_left">
                                     <t t-if="record.state.raw_value =='closed' or record.state.raw_value == 'revoted'">
-                                        <span style="font-weight:bold;" class="fa mt4 fa-hand-o-up text-information">
+                                        <span style="font-weight:bold;" class="mt4 text-information">
+                                            <i class="oi" data-icon="arrow_upward"/>
                                             Yes:
                                             <field name="vote_yes" class="oe_inline"/>
                                             /
@@ -185,7 +188,7 @@
                         <button name="open_votes_action"
                                 type="object"
                                 class="oe_stat_button"
-                                icon="fa-history">
+                                icon="history">
                             <field name="vote_total" widget="statinfo" string="Votes"/>
                         </button>
                     </div>

@@ -10,6 +10,7 @@ import polib
 
 from odoo.modules import Manifest
 from odoo.tests.common import TransactionCase
+from odoo.tools.translate import ParsedTranslation
 
 from odoo.addons.hr_rfid.translations import is_bulgarian_abroad
 
@@ -73,7 +74,11 @@ class CatalogCase(TransactionCase):
         printed form (qweb) may be Bulgarian by law."""
         views = self._records_of("ir.ui.view").filtered(lambda v: v.type != "qweb")
         arch = views._fields["arch_db"]
-        texts = [term for view in views for term in arch.get_trans_terms(view.arch_db)]
+        texts = [
+            term
+            for view in views
+            for term in ParsedTranslation(arch, view.arch_db).terms
+        ]
         model_fields = self._records_of("ir.model.fields")
         self.assertTrue(texts or model_fields)
         texts += model_fields.mapped("field_description")

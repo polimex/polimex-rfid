@@ -53,9 +53,13 @@ class Digest(models.Model):
             record.kpi_hr_rfid_vending_sale_value = float_round(-sum(purchases.mapped('balance_change')), 2)
             record.kpi_hr_rfid_vending_sale_count_value = len(purchases)
 
-    def _compute_kpis_actions(self, company, user):
-        res = super(Digest, self)._compute_kpis_actions(company, user)
-        res['kpi_hr_rfid_vending_refill'] = 'hr_rfid_vending.hr_rfid_vending_balance_history_action&menu_id=%s' % self.env.ref('hr_rfid_vending.hr_rfid_vending_menu').id
-        res['kpi_hr_rfid_vending_sale'] = 'hr_rfid_vending.hr_rfid_vending_balance_history_action&menu_id=%s' % self.env.ref('hr_rfid_vending.hr_rfid_vending_menu').id
-        res['kpi_hr_rfid_vending_sale_count'] = 'hr_rfid_vending.hr_rfid_vending_balance_history_action&menu_id=%s' % self.env.ref('hr_rfid_vending.hr_rfid_vending_menu').id
+    def _get_kpi_custom_settings(self, company, user):
+        res = super()._get_kpi_custom_settings(company, user)
+        menu_id = self.env.ref('hr_rfid_vending.hr_rfid_vending_menu').id
+        action = f'hr_rfid_vending.hr_rfid_vending_balance_history_action?menu_id={menu_id}'
+        res['kpi_action'].update({
+            'kpi_hr_rfid_vending_refill': action,
+            'kpi_hr_rfid_vending_sale': action,
+            'kpi_hr_rfid_vending_sale_count': action,
+        })
         return res

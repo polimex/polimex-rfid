@@ -25,7 +25,7 @@ class TestVotingTours(HttpCase):
         # Hardware seed (participants.terminal_ids requires hr.rfid.door).
         cls.webstack = cls.env["hr.rfid.webstack"].create({
             "name": "VoteTourStack",
-            "serial": "VOTETOUR01",
+            "serial": "VOTETO",
             "company_id": cls.company.id,
             "available": "a",
             "tz": "Europe/Sofia",

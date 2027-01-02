@@ -416,7 +416,7 @@ class TestWhatAControllerCarriesOut(TransactionCase):
             self.assertEqual(event.action_string, text)
 
 
-@tagged("standard", "at_install", "rfid", "rfid_meaning")
+@tagged("standard", "post_install", "-at_install", "rfid", "rfid_meaning")
 class TestAControllerNotManagedFromHere(RFIDController, HttpCase):
     _registry_readonly_enabled = False
 
@@ -558,7 +558,7 @@ class TestAControllerNotManagedFromHere(RFIDController, HttpCase):
         and no fire is left as a siren once the panel says what it is."""
         ctrl = self._new_ctrl(89)
         ctrl.read_controller_information_cmd().write({"status": "Failure"})
-        self.env["ir.config_parameter"].sudo().set_param(
+        self.env["ir.config_parameter"].sudo().set_bool(
             "hr_rfid.save_webstack_communications", False
         )
         row = self._reports(ctrl, 20, 2, "0042000000")

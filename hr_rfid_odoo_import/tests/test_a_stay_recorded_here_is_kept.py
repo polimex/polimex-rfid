@@ -184,6 +184,49 @@ class TestAStayRecordedHereIsKept(TransactionCase):
                          (0, 2, 0, 'done'),
                          'the same stay is counted as already here, not as a loss')
 
+    def _only_rule(self, operator):
+        """One rule against the person's schedule, so that the pieces are known."""
+        self.person.version_ids.write({'date_version': '2026-01-01'})
+        self.env['hr.time.rule'].search([]).write({'active': False})
+        return self.env['hr.time.rule'].create({
+            'name': 'Against the schedule (test)',
+            'threshold_operator': operator,
+            'calendar_source': 'employee',
+            'quantity_period': 'day',
+            'work_entry_type_id': self.env.ref(
+                'hr_work_entry.generic_work_entry_type_overtime').id,
+            'condition_work_entry_type_ids': [
+                (4, self.company.attendance_work_entry_type_id.id)],
+        })
+
+    def test_a_stay_the_time_rules_cut_in_two_is_still_that_one_stay(self):
+        """08:00-20:00 is kept here as the day and its extra hours; it came once."""
+        self._only_rule('exceed')
+        here = self._recorded_here(self.person, moment(8), moment(20))
+        pieces = self._stays_of(self.person)
+        self.assertGreater(len(pieces), 1, 'the rule cut nothing - nothing is proven')
+        self.assertLess(here.check_out, moment(20))
+
+        line = self._transfer(self._source([self._row(10, moment(8), moment(20))]))
+
+        self.assertEqual(self._stays_of(self.person), pieces)
+        self.assertEqual((line['linked_count'], line['status']), (1, 'done'), line)
+
+    def test_hours_a_rule_finds_missing_are_not_a_stay_of_the_person(self):
+        """NEGATIVE: what was not worked does not keep a real stay away."""
+        rule = self._only_rule('less_than')
+        self._recorded_here(self.person, moment(8), moment(10))
+        missing = self._stays_of(self.person).filtered(
+            lambda stay: stay.time_rule_id == rule)
+        self.assertTrue(missing, 'the rule added nothing - nothing is proven')
+        begins = missing[:1].check_in
+        ends = missing[:1].check_out
+        self.assertGreaterEqual(begins, moment(10))
+
+        line = self._transfer(self._source([self._row(10, begins, ends)]))
+
+        self.assertEqual((line['imported_count'], line['linked_count']), (1, 0), line)
+
     def test_a_different_stay_at_that_time_is_left_out_and_the_one_here_stays(self):
         """What is recorded here stays; the other system's version is named and listed.
 
@@ -293,9 +336,11 @@ class TestAStayRecordedHereIsKept(TransactionCase):
 
         def written(start, stop):
             self.env.cr.execute(
-                "INSERT INTO hr_attendance (employee_id, check_in, check_out, date)"
-                " VALUES (%s, %s, %s, %s) RETURNING id",
-                (self.person.id, start, stop, start.date()))
+                "INSERT INTO hr_attendance (employee_id, check_in, check_out, date,"
+                " state, work_entry_type_id)"
+                " VALUES (%s, %s, %s, %s, 'validated', %s) RETURNING id",
+                (self.person.id, start, stop, start.date(),
+                 self.person.company_id.attendance_work_entry_type_id.id))
             return self.env['hr.attendance'].browse(self.env.cr.fetchone()[0])
 
         def refused_by_core(record):
@@ -524,6 +569,8 @@ class TestAStayRecordedHereIsKept(TransactionCase):
         other tenant, downloaded by an administrator who has only the first
         company selected: the file must still come, and still be complete.
         """
+        # Everybody's times are read in their own zone.
+        self.colleague.tz = 'Europe/Sofia'
         people = self.person | self.colleague | self.elsewhere
         for number in range(4):
             people |= self.env['hr.employee'].create({

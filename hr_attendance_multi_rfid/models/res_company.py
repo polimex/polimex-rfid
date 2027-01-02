@@ -41,3 +41,12 @@ class ResCompany(models.Model):
              "Used only with the penalty option above. A day shorter than the "
              "penalty is credited nothing rather than a negative number.",
     )
+
+    def _closes_by_tolerance(self):
+        """Whether a stay here is forgotten once it outlasts the person's day.
+
+        The other way core knows, a fixed hour at which whoever is still in is
+        checked out, asks nothing about the day of the person.
+        """
+        self.ensure_one()
+        return self.auto_check_out and self.auto_check_out_mode == 'tolerance'

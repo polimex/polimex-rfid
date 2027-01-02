@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'RFID Andromeda Data Import',
-    'version': '19.0.1.4.6',
+    'version': '20.0.1.4.6',
     'category': 'HR',
     'summary': 'Import access control data from Polimex Andromeda Database',
     'author': 'Polimex',
@@ -16,10 +16,9 @@
     },
 
     'data': [
-        'security/ir.model.access.csv',
-        'security/ir_rule.xml',
         'views/welcome_wizard.xml',
         'views/import_wizard.xml',
+        'security/ir.access.csv',
     ],
 
     'demo': [ ],

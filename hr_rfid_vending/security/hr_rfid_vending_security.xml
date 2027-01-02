@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-
 <odoo>
 
     <record id="hr_rfid_vending_management" model="ir.module.category">
@@ -23,49 +22,9 @@
 
     <record id="group_operator" model="res.groups">
       <field name="name">Vending Operator</field>
-      <field name="implied_ids" eval="[(4, ref('hr_rfid_vending.group_customer'))]" />
+      <field name="implied_ids" eval="[(4, ref('hr_rfid_vending.group_customer'))]"/>
       <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
       <field name="privilege_id" ref="res_groups_privilege_vending"/>
-    </record>
-
-    <record id="hr_rfid_vending_operator_department_vending_events_rule" model="ir.rule">
-      <field name="active" eval="True" />
-      <field name="name">Vending: Only show department's vending events</field>
-      <field name="model_id" ref="hr_rfid_vending.model_hr_rfid_vending_event" />
-      <field name="domain_force">
-        [('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]
-      </field>
-      <field name="groups" eval="[(6, 0, [ref('hr_rfid.hr_rfid_view_own_department')])]" />
-<!--      <field name="groups" eval="[(6, 0, [ref('hr_rfid_vending.view_own_department_data')])]" />-->
-      <field name="perm_create" eval="0"/>
-      <field name="perm_write" eval="0"/>
-      <field name="perm_unlink" eval="1"/>
-      <field name="perm_read" eval="1"/>
-    </record>
-
-    <record id="hr_rfid_group_operator_vending_events_rule" model="ir.rule">
-      <field name="active" eval="True" />
-      <field name="name">Vending: Operator vending events</field>
-      <field name="model_id" ref="hr_rfid_vending.model_hr_rfid_vending_event" />
-      <field name="domain_force">[(1,'=',1)] </field>
-      <field name="groups" eval="[(6, 0, [ref('hr_rfid_vending.group_operator')])]" />
-      <field name="perm_create" eval="0"/>
-      <field name="perm_write" eval="0"/>
-      <field name="perm_unlink" eval="1"/>
-      <field name="perm_read" eval="1"/>
-    </record>
-
-    <record id="hr_rfid_vending_department_vending_balance_history_rule" model="ir.rule">
-      <field name="active" eval="True" />
-      <field name="name">Vending: Only show department's balance histories</field>
-      <field name="model_id" ref="hr_rfid_vending.model_hr_rfid_vending_balance_history" />
-      <field name="domain_force">[('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]</field>
-      <field name="groups" eval="[(6, 0, [ref('hr_rfid.hr_rfid_view_own_department')])]" />
-<!--      <field name="groups" eval="[(6, 0, [ref('hr_rfid_vending.view_own_department_data')])]" />-->
-      <field name="perm_create" eval="0"/>
-      <field name="perm_write" eval="0"/>
-      <field name="perm_unlink" eval="1"/>
-      <field name="perm_read" eval="1"/>
     </record>
 
 </odoo>

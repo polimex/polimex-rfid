@@ -10,6 +10,7 @@ days are the public holidays the company keeps in Odoo anyway.
 from datetime import datetime
 from unittest.mock import patch
 
+import freezegun
 from freezegun import freeze_time
 
 from odoo.tests.common import HttpCase, new_test_user, tagged
@@ -32,7 +33,7 @@ class TestPublicHolidaysHaveTheirOwnHours(RFIDController, HttpCase):
         super().setUpClass()
         cls.env = cls.env(context=dict(cls.env.context, rfid_only_queue=True))
         cls.company = cls.env["res.company"].browse(cls.test_company_id)
-        cls.company.resource_calendar_id.tz = "Europe/Sofia"
+        cls.company.tz = "Europe/Sofia"
         cls.env["resource.calendar.leaves"].search(
             [("resource_id", "=", False)]
         ).unlink()
@@ -346,7 +347,7 @@ class TestPublicHolidaysHaveTheirOwnHours(RFIDController, HttpCase):
         officer = new_test_user(
             self.env,
             login="holiday_officer",
-            groups="base.group_user,base.group_system",
+            groups="base.group_user,base.group_system,hr.group_hr_user",
             company_id=self.company.id,
             company_ids=[(6, 0, self.company.ids)],
         )
@@ -364,12 +365,20 @@ class TestPublicHolidaysHaveTheirOwnHours(RFIDController, HttpCase):
             self.assertTrue(self._asked_to_run(change))
 
     def test_the_manager_does_it_on_the_screen(self):
-        self._holiday("2026-12-24")
+        # Time Off opens its list on the year of the browser, and no test can
+        # stop the clock of the browser. Asked through the module: a name
+        # imported from it is frozen too.
+        year = freezegun.api.real_datetime.now().year
+        clock = freeze_time(f"{year}-03-01 09:00:00")
+        clock.start()
+        self.addCleanup(clock.stop)
+        self._holiday(f"{year}-12-24")
+        self.env["res.lang"]._activate_lang("en_US")
         new_test_user(
             self.env,
             login="holiday_tour_manager",
-            groups="hr_rfid.hr_rfid_group_manager",
             lang="en_US",
+            groups="hr_rfid.hr_rfid_group_manager",
             company_id=self.company.id,
             company_ids=[(6, 0, self.company.ids)],
         )

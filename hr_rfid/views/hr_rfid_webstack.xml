@@ -67,26 +67,26 @@
                     <sheet>
                         <field name="controllers" invisible="1"/>
                         <div class="oe_button_box" name="button_box">
-                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
+                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="format_list_bulleted"
                                     context="{'xml_id':'hr_rfid_ctrl_action'}"
                                     help="List Controller"
                                     invisible="not controllers">
                                 <field name="controllers_count" widget="statinfo" string="Controllers"/>
                             </button>
-                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
+                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="format_list_bulleted"
                                     context="{'xml_id':'hr_rfid_command_action'}"
                                     help="List Commands"
                                     invisible="commands_count == 0">
                                 <field name="commands_count" widget="statinfo" string="Commands"/>
                             </button>
-                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
+                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="format_list_bulleted"
                                     context="{'xml_id':'hr_rfid_event_system_action'}"
                                     help="List System Events"
                                     invisible="system_event_count == 0">
                                 <field name="system_event_count" widget="statinfo" string="System Events"/>
                             </button>
                             <button name="reboot_cmd" type="object"
-                                    class="oe_stat_button" icon="fa-refresh"
+                                    class="oe_stat_button" icon="refresh"
                                     confirm="The module does not be behind NAT!"
                                     groups="base.group_no_one"
                                     string="Reboot"/>
@@ -129,7 +129,7 @@
                                        groups="base.group_multi_company"/>
                             </group>
                             <p class="text-muted" colspan="2">
-                                <i class="fa fa-lightbulb-o" role="img"/>
+                                <i class="oi" data-icon="lightbulb" role="img"/>
                                 Tip: turn Behind NAT on when the module sits on a private LAN and Odoo cannot reach its IP directly - in that case the module dials out to Odoo. Leave it off and fill Last IP when Odoo can dial the module on the LAN.
                             </p>
                             <group string="Status">
@@ -169,7 +169,7 @@
                                             confirm="The module loses its real-time connection until it sends a new key and you approve it. Continue?"/>
                                 </div>
                                 <p class="text-muted" colspan="2">
-                                    <i class="fa fa-lightbulb-o" role="img"/>
+                                    <i class="oi" data-icon="lightbulb" role="img"/>
                                     Tip: real-time works alongside the classic check-in. The new settings reach the module on its next check-in - no manual setup on the device is needed.
                                 </p>
                             </group>
@@ -265,7 +265,7 @@
                             domain="[('shared_company_ids', '!=', False)]"
                             groups="base.group_multi_company"/>
                     <searchpanel>
-                        <field name="available" icon="fa-info-circle" color="#875A7B"/>
+                        <field name="available" icon="info" icon_class="oi-filled" color="#875A7B"/>
                     </searchpanel>
                 </search>
             </field>
@@ -294,13 +294,13 @@
                                 <div class="oe_kanban_details">
                                     <div class="position-absolute top-0 end-0 mt-2 me-2">
                                         <span t-if="record.active.raw_value and record.last_update.raw_value"
-                                              class="fa fa-circle text-success" role="img"
+                                              class="oi oi-filled text-success" data-icon="circle" role="img"
                                               aria-label="Up and running" title="Up and running"/>
                                         <span t-if="!record.active.raw_value"
-                                              class="fa fa-circle text-danger" role="img"
+                                              class="oi oi-filled text-danger" data-icon="circle" role="img"
                                               aria-label="Disabled" title="Disabled"/>
                                         <span t-if="record.active.raw_value and !record.last_update.raw_value"
-                                              class="fa fa-circle text-warning" role="img"
+                                              class="oi oi-filled text-warning" data-icon="circle" role="img"
                                               aria-label="Enabled but not running"
                                               title="Enabled but not running"/>
                                     </div>
@@ -335,7 +335,7 @@
                                         <div class="oe_kanban_bottom_left">
                                             <span t-if="record.shared_company_ids.raw_value.length > 0"
                                                   class="badge rounded-pill text-bg-info me-1">
-                                                <i class="fa fa-fw fa-building" title="Shared with other companies"/>
+                                                <i class="oi oi-fw" data-icon="business" title="Shared with other companies"/>
                                                 Shared
                                             </span>
                                             <span t-if="record.controllers_count.raw_value > 0"
@@ -343,24 +343,24 @@
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_ctrl_action'}"
                                                    invisible="controllers==False" class="text-reset text-decoration-none">
-                                                    <i class="fa fa-fw fa-microchip" title="Controllers"/>
-                                                    <t t-esc="record.controllers_count.value"/>
+                                                    <i class="oi oi-fw" data-icon="memory" title="Controllers"/>
+                                                    <t t-out="record.controllers_count.value"/>
                                                 </a>
                                             </span>
                                             <span t-if="record.system_event_count.raw_value > 0"
                                                   class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_event_system_action'}" class="text-reset text-decoration-none">
-                                                    <i class="fa fa-fw fa-list" title="System Events"/>
-                                                    <t t-esc="record.system_event_count.value"/>
+                                                    <i class="oi oi-fw" data-icon="format_list_bulleted" title="System Events"/>
+                                                    <t t-out="record.system_event_count.value"/>
                                                 </a>
                                             </span>
                                             <span t-if="record.commands_count.raw_value > 0"
                                                   class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_command_action'}" class="text-reset text-decoration-none">
-                                                    <i class="fa fa-fw fa-list" title="Commands"/>
-                                                    <t t-esc="record.commands_count.value"/>
+                                                    <i class="oi oi-fw" data-icon="format_list_bulleted" title="Commands"/>
+                                                    <t t-out="record.commands_count.value"/>
                                                 </a>
                                             </span>
                                             <span t-if="!record.behind_nat.raw_value"

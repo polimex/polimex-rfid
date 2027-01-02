@@ -37,7 +37,7 @@ Late Attendance extends Odoo's attendance system with sophisticated late arrival
 
 ## 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - hr_attendance module
 - hr module
 - Python 3.8+

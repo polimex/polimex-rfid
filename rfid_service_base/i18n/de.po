@@ -39,12 +39,12 @@ msgstr ""
 #. module: rfid_service_base
 #: model_terms:ir.ui.view,arch_db:rfid_service_base.services_form
 msgid ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                                Tip: turn Fixed Time on to make every card "
 "expire at the same wall-clock cut-off (for example \"all day passes end at "
 "18:00\"). Leave it off for rolling windows (e.g. \"4 hours from check-in\")."
 msgstr ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                                Tipp: Aktivieren Sie Feste Zeit, damit jede "
 "Karte zum gleichen Tageszeitpunkt abläuft (zum Beispiel „alle Tageskarten "
 "enden um 18:00 Uhr\"). Lassen Sie es deaktiviert für gleitende Zeitfenster "
@@ -64,24 +64,6 @@ msgstr ""
 
 #. module: rfid_service_base
 #: model_terms:ir.ui.view,arch_db:rfid_service_base.hr_rfid_service_kanban
-msgid "<span class=\"fa fa-clock-o mr-2\" title=\"Start\"/>"
-msgstr "<span class=\"fa fa-clock-o mr-2\" title=\"Beginn\"/>"
-
-#. module: rfid_service_base
-#: model_terms:ir.ui.view,arch_db:rfid_service_base.hr_rfid_service_kanban
-msgid ""
-"<span class=\"fa fa-envelope-o mr-2\" aria-label=\"Group\" title=\"Group\"/>"
-msgstr ""
-"<span class=\"fa fa-envelope-o mr-2\" aria-label=\"Gruppe\" title=\"Gruppe\"/"
-">"
-
-#. module: rfid_service_base
-#: model_terms:ir.ui.view,arch_db:rfid_service_base.hr_rfid_service_kanban
-msgid "<span class=\"fa fa-user mr-2\" aria-label=\"Type\" title=\"Type\"/>"
-msgstr "<span class=\"fa fa-user mr-2\" aria-label=\"Typ\" title=\"Typ\"/>"
-
-#. module: rfid_service_base
-#: model_terms:ir.ui.view,arch_db:rfid_service_base.hr_rfid_service_kanban
 msgid "<span class=\"o_label\">New sale</span>"
 msgstr "<span class=\"o_label\">Neuer Verkauf</span>"
 
@@ -89,6 +71,29 @@ msgstr "<span class=\"o_label\">Neuer Verkauf</span>"
 #: model_terms:ir.ui.view,arch_db:rfid_service_base.services_form
 msgid "<span class=\"oe_inline oe_read_only\">-</span>"
 msgstr "<span class=\"oe_inline oe_read_only\">-</span>"
+
+#. module: rfid_service_base
+#: model_terms:ir.ui.view,arch_db:rfid_service_base.hr_rfid_service_kanban
+msgid ""
+"<span class=\"oi mr-2\" data-icon=\"mail\" aria-label=\"Group\" "
+"title=\"Group\"/>"
+msgstr ""
+"<span class=\"oi mr-2\" data-icon=\"mail\" aria-label=\"Gruppe\" "
+"title=\"Gruppe\"/>"
+
+#. module: rfid_service_base
+#: model_terms:ir.ui.view,arch_db:rfid_service_base.hr_rfid_service_kanban
+msgid "<span class=\"oi mr-2\" data-icon=\"schedule\" title=\"Start\"/>"
+msgstr "<span class=\"oi mr-2\" data-icon=\"schedule\" title=\"Beginn\"/>"
+
+#. module: rfid_service_base
+#: model_terms:ir.ui.view,arch_db:rfid_service_base.hr_rfid_service_kanban
+msgid ""
+"<span class=\"oi oi-filled mr-2\" data-icon=\"person\" aria-label=\"Type\" "
+"title=\"Type\"/>"
+msgstr ""
+"<span class=\"oi oi-filled mr-2\" data-icon=\"person\" aria-label=\"Typ\" "
+"title=\"Typ\"/>"
 
 #. module: rfid_service_base
 #: model_terms:ir.ui.view,arch_db:rfid_service_base.hr_rfid_service_kanban
@@ -151,6 +156,11 @@ msgstr "Aktivitäten"
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr "Aktivitätsausnahme-Dekoration"
+
+#. module: rfid_service_base
+#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__activity_plans_ids
+msgid "Activity Plans"
+msgstr "Aktivitätspläne"
 
 #. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__activity_state
@@ -351,10 +361,6 @@ msgstr ""
 
 #. module: rfid_service_base
 #: model:ir.model,name:rfid_service_base.model_res_company
-msgid "Companies"
-msgstr "Unternehmen"
-
-#. module: rfid_service_base
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__company_id
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale__company_id
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_tags__company_id
@@ -697,11 +703,6 @@ msgid "Followers (Partners)"
 msgstr "Abonnenten (Partner)"
 
 #. module: rfid_service_base
-#: model:ir.model.fields,help:rfid_service_base.field_rfid_service__activity_type_icon
-msgid "Font awesome icon e.g. fa-tasks"
-msgstr "Font-Awesome-Symbol, z. B. fa-tasks"
-
-#. module: rfid_service_base
 #: model_terms:ir.ui.view,arch_db:rfid_service_base.services_form
 msgid "Friendly name of the domain"
 msgstr "Anzeigename der Domäne"
@@ -800,7 +801,9 @@ msgstr "Wenn aktiviert, erfordern neue Nachrichten Ihre Aufmerksamkeit."
 
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service__message_has_error
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service__message_has_sms_error
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale__message_has_error
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Wenn aktiviert, haben einige Nachrichten einen Zustellfehler."
 
@@ -881,6 +884,11 @@ msgstr "Manager"
 #: code:addons/rfid_service_base/models/rfid_service_sale.py:0
 msgid "Manually canceled service"
 msgstr "Manuell stornierter Dienst"
+
+#. module: rfid_service_base
+#: model:ir.model.fields,help:rfid_service_base.field_rfid_service__activity_type_icon
+msgid "Material Symbols icon e.g. checklist"
+msgstr "Material-Symbols-Icon, z. B. Checkliste"
 
 #. module: rfid_service_base
 #: model:ir.model.fields,help:rfid_service_base.field_rfid_service__visits
@@ -1046,6 +1054,11 @@ msgstr "Zusammenfassung der nächsten Aktivität"
 #: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__activity_type_id
 msgid "Next Activity Type"
 msgstr "Nächster Aktivitätstyp"
+
+#. module: rfid_service_base
+#: model:res.groups.privilege,placeholder:rfid_service_base.res_groups_privilege_rfid_service
+msgid "No"
+msgstr "Nein"
 
 #. module: rfid_service_base
 #: model_terms:ir.actions.act_window,help:rfid_service_base.hr_rfid_service_sale_action
@@ -1557,6 +1570,12 @@ msgstr "Verantwortlicher Benutzer"
 #: model:ir.model.fields,field_description:rfid_service_base.field_hr_rfid_access_group_contact_rel__rfid_service_sale_id
 msgid "Rfid Service Sale"
 msgstr "RFID-Dienstleistungsverkauf"
+
+#. module: rfid_service_base
+#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__message_has_sms_error
+#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "SMS-Zustellungsfehler"
 
 #. module: rfid_service_base
 #: model:ir.actions.act_window,name:rfid_service_base.sale_wiz_action
@@ -2172,18 +2191,6 @@ msgstr ""
 "identifizieren."
 
 #. module: rfid_service_base
-#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service__website_message_ids
-#: model:ir.model.fields,field_description:rfid_service_base.field_rfid_service_sale__website_message_ids
-msgid "Website Messages"
-msgstr "Website-Nachrichten"
-
-#. module: rfid_service_base
-#: model:ir.model.fields,help:rfid_service_base.field_rfid_service__website_message_ids
-#: model:ir.model.fields,help:rfid_service_base.field_rfid_service_sale__website_message_ids
-msgid "Website communication history"
-msgstr "Website-Kommunikationsverlauf"
-
-#. module: rfid_service_base
 #: model:ir.model.fields.selection,name:rfid_service_base.selection__rfid_service__time_interval_type__weeks
 msgid "Weeks"
 msgstr "Wochen"
@@ -2259,7 +2266,7 @@ msgstr ""
 msgid "Will be generated"
 msgstr "Wird generiert"
 
-#. module: base
+#. module: rfid_service_base
 #: model:ir.module.module,shortdesc:base.module_rfid_service_base
 msgid "RFID Service system Base"
 msgstr "Basis des RFID-Dienstleistung-Systems"

@@ -118,7 +118,7 @@ registry.category("web_tour.tours").add("hr_rfid_found_modules_are_set_up_tour",
         {
             content: "Its card shows the controller that was read",
             trigger:
-                ".o_kanban_record:contains(FRONT) a:has(.fa-microchip):contains(1)",
+                ".o_kanban_record:contains(FRONT) a:has([data-icon='memory']):contains(1)",
         },
     ],
 });

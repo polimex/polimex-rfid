@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-05 16:24+0000\n"
-"PO-Revision-Date: 2026-11-16 16:14\n"
+"PO-Revision-Date: 2027-01-02 01:06\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -56,10 +56,15 @@ msgid "Please fill the e-mail or mobile in the form"
 msgstr "Bitte geben Sie die E-Mail-Adresse oder Mobilnummer im Formular ein."
 
 #. module: rfid_service_portal
+#: model:portal.entry,name:rfid_service_portal.portal_rfid_services
 #: model_terms:ir.ui.view,arch_db:rfid_service_portal.portal_layout
-#: model_terms:ir.ui.view,arch_db:rfid_service_portal.portal_my_home
 msgid "RFID Services"
 msgstr "RFID-Dienste"
+
+#. module: rfid_service_portal
+#: model:ir.module.module,shortdesc:base.module_rfid_service_portal
+msgid "RFID Services Portal"
+msgstr "RFID-Dienste-Portal"
 
 #. module: rfid_service_portal
 #: model_terms:ir.ui.view,arch_db:rfid_service_portal.portal_rfid_service_sale_table
@@ -72,7 +77,7 @@ msgid "Remaining Visits"
 msgstr "Verbleibende Besuche"
 
 #. module: rfid_service_portal
-#: model_terms:ir.ui.view,arch_db:rfid_service_portal.portal_my_home
+#: model:portal.entry,description:rfid_service_portal.portal_rfid_services
 msgid "Review your RFID services"
 msgstr "Überprüfen Sie Ihre RFID-Dienste"
 
@@ -85,6 +90,12 @@ msgstr "Dienst"
 #: model_terms:ir.ui.view,arch_db:rfid_service_portal.sale_wiz_form_inherit
 msgid "Share"
 msgstr "Teilen"
+
+#. module: rfid_service_portal
+#. odoo-python
+#: code:addons/rfid_service_portal/models/rfid_service_sale_wiz.py:0
+msgid "Share web card %(sale)s to %(customer)s"
+msgstr "Webkarte %(sale)s mit %(customer)s teilen"
 
 #. module: rfid_service_portal
 #: model_terms:ir.ui.view,arch_db:rfid_service_portal.portal_rfid_service_sale_table
@@ -119,3 +130,8 @@ msgstr ""
 "Karte per E-Mail eine Einladung zum Portalzugang. Anschließend kann er sich "
 "unter /my anmelden und die Gültigkeit der Karte, den Scanverlauf sowie den "
 "Barcode für die Zugangsseite einsehen."
+
+#. module: base
+#: model:ir.module.module,summary:base.module_rfid_service_portal
+msgid "RFID Service System Portal plugin"
+msgstr "Portal-Plugin für das RFID-Dienstleistung-System"

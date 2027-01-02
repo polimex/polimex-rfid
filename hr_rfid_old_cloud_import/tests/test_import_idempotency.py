@@ -20,7 +20,6 @@ class TestOldCloudImportIsRepeatable(TransactionCase):
         })
         cls.fallback_company = cls.env["res.partner"].create({
             "name": "Old cloud fallback company",
-            "is_company": True,
         })
         cls.wizard = cls.env["hr.rfid.old.cloud.import.wiz"].with_context(
             defs={"default_import_as": "employee"},
@@ -138,6 +137,19 @@ class TestOldCloudImportIsRepeatable(TransactionCase):
             Partner.search_count([]), partners_before + 2,
             "The second run must add neither the contact nor their company again",
         )
+
+    def test_an_imported_company_can_be_chosen_for_the_contacts_of_no_company(self):
+        """The old cloud knows no VAT numbers, and the company is offered all
+        the same; the people imported into it are not companies."""
+        person = self.wizard.create_res_partner(
+            self._fake_user(510, c_id=44, c_name="Red Ltd")
+        )
+        offered = self.env["res.partner"].search(
+            self.wizard._fields["default_company"].get_comodel_domain(self.wizard)
+        )
+        self.assertEqual(person.parent_id.name, "Red Ltd")
+        self.assertIn(person.parent_id, offered)
+        self.assertNotIn(person, offered)
 
     def test_a_second_run_does_not_give_an_employee_the_same_access_group_twice(self):
         group = self._imported_access_group(52, "Gate access")

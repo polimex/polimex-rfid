@@ -1,11 +1,14 @@
-from markupsafe import Markup
-from pytz import timezone, UTC
+from datetime import UTC
+from zoneinfo import ZoneInfo
 
-from odoo import fields, models, api, _, SUPERUSER_ID
-from odoo.addons.hr_rfid.models.hr_rfid_event_user import action_selection as user_action_selection, HrRfidUserEvent
-from odoo.addons.hr_rfid.models.hr_rfid_event_system import action_selection as system_action_selection, \
-    HrRfidSystemEvent
+from markupsafe import Markup
+
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
+
+from .hr_rfid_event_system import HrRfidSystemEvent
+from .hr_rfid_event_system import action_selection as system_action_selection
+from .hr_rfid_event_user import action_selection as user_action_selection
 
 
 class RFIDNotification(models.Model):
@@ -80,7 +83,6 @@ class RFIDNotification(models.Model):
              "• For Email: Recipients must have an email address",
         default=lambda self: self.env.context.get('default_contact_id', None),
         check_company=True,
-        domain=[('is_company', '=', False)],
     )
 
     def get_notification_type_text(self):
@@ -136,7 +138,7 @@ class RFIDNotification(models.Model):
         datetime_in_partner_tz_naive = event_time
         if event_time:
             user_tz = partner_id.tz or 'UTC'
-            local_tz = timezone(user_tz)
+            local_tz = ZoneInfo(user_tz)
             datetime_utc = event_time.replace(tzinfo=UTC)
             datetime_in_partner_tz = datetime_utc.astimezone(local_tz)
 

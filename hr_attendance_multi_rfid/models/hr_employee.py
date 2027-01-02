@@ -2,14 +2,16 @@ import logging
 from collections import defaultdict, namedtuple
 from datetime import date, datetime, time, timedelta
 from itertools import chain
-
-from pytz import timezone, utc
+from zoneinfo import ZoneInfo
 
 from odoo import _, api, exceptions, fields, models
 from odoo.tools import format_date
+from odoo.tools.date_utils import to_timezone
 
 from .hr_attendance import (
     A_SCHEDULE_REACHES_MIDNIGHT_WITHIN,
+    LONGEST_BREAK,
+    LONGEST_BREAK_OF_A_NIGHT,
     reaches_midnight,
     stay_outlasts,
     work_goes_on_since,
@@ -181,21 +183,21 @@ class HrEmployee(models.Model):
         start, end = self._local_days_bounds(
             fields.Date.to_date(from_date) or today,
             fields.Date.to_date(to_date) or today)
-        return (start.astimezone(utc).replace(tzinfo=None),
-                end.astimezone(utc).replace(tzinfo=None))
+        as_stored = to_timezone(None)
+        return as_stored(start), as_stored(end)
 
     def _local_days_bounds(self, from_date, to_date):
         """The same days, as moments in this person's own zone.
 
         What core's calendar methods take: they read the day off the bounds'
-        own date (hr_employee.py:1791, _get_expected_attendances), so a bound
+        own date (hr_employee.py, _get_expected_attendances), so a bound
         in UTC would hand them the day before. Each end is localized on its
         own (see _local_days_window).
         """
         self.ensure_one()
-        tz = timezone(self._local_tz())
-        return (tz.localize(datetime.combine(from_date, time.min)),
-                tz.localize(datetime.combine(to_date + timedelta(days=1), time.min)))
+        tz = ZoneInfo(self._local_tz())
+        return (datetime.combine(from_date, time.min, tz),
+                datetime.combine(to_date + timedelta(days=1), time.min, tz))
 
     def _day_of_a_stay(self, check_in):
         """The day whose schedule a stay is judged by, and whose work it is.
@@ -217,13 +219,12 @@ class HrEmployee(models.Model):
         self.ensure_one()
         return self._local_day(check_in)
 
-    def _schedule_rows(self, calendar, begins, ends, lunch=False):
+    def _schedule_rows(self, calendar, begins, ends):
         """The rows of a schedule in a stretch of this person's time.
 
         As the schedule stands: no holiday and no leave taken out.
 
         :param begins: zone-aware, as _local_days_bounds gives it; `ends` too
-        :param lunch: the breaks the schedule declares instead of the work
         :return: [(start, stop, records)] - core's intervals, in order
         """
         self.ensure_one()
@@ -231,11 +232,56 @@ class HrEmployee(models.Model):
             calendar._attendance_intervals_batch(
                 begins,
                 ends,
-                resources=self.resource_id,
-                tz=timezone(self._local_tz()),
-                lunch=lunch,
+                resources_per_tz={ZoneInfo(self._local_tz()): self.resource_id},
             )[self.resource_id.id]
         )
+
+    def _schedule_breaks(self, calendar, begins, ends, longest=LONGEST_BREAK):
+        """The breaks of a schedule in a stretch of this person's time.
+
+        The time between two rows of its work, also over midnight. None on a
+        schedule without hours of the clock.
+
+        :param begins: zone-aware, as _local_days_bounds gives it; `ends` too
+        :param longest: what is longer than this is no break
+        :return: [(start, stop)], in order
+        """
+        self.ensure_one()
+        if not calendar or calendar._is_flexible() or calendar._is_duration_based():
+            return []
+        # With the rows around it: a break may begin or end outside.
+        rows = self._schedule_rows(calendar, begins - longest, ends + longest)
+        between = []
+        reached = None
+        for start, stop, _records in rows:
+            if reached and A_SCHEDULE_REACHES_MIDNIGHT_WITHIN < start - reached <= longest:
+                between.append((max(reached, begins), min(start, ends)))
+            reached = max(reached or stop, stop)
+        return [(start, stop) for start, stop in between if start < stop]
+
+    def _break_hours_between(self, check_in, check_out):
+        """How much of the breaks of this person's schedule lies in a stay.
+
+        Each day by the schedule in force on it.
+
+        :param check_in: naive UTC datetime; `check_out` too
+        :return: hours
+        """
+        self.ensure_one()
+        # sudo: whoever badges in, or an officer entering a stay, may have no
+        # access to the schedule or the contract; only hours leave this method.
+        person = self.sudo()
+        as_stored = to_timezone(None)
+        hours = 0.0
+        day, last_day = person._local_day(check_in), person._local_day(check_out)
+        while day <= last_day:
+            breaks = person._schedule_breaks(
+                person._calendar_in_force(day), *person._local_days_bounds(day, day))
+            for start, stop in breaks:
+                begins, ends = max(as_stored(start), check_in), min(as_stored(stop), check_out)
+                hours += max((ends - begins).total_seconds(), 0.0) / 3600.0
+            day += timedelta(days=1)
+        return hours
 
     def _calendar_in_force(self, day):
         """The working schedule this person is on that day, as core chooses it.
@@ -270,14 +316,16 @@ class HrEmployee(models.Model):
         self.ensure_one()
         evening = day - timedelta(days=1)
         calendar = calendar or self._calendar_in_force(evening)
-        if not calendar or calendar.flexible_hours or not calendar._works_until_midnight():
+        if not calendar or calendar._is_flexible() or not calendar._works_until_midnight():
             return None
         evening_begins, next_midnight = self._local_days_bounds(evening, day)
         midnight = self._local_days_bounds(day, day)[0]
-        work, breaks = (
-            self._schedule_rows(calendar, evening_begins, next_midnight, lunch=lunch)
-            for lunch in (False, True)
-        )
+        work = self._schedule_rows(calendar, evening_begins, next_midnight)
+        # Cut at midnight: each half belongs to the side it is asked about on.
+        breaks = [
+            part for bounds in ((evening_begins, midnight), (midnight, next_midnight))
+            for part in self._schedule_breaks(calendar, *bounds, longest=LONGEST_BREAK_OF_A_NIGHT)
+        ]
         begins = work_goes_on_since(
             [row for row in work if row[0] < midnight], midnight,
             [row for row in breaks if row[0] < midnight])
@@ -305,19 +353,19 @@ class HrEmployee(models.Model):
 
         Core's average (hours_per_day) - except where a shift runs through
         midnight. Core divides the hours by the pages of the calendar that
-        hold any (resource_calendar.py, _get_hours_per_day), and five nights
+        hold any (resource_calendar.py, _compute_hours_per_day), and five nights
         stand on six pages: 6.67 hours for a night of eight. There the hours
         are divided by the days on which work begins.
         """
         self.ensure_one()
         average = calendar.hours_per_day or 0.0
-        if not calendar or calendar.flexible_hours or not calendar._works_until_midnight():
+        if not calendar or calendar._is_flexible() or not calendar._works_until_midnight():
             return average
         monday = self._local_day(fields.Datetime.now())
         monday -= timedelta(days=monday.weekday())
         hours = begins = 0
         over_midnight = False
-        # Two weeks, for the calendars that alternate them.
+        # Two weeks, for the schedules that alternate them.
         for day in (monday + timedelta(days=n) for n in range(14)):
             day_begins, day_ends = self._local_days_bounds(day, day)
             rows = self._schedule_rows(calendar, day_begins, day_ends)
@@ -342,8 +390,9 @@ class HrEmployee(models.Model):
         calendar = self._calendar_in_force(shift.begins.date())
         # The leaves core takes off a working day (_get_expected_attendances).
         left = calendar._work_intervals_batch(
-            shift.begins, shift.ends, resources=self.resource_id, tz=timezone(self._local_tz()),
-            domain=[('company_id', 'in', [False, self.company_id.id]), ('time_type', '=', 'leave')],
+            shift.begins, shift.ends,
+            resources_per_tz={ZoneInfo(self._local_tz()): self.resource_id},
+            domain=[('company_id', 'in', [False, self.company_id.id]), ('count_as', '=', 'absence')],
         )[self.resource_id.id]
         return max(
             (stop for start, stop, _meta in left if stop - start > A_SCHEDULE_REACHES_MIDNIGHT_WITHIN),
@@ -356,7 +405,9 @@ class HrEmployee(models.Model):
         inside it and nothing outside it - never what somebody typed in. A
         record entered by hand (manual, kiosk, systray, or anything else)
         cannot be worked out again from the door events, so deleting it would
-        lose it for good; it is never asked for.
+        lose it for good; it is never asked for. Nor is one somebody refused,
+        which would come back approved; and a part core's time rules cut from
+        a stay goes where its stay goes (hr.attendance._parts_of_the_stay).
         """
         self.ensure_one()
         return [
@@ -364,6 +415,8 @@ class HrEmployee(models.Model):
             ('check_in', '<', period_end),
             ('employee_id', '=', self.id),
             ('in_mode', '=', 'rfid'),
+            ('state', '!=', 'refused'),
+            ('source_attendance_id', '=', False),
         ]
 
     @api.model
@@ -621,20 +674,19 @@ class HrEmployee(models.Model):
 
         # Remove the attendance this system made for the period, and only
         # that - what a person typed in by hand is theirs, not ours to replay.
-        self.env['hr.attendance'].search(
-            self._recalc_clear_domain(period_start, period_end)).unlink()
+        made_here = self.env['hr.attendance'].search(
+            self._recalc_clear_domain(period_start, period_end))
+        (made_here | made_here._parts_of_the_stays()).unlink()
 
-        # What survived the clearing is a person's word - records typed in or
-        # taken over by an operator. The replay treats each as settled ground:
-        # door events falling under one are consumed (the person's record
-        # already accounts for them), and no machine record may overlap one.
-        # Without this, the operator's 9:00-17:30 next to that day's door
-        # events replayed into a SECOND overlapping record: the day counted
-        # twice, and the overlap crashes core's overtime engine besides
-        # (hr_attendance_overtime_rule.py, singleton per day). An OPEN
-        # preserved record (no check-out yet) owns everything from its
-        # check-in on: the human's standing statement wins until they close
-        # or remove it and rebuild again.
+        # What survived the clearing is a person's word - records typed in,
+        # taken over or refused by an operator. The replay treats each as
+        # settled ground: door events falling under one are consumed (the
+        # person's record already accounts for them), and no machine record may
+        # overlap one. Without this, the operator's 9:00-17:30 next to that
+        # day's door events replayed into a SECOND overlapping record: the day
+        # counted twice. An OPEN preserved record (no check-out yet) owns
+        # everything from its check-in on: the human's standing statement wins
+        # until they close or remove it and rebuild again.
         preserved = self.env['hr.attendance'].search([
             ('check_in', '>=', period_start),
             ('check_in', '<', period_end),
@@ -642,35 +694,35 @@ class HrEmployee(models.Model):
             # Core's mark of a missed day is not a person's word - and treating
             # it as one would hand it the whole night: a 22:00-06:00 shift
             # straddles that midnight second and would never be replayed again.
-            *self.env['hr.attendance']._of_a_person_domain(),
+            ('in_mode', '!=', 'technical'),
         ])
+        # But for the parts core's time rules cut from a stay that began before
+        # the period: they are that stay's.
+        parts_carried = preserved.filtered(lambda a: a.in_mode == 'rfid' and a.state != 'refused')
+        preserved -= parts_carried
         # A stay that began BEFORE the period and reaches into it. The clearing
         # above leaves it alone, because it began before the period, so the
         # passages inside the period that it already accounts for must not be
         # replayed a second time. They were: the entry inside it and its own
-        # exit became a stay of their own over the first one, the day held
-        # two overlapping records, and core's overtime engine fell over on
-        # them ("Expected singleton", hr_attendance_overtime_rule.py) - the
-        # person came out "Not rebuilt". Measured on a customer copy with the
+        # exit became a stay of their own over the first one and the day held
+        # two overlapping records. Measured on a customer copy with the
         # rebuild starting on the 2nd of a month: 88 stays crossed the start,
-        # 2 people failed that way, and the exits of the others were written
-        # off as "Nothing open to close".
+        # and the exits of most were written off as "Nothing open to close".
         carried = self.env['hr.attendance'].search([
             ('employee_id', '=', employee_id.id),
             ('check_in', '<', period_start),
             '|', ('check_out', '=', False), ('check_out', '>=', period_start),
-            *self.env['hr.attendance']._of_a_person_domain(),
+            ('in_mode', '!=', 'technical'),
         ], order='check_in')
         # A person's record from before the period is their word exactly like
         # one inside it, and is treated the same way below.
-        carried_by_hand = carried.filtered(lambda a: a.in_mode != 'rfid')
-        carried_ours = carried - carried_by_hand
-        carried_spans = [(a.check_in, a.check_out) for a in carried_ours if a.check_out]
+        carried_by_hand = carried.filtered(lambda a: a.in_mode != 'rfid' or a.state == 'refused')
+        carried_ours = ((carried - carried_by_hand) | parts_carried)._whole_stays()
+        carried_spans = [(a.check_in, a._left_at()) for a in carried_ours if a.check_out]
         # One of ours still open when the period starts is the stay the
         # person is in: the replay carries on from it, as the live machinery
         # would at their next passage, instead of leaving it open under every
-        # stay that follows (the automatic check-out then failed on that day
-        # with the same overtime error). Only the latest can be carried on -
+        # stay that follows. Only the latest can be carried on -
         # the live machinery also settles the last open stay
         # (_last_open_checkin).
         ongoing = carried_ours.filtered(lambda a: not a.check_out)[-1:]
@@ -848,9 +900,11 @@ class HrEmployee(models.Model):
                 elif previous_attendance_id:
                     # Out-of-order check-out - update previous attendance if allowed
                     in_zone = zone_of(e)
-                    if in_zone.overwrite_check_out and previous_attendance_id.check_out and (
-                            e.event_time - previous_attendance_id.check_out) < timedelta(hours=8):
-                        previous_attendance_id.with_context(no_validity_check=True, rfid_machinery_write=True).check_out = e.event_time
+                    left_at = previous_attendance_id._left_at()
+                    if in_zone.overwrite_check_out and left_at and (e.event_time - left_at) < timedelta(hours=8):
+                        previous_attendance_id.with_context(
+                            no_validity_check=True, rfid_machinery_write=True,
+                        )._as_one_record().check_out = e.event_time
                         e._mark_attendance('out')
                     elif beyond:
                         break

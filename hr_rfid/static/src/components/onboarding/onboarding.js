@@ -1,6 +1,15 @@
 /** @odoo-module **/
 
-import { Component, markup, onWillStart, onWillUpdateProps, useState } from "@odoo/owl";
+import {
+    Component,
+    markup,
+    onWillStart,
+    signal,
+    t,
+    useListener,
+    useOnChange,
+    useProps,
+} from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
@@ -24,26 +33,33 @@ import { useActionLinks } from "@web/views/view_hook";
  */
 export class OnboardingBanner extends Component {
     static template = "hr_rfid.OnboardingBanner";
-    static props = {
-        routeName: String,
-    };
+    props = useProps({
+        routeName: t.string(),
+    });
+    html = signal(false);
+    lastRequest = 0;
 
     setup() {
         this.orm = useService("orm");
         this.dialog = useService("dialog");
-        this.state = useState({ html: false });
-        this.lastRequest = 0;
-        this.handleActionLinks = useActionLinks({
-            resModel: "onboarding.onboarding",
-            // Re-fetch after a step action closes so completion (and the
-            // "just done" confetti / final close) is reflected immediately.
-            reload: () => this.load(),
-        });
+        // Re-fetch after a step action closes so completion (and the
+        // "just done" confetti / final close) is reflected immediately.
+        this.handleActionLinks = useActionLinks("onboarding.onboarding", () =>
+            this.load(),
+        );
         onWillStart(() => this.load());
         // Not awaited: the records under the banner must not wait for it.
-        onWillUpdateProps(() => {
-            this.load();
-        });
+        useOnChange(
+            () => [this.props.routeName],
+            () => {
+                this.load();
+            },
+            { initialRun: false },
+        );
+        // A search reads the records again, and the steps with them.
+        if (this.env.searchModel) {
+            useListener(this.env.searchModel, "update", () => this.load());
+        }
     }
 
     /** Only the answer to the last request is shown. */
@@ -60,7 +76,7 @@ export class OnboardingBanner extends Component {
         // The HTML comes from a trusted core QWeb template rendered with our
         // own onboarding records (titles/descriptions are escaped server-side
         // by t-out), so wrapping it as markup is safe.
-        this.state.html = html ? markup(html) : false;
+        this.html.set(html ? markup(html) : false);
     }
 
     onPanelClick(ev) {
@@ -93,7 +109,7 @@ export class OnboardingBanner extends Component {
                 );
                 // Steps still on their way were read before they were hidden.
                 this.lastRequest++;
-                this.state.html = false;
+                this.html.set(false);
             },
             cancel: () => {},
         });

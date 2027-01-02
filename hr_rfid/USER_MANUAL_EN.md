@@ -2,7 +2,7 @@
 
 ## Table of Contents
 
-1. [Introduction to Odoo 18](#introduction-to-odoo-18)
+1. [Introduction to Odoo 20](#introduction-to-odoo-20)
 2. [About Polimex Holding Ltd](#about-polimex-holding-ltd)
 3. [RFID System Overview](#rfid-system-overview)
 4. [Interface Organization](#interface-organization)
@@ -15,9 +15,9 @@
 
 ---
 
-## Introduction to Odoo 18
+## Introduction to Odoo 20
 
-Odoo 18 is a modern open-source ERP (Enterprise Resource Planning) system that provides a comprehensive solution for managing business processes. The system integrates modules for accounting, human resources management, sales, warehouse management, manufacturing, and many others into a single platform.
+Odoo 20 is a modern open-source ERP (Enterprise Resource Planning) system that provides a comprehensive solution for managing business processes. The system integrates modules for accounting, human resources management, sales, warehouse management, manufacturing, and many others into a single platform.
 
 Odoo is characterized by:
 - Modular architecture - install only the modules you need
@@ -27,7 +27,7 @@ Odoo is characterized by:
 
 ## About Polimex Holding Ltd
 
-Polimex Holding Ltd is a leading Bulgarian company specializing in the development of innovative solutions for physical access control and security systems integration. The company is an official Odoo partner for Bulgaria and has Odoo certified functional experts. Polimex is the first company in the Balkans with three Odoo 18 functional experts.
+Polimex Holding Ltd is a leading Bulgarian company specializing in the development of innovative solutions for physical access control and security systems integration. The company is an official Odoo partner for Bulgaria and has Odoo certified functional experts. Polimex is the first company in the Balkans with three Odoo 20 functional experts.
 
 With over 20 years of experience in the field, the company is a proven leader in providing comprehensive solutions for:
 

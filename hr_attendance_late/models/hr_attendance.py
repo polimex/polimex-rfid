@@ -1,7 +1,5 @@
 from collections import defaultdict
-from datetime import timedelta
-
-from pytz import UTC
+from datetime import UTC, timedelta
 
 from odoo import api, models
 
@@ -15,23 +13,30 @@ class HrAttendance(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         res = super().create(vals_list)
+        if self.env.context.get('skip_time_rules'):
+            # Core's time rules cut a stay in two: it is as long as it was.
+            return res
         employee_dates = self._get_employee_dates_for_recalc(res)
         self._measure_after_a_change(employee_dates)
         return res
 
     def write(self, vals):
+        # A refused attendance is none (_of_a_person_domain).
+        refusal = 'state' in vals and (vals['state'] == 'refused' or 'refused' in self.mapped('state'))
+        moved = (any(field in vals for field in ['employee_id', 'check_in', 'check_out'])
+                 and not self.env.context.get('skip_time_rules'))
+        if not refusal and not moved:
+            return super().write(vals)
         employee_dates_before = self._get_employee_dates_for_recalc(self)
-        result = super(HrAttendance, self).write(vals)
-
-        if any(field in vals for field in ['employee_id', 'check_in', 'check_out']):
-            employee_dates_after = self._get_employee_dates_for_recalc(self)
-            for emp, dates in employee_dates_after.items():
-                employee_dates_before[emp] |= dates
-            self._measure_after_a_change(employee_dates_before)
-
+        result = super().write(vals)
+        for emp, dates in self._get_employee_dates_for_recalc(self).items():
+            employee_dates_before[emp] |= dates
+        self._measure_after_a_change(employee_dates_before)
         return result
 
     def unlink(self):
+        if self.env.context.get('skip_time_rules'):
+            return super().unlink()
         employee_dates = self._get_employee_dates_for_recalc(self)
         result = super().unlink()
         self._measure_after_a_change(employee_dates)
@@ -59,11 +64,13 @@ class HrAttendance(models.Model):
 
         The days are the ones the daily figures are filed under
         (hr.employee._working_day_of) - not the UTC dates of the two moments.
+        A part core's time rules cut off a stay is of the day of the stay.
         """
         employee_dates = defaultdict(set)
-        for attendance in attendances:
-            employee = attendance.employee_id
-            if not attendance._of_a_person():
+        for part in attendances:
+            attendance, left = part._whole_stay(), part._left_at()
+            employee = part.employee_id
+            if attendance.in_mode == 'technical':
                 # Core's mark of a day nobody came, put at its midnight: it is
                 # about that day, not about the shift that ends in it.
                 employee_dates[employee].add(employee._local_day(attendance.check_in))
@@ -84,8 +91,8 @@ class HrAttendance(models.Model):
                     # How long they stayed says whether the next stay before
                     # its end is still of this night.
                     employee_dates[employee].add(day + timedelta(days=1))
-            if attendance.check_out:
-                employee_dates[employee].add(employee._working_day_of(attendance.check_out, leaving=True))
+            if left:
+                employee_dates[employee].add(employee._working_day_of(left, leaving=True))
         return employee_dates
 
     @api.model
@@ -99,7 +106,7 @@ class HrAttendance(models.Model):
         :return: set of dates; empty when no such entry follows
         """
         employee = attendance.employee_id
-        day = employee._local_day(attendance.check_out or attendance.check_in)
+        day = employee._local_day(attendance._left_at() or attendance.check_in)
         shifts = employee._shift_before_the_one_from_midnight(day)
         if not shifts:
             return set()
@@ -132,6 +139,23 @@ class HrAttendance(models.Model):
             return until, False
         settled = self._settled_check_out()
         return settled and min(until, settled), True
+
+    def _there_until(self, until):
+        """When the person was there in this stay: once, or with the gaps between
+        the records somebody corrected after core's time rules had cut it.
+
+        :param until: naive UTC datetime the stay counts to (_measured_until)
+        :return: [(begins, ends)] - naive UTC, in order
+        """
+        self.ensure_one()
+        there = []
+        for part in self._parts_of_the_stay():
+            begins, ends = part.check_in, min(part.check_out or until, until)
+            if there and begins <= there[-1][1]:
+                there[-1] = there[-1][0], max(there[-1][1], ends)
+            elif not there or begins < ends:
+                there.append((begins, ends))
+        return there
 
     def _earlier_stays_of_the_day(self, shift, day, since):
         """Only those of the working day this stay is of, the early one included.
@@ -231,6 +255,7 @@ class HrAttendance(models.Model):
         the one before, and so on through a history nobody has settled yet.
         """
         self.ensure_one()
+        self = self._whole_stay()
         employee = self.employee_id
         if not self.env.context.get(JUDGED_BY_THE_CLOCK):
             day = employee._local_day(self.check_in)
@@ -296,7 +321,7 @@ class HrAttendance(models.Model):
         """
         self.ensure_one()
         company = self.employee_id.company_id
-        if not company.auto_check_out or not self._is_of_shifts():
+        if not company._closes_by_tolerance() or not self._is_of_shifts():
             return super()._is_left_behind_by(moment)
         employee = self.employee_id
         until = employee._there_at_the_latest(self.check_in)

@@ -36,8 +36,11 @@ class TestACardLostDuringTheLeave(HttpCase):
         cls.leave = cls.env["hr.leave"].create(
             {
                 "employee_id": employee.id,
-                "holiday_status_id": cls.env["hr.leave.type"]
-                .search([("requires_allocation", "=", False)], limit=1)
+                "work_entry_type_id": cls.env["hr.work.entry.type"]
+                .search(
+                    [("requires_allocation", "=", False), ("count_as", "=", "absence")],
+                    limit=1,
+                )
                 .id,
                 "request_date_from": today - timedelta(days=7),
                 "request_date_to": today + timedelta(days=7),

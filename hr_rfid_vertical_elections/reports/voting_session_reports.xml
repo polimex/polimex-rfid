@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
 
         <!-- Main template -->
         <template id="report_voting">
@@ -15,7 +14,7 @@
         <template id="report_voting_session">
             <!-- Re-browse of the record with the partner lang -->
             <t t-set="doc" t-value="doc.with_context(lang=doc.create_uid.lang)"/>
-            <t t-call="web.external_layout">
+            <t t-call="web.external_layout" company="doc.company_id.sudo()">
                 <div class="page">
                     <!--                <div class="oe_structure"/>-->
                     <!--                <div class="row"/>-->
@@ -82,7 +81,7 @@
                                 <tr t-foreach="doc.vote_ids" t-as="vote">
                                     <t t-set="index" t-value="index + 1"/>
                                     <td>
-                                        <t t-esc="index"/>
+                                        <t t-out="index"/>
                                     </td>
                                     <td>
                                         <span t-field="vote.voter_id"/>
@@ -112,12 +111,10 @@
             <field name="model">voting.session</field>
             <field name="report_type">qweb-pdf</field>
             <field name="report_name">hr_rfid_vertical_elections.report_voting</field>
-            <field name="report_file">hr_rfid_vertical_elections.report_voting</field>
             <field name="print_report_name">('Vote Protocol - %s' % (object.name))</field>
             <field name="binding_model_id" ref="model_voting_session"/>
             <field name="binding_type">report</field>
         </record>
 
 
-    </data>
 </odoo>

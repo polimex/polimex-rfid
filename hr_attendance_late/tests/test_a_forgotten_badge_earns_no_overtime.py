@@ -20,6 +20,8 @@ from datetime import datetime, time, timedelta
 from odoo import fields
 from odoo.tests import tagged
 
+from odoo.addons.hr_attendance_multi_rfid.tests.common import set_core_extra_hours_aside
+
 from .common import TestAttendanceLateCommon
 
 LATE_BY = 67 / 60
@@ -42,6 +44,7 @@ class TestAForgottenBadgeEarnsNoOvertime(TestAttendanceLateCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        set_core_extra_hours_aside(cls.env)
         # The schedule is read on the person's own clock; the tests say which.
         cls.employee.tz = "UTC"
         cls.monday = fields.Date.from_string("2026-11-09")
@@ -235,18 +238,15 @@ class TestAForgottenBadgeEarnsNoOvertime(TestAttendanceLateCommon):
             {
                 "name": "Nights 22-06",
                 "company_id": self.company.id,
-                "tz": "UTC",
                 "hours_per_day": 8.0,
                 "attendance_ids": [
                     (
                         0,
                         0,
                         {
-                            "name": "%s %s" % (day, period),
                             "dayofweek": day,
                             "hour_from": start,
                             "hour_to": stop,
-                            "day_period": period,
                         },
                     )
                     for day in "0123456"

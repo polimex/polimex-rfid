@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_hr_rfid_odoo_import_wiz,access_hr_rfid_odoo_import_wiz,hr.rfid.odoo.import.wiz,base.group_system,crud,
+access_hr_rfid_odoo_import_company_line,access_hr_rfid_odoo_import_company_line,hr.rfid.odoo.import.company.line,base.group_system,crud,
+access_hr_rfid_odoo_import_conflict,access_hr_rfid_odoo_import_conflict,hr.rfid.odoo.import.conflict,base.group_system,crud,
+access_hr_rfid_odoo_import_log,access_hr_rfid_odoo_import_log,hr.rfid.odoo.import.log,base.group_system,crud,
+access_hr_rfid_odoo_import_run,access_hr_rfid_odoo_import_run,hr.rfid.odoo.import.run,base.group_system,crud,

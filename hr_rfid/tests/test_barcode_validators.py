@@ -2,10 +2,9 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 """Which validator decides about a scanned code, and what it is told to ask."""
 
-from datetime import datetime, time, timedelta
+from datetime import UTC, datetime, time, timedelta
 from unittest.mock import patch
-
-import pytz
+from zoneinfo import ZoneInfo
 
 from odoo import fields
 from odoo.tests.common import tagged
@@ -119,10 +118,10 @@ class TestTheWorkingTimeOfTheDoor(BarcodeCase):
         # Two days ahead at least, so the card and its access have started.
         ahead = (fields.Datetime.now() + timedelta(days=2)).date()
         monday = ahead + timedelta(days=(self.MONDAY - ahead.weekday()) % 7)
+        sofia = ZoneInfo("Europe/Sofia")
         moment = (
-            pytz.timezone("Europe/Sofia")
-            .localize(datetime.combine(monday, time(hour, minute)))
-            .astimezone(pytz.utc)
+            datetime.combine(monday, time(hour, minute), tzinfo=sofia)
+            .astimezone(UTC)
             .replace(tzinfo=None)
         )
         ago = int((fields.Datetime.now() - moment).total_seconds())

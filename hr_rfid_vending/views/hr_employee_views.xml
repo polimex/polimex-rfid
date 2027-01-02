@@ -74,19 +74,19 @@
             <field name="arch" type="xml">
                 <xpath expr="//div[@name='button_box']" position="inside">
                     <button name="%(hr_employee_vending_balance_change_action)d" id="hr_employee_vending_balance_btn"
-                            type="action" class="oe_stat_button" icon="fa-money" string="Add/Subtract"
+                            type="action" class="oe_stat_button" icon="payments" string="Add/Subtract"
                             context="{'setting_balance':1}" groups="hr_rfid_vending.group_operator"
                             help="Add or remove balance to person's account"/>
                     <button name="%(hr_employee_vending_balance_set_action)d" id="hr_employee_vending_balance_fixed_btn"
-                            type="action" class="oe_stat_button" icon="fa-money" string="Set balance"
+                            type="action" class="oe_stat_button" icon="payments" string="Set balance"
                             context="{'setting_balance':2}" groups="hr_rfid_vending.group_operator"
                             help="Set person's balance"/>
                     <button name="%(hr_employee_vending_recharge_balance_set_action)d" id="hr_employee_vending_own_balance_btn"
-                            type="action" class="oe_stat_button" icon="fa-money" string="Set private"
+                            type="action" class="oe_stat_button" icon="payments" string="Set private"
                             groups="hr_rfid_vending.group_operator"
                             help="Set person's private balance"/>
                     <button name="employee_vending_balance_history_action" id="hr_employee_vending_balance_history_btn"
-                            type="object" class="oe_stat_button" icon="fa-list" string="Balance History"
+                            type="object" class="oe_stat_button" icon="format_list_bulleted" string="Balance History"
                             groups="hr_rfid_vending.group_customer"
                             help="Show employee history balance"/>
                 </xpath>
@@ -120,7 +120,7 @@
                                        invisible="not hr_rfid_vending_auto_refill or hr_rfid_vending_refill_type=='fixed'"/>
                             </group>
                             <p class="text-muted" colspan="2" invisible="not hr_rfid_vending_auto_refill">
-                                <i class="fa fa-lightbulb-o" role="img"/>
+                                <i class="oi" data-icon="lightbulb" role="img"/>
                                 Tip: Fixed type sets the balance to the amount every cron run (good for a fixed daily allowance). Top-up type adds the amount until Max balance is reached (good for an "up to N" credit).
                             </p>
                             <group string="Current state">

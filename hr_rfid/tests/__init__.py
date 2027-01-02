@@ -106,6 +106,7 @@ from . import test_the_check_of_every_minute
 from . import test_events_kept_for_ever
 from . import test_screens_say_what_they_mean
 from . import test_lists_open_from_hardware_tour
+from . import test_a_database_of_19_opens_in_20
 from . import test_a_department_gives_its_group
 from . import test_a_refusal_is_a_refusal
 from . import test_a_module_is_replaced_tour
@@ -113,6 +114,7 @@ from . import test_what_a_controller_means_by_it
 from . import test_the_demo_controllers_hold_whole_tables
 from . import test_the_cards_in_the_controller_are_counted
 from . import test_a_100_2_module_is_handled_like_a_100_1
+from . import test_a_longer_value_is_cut
 from . import test_a_module_is_asked_with_its_password
 from . import test_a_module_refuses_a_new_address
 from . import test_a_module_without_a_number
@@ -124,3 +126,5 @@ from . import test_a_refused_module_is_seen
 from . import test_what_the_fire_panel_reports
 from . import test_a_screen_next_to_a_door
 from . import test_the_simulator_speaks_as_a_module
+from . import test_hoot
+from . import test_who_may_hold_a_card

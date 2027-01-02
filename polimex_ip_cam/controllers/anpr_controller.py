@@ -1,8 +1,8 @@
 import logging
 import base64
-from datetime import datetime
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
-import pytz
 from lxml import etree
 
 from odoo import fields
@@ -42,8 +42,8 @@ class IpcamController(Controller):
         return data_dict
 
     def _source_ip_verification_on(self):
-        return request.env['ir.config_parameter'].sudo().get_param(
-            'polimex_ip_cam.anpr_verify_source_ip', '1') in ('1', 'true', 'True')
+        return (request.env['ir.config_parameter'].sudo().get_str(
+            'polimex_ip_cam.anpr_verify_source_ip') or '1') in ('1', 'true', 'True')
 
     def _verify_camera_source(self, camera):
         """Authenticate the webhook: the request must originate from the
@@ -202,10 +202,10 @@ class IpcamController(Controller):
                 # fields.Datetime.now() is naive UTC; localise it before any
                 # astimezone() or the local-time math (and the camera time-sync
                 # it drives) is wrong whenever the server OS tz is not UTC.
-                server_time = pytz.utc.localize(fields.Datetime.now())
+                server_time = fields.Datetime.now().replace(tzinfo=timezone.utc)
 
                 if hb_time:
-                    cam_tz = pytz.timezone(camera.tz) if camera.tz else pytz.utc
+                    cam_tz = ZoneInfo(camera.tz) if camera.tz else timezone.utc
                     server_time_local = server_time.astimezone(cam_tz)
 
                     # Hikvision uses the POSIX/inverted timeZone sign: UTC+3
@@ -216,10 +216,10 @@ class IpcamController(Controller):
                     # Normalise the camera time to aware-UTC for the comparison:
                     # a camera may send an offset-aware OR a naive local time.
                     if hb_time.tzinfo is None:
-                        hb_aware = cam_tz.localize(hb_time)
+                        hb_aware = hb_time.replace(tzinfo=cam_tz)
                     else:
                         hb_aware = hb_time
-                    diff = abs((server_time - hb_aware.astimezone(pytz.utc)).total_seconds())
+                    diff = abs((server_time - hb_aware.astimezone(timezone.utc)).total_seconds())
                     _logger.debug("Heartbeat clock diff for camera %s: %.0fs", camera.name, diff)
                     if diff > HEARTBEAT_CLOCK_DRIFT_TOLERANCE:
                         _logger.info(

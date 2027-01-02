@@ -31,14 +31,15 @@ RFID Hourly Cost bridges RFID attendance tracking with hourly cost calculations,
 
 ## 📋 Requirements
 
-- Odoo 18.0+
-- hr_hourly_cost module
+- Odoo 20.0
+- The employee hourly cost of Odoo (Employees, in the core of Odoo 20)
+- mail_tracking: the history of the hourly cost
 - hr_attendance_late module
 - Python 3.8+
 
 ### Dependencies
 ```python
-'depends': ['hr_hourly_cost', 'hr_attendance_late']
+'depends': ['hr_attendance_late', 'mail_tracking']
 'auto_install': True  # Installs automatically when both dependencies are present
 ```
 
@@ -48,7 +49,7 @@ This module auto-installs when both dependencies are installed:
 
 ```bash
 # Install dependencies first
-./odoo-bin -d your_database -i hr_hourly_cost,hr_attendance_late
+./odoo-bin -d your_database -i hr_attendace_rfid_hr_hourly_cost
 
 # Module will auto-install
 ```

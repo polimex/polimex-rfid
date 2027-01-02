@@ -1,18 +1,16 @@
 # Copyright 2022 Polimex Holding Ltd..
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from datetime import timedelta, datetime, time
+import logging
+from datetime import datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from freezegun import freeze_time
 
 from odoo import fields
-from odoo.addons.hr_rfid.tests.controller import RFIDController
 from odoo.exceptions import UserError
 from odoo.tests.common import HttpCase, tagged
-import json
 
-import logging
-
-from odoo.tools.safe_eval import pytz
+from odoo.addons.hr_rfid.tests.controller import RFIDController
 
 _logger = logging.getLogger(__name__)
 
@@ -63,11 +61,11 @@ class RFIDServices(RFIDController, HttpCase):
             self.test_webstack_10_3_id, fields.Datetime.now()
         )
         start = (now - timedelta(hours=1)).hour
-        start_check = pytz.timezone(self.env.user.tz).localize(datetime.combine(now.date(), time(start, 0))).astimezone(
-            pytz.UTC).replace(tzinfo=None)
+        start_check = datetime.combine(now.date(), time(start, 0), ZoneInfo(self.env.user.tz)).astimezone(
+            timezone.utc).replace(tzinfo=None)
         end = (now + timedelta(hours=1)).hour
-        end_check = pytz.timezone(self.env.user.tz).localize(datetime.combine(now.date(), time(end, 0))).astimezone(
-            pytz.UTC).replace(tzinfo=None)
+        end_check = datetime.combine(now.date(), time(end, 0), ZoneInfo(self.env.user.tz)).astimezone(
+            timezone.utc).replace(tzinfo=None)
         service_id = self.env['rfid.service'].create({
             'name': 'Test Half Day',
             'company_id': self.test_company_id,

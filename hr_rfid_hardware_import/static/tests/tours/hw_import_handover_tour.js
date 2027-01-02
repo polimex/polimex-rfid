@@ -41,7 +41,7 @@ registry.category("web_tour.tours").add("hw_import_handover_tour", {
         },
         {
             content: "The module row offers 'Point to this server' with its icon",
-            trigger: ".o_form_view div[name='module_ids'] .o_data_row:contains('4TEST1') button[name='action_point_to_server'] i.fa-location-arrow",
+            trigger: ".o_form_view div[name='module_ids'] .o_data_row:contains('4TEST1') button[name='action_point_to_server'] i[data-icon='near_me']",
             run: "click",
         },
         {
@@ -59,7 +59,7 @@ registry.category("web_tour.tours").add("hw_import_handover_tour", {
         },
         {
             content: "'Enable here' is the step after pointing",
-            trigger: ".o_form_view div[name='module_ids'] .o_data_row:contains('4TEST1') button[name='action_enable_module'] i.fa-power-off",
+            trigger: ".o_form_view div[name='module_ids'] .o_data_row:contains('4TEST1') button[name='action_enable_module'] i[data-icon='power_settings_new']",
         },
     ],
 });

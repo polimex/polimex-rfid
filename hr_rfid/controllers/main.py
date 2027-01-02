@@ -88,7 +88,7 @@ class WebRfidController(http.Controller):
         ``type='http'`` and not ``json2``: the module sends bytes above 0x7F raw
         (a receipt is coded in ISO 8859-5), and ``json2`` reads the body as
         UTF-8 and puts the same sign in the place of every byte that is not
-        (``odoo/http.py``, ``get_json_data``), so the code would be lost. See
+        (``odoo/http/requestlib.py``, ``get_json_data``), so the code would be lost. See
         :meth:`_body_text`.
 
         A module that is not accepted - unknown serial, wrong key, switched
@@ -467,8 +467,7 @@ class WebRfidController(http.Controller):
         """
         webstack = self._module_by_serial(serial)
         if not webstack:
-            if request.env['ir.config_parameter'].sudo().get_param(
-                    'hr_rfid.save_new_webstacks') in ['true', 'True', '1']:
+            if request.env['ir.config_parameter'].sudo().get_bool('hr_rfid.save_new_webstacks'):
                 Webstack = request.env['hr.rfid.webstack']
                 # WS auto-enable (owner 2026-07-14): a 100.1 (serial '4')
                 # supports the real-time channel, so turn it on at discovery -
@@ -482,7 +481,9 @@ class WebRfidController(http.Controller):
                     tz=request.env['res.users'].sudo().browse(2).tz).create({
                         'name': f"Module {serial}",
                         'serial': str(serial),
-                        'key': key,
+                        # The column takes four characters, and says so itself
+                        # by refusing the request.
+                        'key': key and str(key)[:4],
                         'last_ip': _get_remote_ip_address(),
                         'updated_at': fields.Datetime.now(),
                         'available': 'a',
@@ -598,7 +599,7 @@ class WebRfidController(http.Controller):
             # because a controller identifies itself with its own key and not
             # with an Odoo login. Everything below already escalates per call
             # with sudo() and works - but the environment of the REQUEST is
-            # also the one Odoo flushes into at the END of it (http.py:
+            # also the one Odoo flushes into at the END of it (odoo/http:
             # _serve_db -> retrying -> env.cr.flush()). A stored Monetary
             # column then has to ask its currency how to round, that read goes
             # through an access check, and the check needs exactly one user
@@ -654,7 +655,7 @@ class WebRfidController(http.Controller):
                 webstack_id._touch_from_device(_ws_db_update_dict())
             return self._make_response(result)
         except polimex.RUN_AGAIN_ERRORS:
-            # Odoo replays the whole request (odoo/service/model.py, retrying),
+            # Odoo replays the whole request (odoo/http/retrying.py),
             # and only if this reaches it. Answered here, the passage would be
             # committed without what it was meant to change, and the device's
             # second attempt would be dropped as a duplicate.

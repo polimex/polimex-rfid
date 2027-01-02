@@ -36,7 +36,7 @@ class _TheReception(TransactionCase):
             "base.group_partner_manager",
             lang="en_US",
         )
-        cls.room = cls._make_room("Room 101", 40101)
+        cls.room = cls._make_room("Room T-101", 40101)
         cls.other_room = cls._make_room("Room 102", 40102)
 
     @classmethod

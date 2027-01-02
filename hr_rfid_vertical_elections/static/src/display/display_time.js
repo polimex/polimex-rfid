@@ -2,14 +2,15 @@
 
 import { useInterval } from "@hr_rfid_vertical_elections/display/useInterval";
 
-import { Component, useState, xml } from "@odoo/owl";
+import { Component, signal, xml } from "@odoo/owl";
 
 export class DisplayTime extends Component {
-    static template = xml`<div class="d-flex flex-column justify-content-center"><span class="display-6" t-out="state.currentTime.toFormat('T')"/><span class="smaller" t-out="state.currentTime.toFormat('DDDD')"/></div>`;
+    static template = xml`<div class="d-flex flex-column justify-content-center"><span class="display-6" t-out="this.currentTime().toFormat('T')"/><span class="smaller" t-out="this.currentTime().toFormat('DDDD')"/></div>`;
+
+    currentTime = signal(luxon.DateTime.now());
 
     setup() {
-        this.state = useState({ currentTime: luxon.DateTime.now() });
         // Update the current time every second
-        useInterval(() => (this.state.currentTime = luxon.DateTime.now()), 1000);
+        useInterval(() => this.currentTime.set(luxon.DateTime.now()), 1000);
     }
 }

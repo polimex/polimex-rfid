@@ -461,10 +461,10 @@ msgstr "+ alarma"
 #. module: hr_rfid_hardware_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_hardware_import.hw_import_names_wiz_form
 msgid ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                        Tip: uploading a file again starts the names step over; splits made by hand are lost."
 msgstr ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                        Consejo: al volver a cargar un archivo, el paso de los nombres empieza de nuevo; las separaciones hechas a mano se pierden."
 
 #. module: hr_rfid_hardware_import
@@ -2265,6 +2265,7 @@ msgstr "Si está marcado, hay mensajes nuevos que requieren su atención."
 
 #. module: hr_rfid_hardware_import
 #: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_run__message_has_error
+#: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_run__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Si está marcado, algunos mensajes tienen un error de entrega."
 
@@ -3894,6 +3895,11 @@ msgid "Run"
 msgstr "Ejecutar"
 
 #. module: hr_rfid_hardware_import
+#: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_run__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Error de envío del SMS"
+
+#. module: hr_rfid_hardware_import
 #: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_person__ts_conflict
 msgid "Same door, different schedules"
 msgstr "Misma puerta, horarios diferentes"
@@ -5433,16 +5439,6 @@ msgid "Warning"
 msgstr "Advertencia"
 
 #. module: hr_rfid_hardware_import
-#: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_run__website_message_ids
-msgid "Website Messages"
-msgstr "Mensajes del sitio web"
-
-#. module: hr_rfid_hardware_import
-#: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_run__website_message_ids
-msgid "Website communication history"
-msgstr "Historial de comunicación del sitio web"
-
-#. module: hr_rfid_hardware_import
 #: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_ts__week_fingerprint
 msgid "Weekly grid fingerprint"
 msgstr "Huella de la cuadrícula semanal"
@@ -5893,12 +5889,12 @@ msgstr "la respuesta estaba vacía"
 msgid "time schedules"
 msgstr "horarios de acceso"
 
-#. module: base
+#. module: hr_rfid_hardware_import
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_hardware_import
 msgid "RFID Hardware Import"
 msgstr "Importación de hardware RFID"
 
-#. module: base
+#. module: hr_rfid_hardware_import
 #: model:ir.module.module,summary:base.module_hr_rfid_hardware_import
 msgid ""
 "Survey a running access control system without changing it and import it"

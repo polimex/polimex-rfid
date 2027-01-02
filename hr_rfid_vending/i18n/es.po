@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-03-06 13:24+0000\n"
-"PO-Revision-Date: 2026-12-31 20:30\n"
+"PO-Revision-Date: 2027-01-02 00:49\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -38,10 +38,10 @@ msgstr ""
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                                Tip: Fixed type sets the balance to the amount every cron run (good for a fixed daily allowance). Top-up type adds the amount until Max balance is reached (good for an \"up to N\" credit)."
 msgstr ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                                Consejo: el tipo Fijo establece el saldo en el importe en cada ejecución de la acción planificada (adecuado para una asignación diaria fija). El tipo Recarga suma el importe hasta alcanzar el saldo máximo (adecuado para un crédito «hasta N»)."
 
 #. module: hr_rfid_vending
@@ -491,10 +491,6 @@ msgstr "Comandos de hoy"
 
 #. module: hr_rfid_vending
 #: model:ir.model,name:hr_rfid_vending.model_res_company
-msgid "Companies"
-msgstr "Compañías"
-
-#. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__company_id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__company_id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__company_id
@@ -689,7 +685,7 @@ msgstr "Resumen"
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_product_template__display_name
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_res_company__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: hr_rfid_vending
 #. odoo-python
@@ -913,6 +909,7 @@ msgstr "Si está marcado, hay nuevos mensajes que requieren su atención."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__message_has_error
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Si está marcado, algunos mensajes presentan un error de entrega."
 
@@ -1199,6 +1196,11 @@ msgstr "Fecha de próxima ejecución"
 #: model:ir.model.fields,help:hr_rfid_vending.field_res_company__refill_nextcall
 msgid "Next planned execution date for this refill."
 msgstr "Fecha de próxima ejecución planificada para esta recarga."
+
+#. module: hr_rfid_vending
+#: model:res.groups.privilege,placeholder:hr_rfid_vending.res_groups_privilege_vending
+msgid "No"
+msgstr "No"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.actions.act_window,help:hr_rfid_vending.hr_rfid_vending_auto_refill_action
@@ -1736,6 +1738,11 @@ msgstr ""
 "Índice de fila dentro de la cuadrícula de la máquina expendedora (empezando "
 "en 1). Cada fila contiene 4 selecciones; el número global de artículo es "
 "(row_num - 1) * 4 + selección."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Error de entrega de SMS"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_event_graph
@@ -2557,16 +2564,6 @@ msgid "Vending settings:"
 msgstr "Configuración de vending:"
 
 #. module: hr_rfid_vending
-#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__website_message_ids
-msgid "Website Messages"
-msgstr "Mensajes del sitio web"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__website_message_ids
-msgid "Website communication history"
-msgstr "Historial de comunicaciones del sitio web"
-
-#. module: hr_rfid_vending
 #: model:ir.model.fields.selection,name:hr_rfid_vending.selection__res_company__refill_interval_type__weeks
 msgid "Weeks"
 msgstr "Semanas"
@@ -2637,12 +2634,12 @@ msgstr "_tree"
 msgid "by Department"
 msgstr "por departamento"
 
-#. module: base
+#. module: hr_rfid_vending
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_vending
 msgid "RFID Vending Control"
 msgstr "Control de vending RFID"
 
-#. module: base
+#. module: hr_rfid_vending
 #: model:ir.module.module,summary:base.module_hr_rfid_vending
 msgid "Manage EXECUTIVE based vending machines"
 msgstr "Gestionar máquinas expendedoras basadas en EXECUTIVE"

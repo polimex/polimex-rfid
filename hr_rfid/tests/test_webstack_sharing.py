@@ -381,6 +381,41 @@ class TestSharedModuleGuards(SharedModuleCase):
         # Its own grant it may drop.
         rel_b.with_user(self.manager_b).unlink()
 
+    def test_a_company_the_manager_does_not_see_is_taken_away_too(self):
+        """In every way the field is written. One nobody asked to take away
+        stays, unseen or not."""
+        both = self.company_b | self.company_c
+        b, c = self.company_b.id, self.company_c.id
+        module = self.test_webstack_10_3_id
+        as_manager = module.with_user(self.manager_a)
+        for value, left, *before in (
+                (False, []),
+                ([], [b, c]),
+                ([(5, 0, 0)], []),
+                ([(5,)], []),
+                ([(6, 0, [])], []),
+                ([(3, b)], [c]),
+                ([(3, b), (3, c)], []),
+                ([(4, self.company_a.id)], [b, c, self.company_a.id]),
+                ([(5, 0, 0), (4, self.company_a.id)], [self.company_a.id]),
+                ([(5, 0, 0), (4, self.company_a.id)], [self.company_a.id], both | self.company_a),
+        ):
+            with self.subTest(value=value):
+                module.sudo().shared_company_ids = before[0] if before else both
+                self.env.invalidate_all()
+                as_manager.write({'shared_company_ids': value})
+                self.env.invalidate_all()
+                self.assertEqual(sorted(module.sudo().shared_company_ids.ids), sorted(left))
+
+    def test_a_company_changed_in_the_same_save_stays_shared(self):
+        module = self.test_webstack_10_3_id.sudo()
+        module.shared_company_ids = self.company_b | self.company_c
+
+        module.write({'shared_company_ids': [
+            (1, self.company_b.id, {'name': 'Renamed Co B'}), (3, self.company_c.id)]})
+
+        self.assertEqual(module.shared_company_ids, self.company_b)
+
     def test_unshare_revokes_access(self):
         """Removing B from the sharing list drops B's grants, queues the
         remove-card commands and hides the hardware from B again."""
@@ -446,7 +481,7 @@ class TestSharedModuleGuards(SharedModuleCase):
             self.env.invalidate_all()
 
         # NEGATIVE: the company it is only shared with does not replace it.
-        with mute_logger('odoo.addons.base.models.ir_rule', 'odoo.addons.base.models.ir_model'), \
+        with mute_logger('odoo.addons.base.models.ir_access', 'odoo.addons.base.models.ir_model'), \
                 self.assertRaises(AccessError):
             replace(self.manager_b)
         self.env.invalidate_all()

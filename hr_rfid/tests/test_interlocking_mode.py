@@ -8,7 +8,7 @@ from odoo.addons.hr_rfid.tests.common import f0_with_mode_byte
 from odoo.addons.hr_rfid.tests.controller import RFIDController
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_interlocking')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_interlocking')
 class TestInterlockingMode(RFIDController, HttpCase):
 
     _registry_readonly_enabled = False

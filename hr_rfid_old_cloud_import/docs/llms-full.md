@@ -2,8 +2,8 @@
 id: hr_rfid_old_cloud_import
 title: RFID Polimex Old Cloud Import
 module: hr_rfid_old_cloud_import
-module_version: 19.0.1.3.4
-odoo_version: '19.0'
+module_version: 20.0.1.3.4
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Import access control data from my.polimex.online and schoolsafety.online
 last_updated: '2027-01-01'
-source_digest: sha256:e5c4e4c9838b2df963b2fb01fb9ec54981e952d4879b15b82000b56fcc758335
+source_digest: sha256:e744168d968567aa05f6e708fe34df9a6a2f4856d1d86c75493f2144c4d6275f
 depends:
 - hr_rfid
 entities:
@@ -64,7 +64,7 @@ chunking:
 ---
 
 
-# RFID Polimex Old Cloud Import - `hr_rfid_old_cloud_import` v19.0.1.3.4
+# RFID Polimex Old Cloud Import - `hr_rfid_old_cloud_import` v20.0.1.3.4
 
 Import access control data from my.polimex.online and schoolsafety.online
 
@@ -76,7 +76,7 @@ Import access control data from my.polimex.online and schoolsafety.online
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_old_cloud_import`
-- **Version**: `19.0.1.3.4`
+- **Version**: `20.0.1.3.4`
 - **Category**: HR
 - **License**: AGPL-3
 - **Author**: Polimex
@@ -353,23 +353,25 @@ List of `ir.ui.view` records created or extended by this module.
 Who can do what. Answer access-related questions from this section.
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `access_hr_rfid_old_cloud_welcome_wiz` | `model_hr_rfid_old_cloud_welcome_wiz` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.old.cloud.welcome.wiz`
 
-| `access_hr_rfid_old_cloud_import_wiz` | `model_hr_rfid_old_cloud_import_wiz` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_old_cloud_welcome_wiz`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('create_uid', '=', user.id)]` (`old_cloud_welcome_wiz_own_rule`)
 
-| `access_hr_rfid_old_cloud_import_users` | `model_hr_rfid_old_cloud_import_users` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.old.cloud.import.wiz`
 
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_old_cloud_import_wiz`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('create_uid', '=', user.id)]` (`old_cloud_import_wiz_own_rule`)
 
-### Record rules (ir.rule)
+#### `hr.rfid.old.cloud.import.users`
 
-- **`old_cloud_welcome_wiz_own_rule`** on `model_hr_rfid_old_cloud_welcome_wiz` - perms=`RWCD`, groups=`global`, domain=`[('create_uid', '=', user.id)]`
-- **`old_cloud_import_wiz_own_rule`** on `model_hr_rfid_old_cloud_import_wiz` - perms=`RWCD`, groups=`global`, domain=`[('create_uid', '=', user.id)]`
-- **`old_cloud_import_users_own_rule`** on `model_hr_rfid_old_cloud_import_users` - perms=`RWCD`, groups=`global`, domain=`[('create_uid', '=', user.id)]`
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_old_cloud_import_users`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('create_uid', '=', user.id)]` (`old_cloud_import_users_own_rule`)
+
 
 
 ## Data & Automation <a id='data'></a>
@@ -513,6 +515,6 @@ Commit `f2078ff86c` (2026-05-14): [FIX] hr_rfid_old_cloud_import: smoke test mus
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_old_cloud_import`
-- Source digest: `sha256:e5c4e4c9838b2df963b2fb01fb9ec54981e952d4879b15b82000b56fcc758335`
-- Generated at: `2027-01-01T18:50:52+00:00`
+- Source digest: `sha256:e744168d968567aa05f6e708fe34df9a6a2f4856d1d86c75493f2144c4d6275f`
+- Generated at: `2027-01-01T23:06:57+00:00`
 - Generator: `polimex_module_knowledge`

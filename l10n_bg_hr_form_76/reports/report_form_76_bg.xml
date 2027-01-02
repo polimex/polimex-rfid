@@ -14,16 +14,16 @@
         <template id="report_f76_header">
            <div class="row">
                 <div class="col-2">
-                    Фирма: <strong><span t-esc="company.name"/></strong> <br/>
+                    Фирма: <strong><span t-out="company.name"/></strong> <br/>
                     <t t-if="len(departments) == 1">
                         <t t-foreach="departments" t-as="department_name">
-                            Отдел: <strong><span t-esc="department_name"/></strong>
+                            Отдел: <strong><span t-out="department_name"/></strong>
                         </t>
                     </t>
                 </div>
                 <div class="col-3 offset-2 text-center">
                     <h1>Т А Б Л И Ц А</h1>
-                    <strong>за отчитане явяването/неявяването на работа през месец <t t-esc="report_month"/> / <t t-esc="report_year"/> година</strong>
+                    <strong>за отчитане явяването/неявяването на работа през месец <t t-out="report_month"/> / <t t-out="report_year"/> година</strong>
                 </div>
                 <div class="col-2 offset-3">
                     Съставил:..................
@@ -89,7 +89,7 @@
                                     <th style="width: 1px; padding: 0; text-align: center; white-space: nowrap;">№</th>
                                     <th style="padding: 0; text-align: center; white-space: nowrap;">Трите имена по документ за самоличност</th>
                                     <th style="padding: 0; text-align: center; white-space: nowrap;">Длъжност</th>
-                                    <th style="width: 1px; padding: 0; text-align: center; white-space: nowrap;" t-foreach="range(1, last_day_num+1)" t-as="day"><span t-esc="day"/></th>
+                                    <th style="width: 1px; padding: 0; text-align: center; white-space: nowrap;" t-foreach="range(1, last_day_num+1)" t-as="day"><span t-out="day"/></th>
                                     <th style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"></th>
                                     <th style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"></th>
                                     <th style="width: 1px; padding: 0; text-align: center; white-space: nowrap;">О</th>
@@ -121,27 +121,27 @@
             <t t-if="multi_department">
                 <tr>
                     <td/>
-                    <td colspan="2" style="width: 1px; padding: 0; text-align: left; white-space: nowrap;"><strong>Отдел: <t t-esc="dept_name"/></strong></td>
+                    <td colspan="2" style="width: 1px; padding: 0; text-align: left; white-space: nowrap;"><strong>Отдел: <t t-out="dept_name"/></strong></td>
                 </tr>
             </t>
             <t t-foreach="dept_lines" t-as="line">
                 <tr>
-                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><t t-esc="line['corporate_id']"/></td>
-                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><t t-esc="line['name']"/></td>
-                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><t t-esc="line['job_title']"/></td>
-                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;" t-foreach="line['days']" t-as="day_val"><span t-esc="day_val"/></td>
-                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-esc="line['covekodni']"/></td>
-                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-esc="line['covekodni_celi']"/></td>
-                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-esc="line['otpusk_o']"/></td>
-                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-esc="line['otpusk_m']"/></td>
-                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-esc="line['otpusk_b']"/></td>
-                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-esc="line['otpusk_d']"/></td>
-                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-esc="line['otpusk_a']"/></td>
-                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-esc="line['samootluchka']"/></td>
-                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-esc="line['pochivni']"/></td>
-                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-esc="line['hours_summary']"/></td>
-                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-esc="line['extra_hours']"/></td>
-                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-esc="line['partial']"/></td>
+                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><t t-out="line['corporate_id']"/></td>
+                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><t t-out="line['name']"/></td>
+                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><t t-out="line['job_title']"/></td>
+                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;" t-foreach="line['days']" t-as="day_val"><span t-out="day_val"/></td>
+                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-out="line['covekodni']"/></td>
+                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-out="line['covekodni_celi']"/></td>
+                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-out="line['otpusk_o']"/></td>
+                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-out="line['otpusk_m']"/></td>
+                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-out="line['otpusk_b']"/></td>
+                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-out="line['otpusk_d']"/></td>
+                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-out="line['otpusk_a']"/></td>
+                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-out="line['samootluchka']"/></td>
+                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-out="line['pochivni']"/></td>
+                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-out="line['hours_summary']"/></td>
+                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-out="line['extra_hours']"/></td>
+                    <td style="width: 1px; padding: 0; text-align: center; white-space: nowrap;"><span t-out="line['partial']"/></td>
                 </tr>
             </t>
         </template>

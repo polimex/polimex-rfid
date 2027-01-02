@@ -50,11 +50,13 @@ class HrRfidOdooImportRun(models.Model):
         """Let the transfer bring an approved absence as it was approved.
 
         Core checks a person's balance on every created absence
-        (hr.leave._check_validity, called by create) and has no switch for
-        it. An absence approved on the other system is history; the transfer
-        asks for it to be taken in as it stands by a context key that nothing
-        else sets (leave_importer.LEAVE_AS_APPROVED_THERE). Without the key
-        the check runs exactly as core wrote it.
+        (hr.leave._check_validity, called by create). Its switch for that
+        (skip_check_validity) leaves the check out and with it the answer
+        which absences would have been refused. An absence approved on the
+        other system is history; the transfer asks for it to be taken in as
+        it stands, and told about, by a context key that nothing else sets
+        (leave_importer.LEAVE_AS_APPROVED_THERE). Without the key the check
+        runs exactly as core wrote it.
 
         Wrapped here, the way core itself wraps the methods of other models
         (base_automation, _register_hook): this module does not depend on
@@ -76,9 +78,12 @@ class HrRfidOdooImportRun(models.Model):
                 return origin(leaves)
             except ValidationError as refusal:
                 # Approved history: noted for the transfer's protocol, and
-                # the absence comes across as it was approved.
+                # the absence comes across as it was approved. Core's answer
+                # for "nobody is refused": create drops the absences of the
+                # people named in it.
                 let_through.refusals.append(str(refusal))
-                return None
+                nobody = leaves.env['hr.employee']
+                return nobody, nobody
 
         _check_validity.rfid_import_wrapper = True
         _check_validity.origin = origin
@@ -310,8 +315,8 @@ class HrRfidOdooImportRun(models.Model):
                 differs.values(), key=lambda entry: (entry[0], entry[2])):
             employee = known.get(person)
             # The zone's NAME: core's formatter falls back to UTC, silently,
-            # for anything it cannot look up by name (tools/misc.py:1500-1506).
-            tz = AttendanceImporter._person_tz(employee).zone if employee else 'UTC'
+            # for anything it cannot look up by name (tools/misc.py, format_datetime).
+            tz = AttendanceImporter._person_tz(employee).key if employee else 'UTC'
             lines.append('%s | %s - %s | %s - %s' % (
                 employee.name if employee else '#%s' % person,
                 shown(check_in, tz), shown(check_out, tz),

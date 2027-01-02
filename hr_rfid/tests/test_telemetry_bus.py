@@ -21,7 +21,7 @@ import logging
 _logger = logging.getLogger(__name__)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_presence')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_presence')
 class TestModulePresence(RFIDAppCase):
     """Nobody can send a message on behalf of a device that stopped talking,
     so the server has to notice the silence itself."""
@@ -166,7 +166,7 @@ class TestModulePresence(RFIDAppCase):
             'a module silent for 30 hours must raise a Todo for its followers')
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_presence')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_presence')
 class TestHeartbeatWritesOnlyWhatChanged(RFIDAppCase):
     """The firmware version is re-reported on every check-in; only a real
     upgrade is news."""
@@ -206,7 +206,7 @@ class TestHeartbeatWritesOnlyWhatChanged(RFIDAppCase):
                          'skipping the unchanged write must never skip a real one')
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_presence')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_presence')
 class TestThePresenceScanIsInstalled(RFIDAppCase):
     """A scan nobody runs is not a feature. Renaming the method or mistyping
     the XML would leave the product inert with a fully green suite."""
@@ -219,7 +219,7 @@ class TestThePresenceScanIsInstalled(RFIDAppCase):
         # That dormancy is the neutralization's doing, not the product's -
         # only a non-neutralized database proves the product ships the scan
         # active. Same gate core itself uses (base/models/ir_cron.py).
-        if not self.env['ir.config_parameter'].sudo().get_param(
+        if not self.env['ir.config_parameter'].sudo().get_bool(
                 'database.is_neutralized'):
             self.assertTrue(cron.active,
                             'the scan must be scheduled, not dormant')

@@ -1,5 +1,3 @@
-import base64
-
 from odoo import fields, models
 from odoo.exceptions import UserError
 
@@ -63,11 +61,10 @@ class HwImportNamesWiz(models.TransientModel):
 
     def _read_rows(self):
         """Rows of (line number, name, card number), read with the standard import reader."""
-        raw = base64.b64decode(self.file)
         reader = self.env["base_import.import"].create(
             {
                 "res_model": "hr.rfid.hw.import.name",
-                "file": raw,
+                "file": self.file,
                 "file_name": self.file_name or "names.csv",
                 "file_type": self._guess_type(),
             }

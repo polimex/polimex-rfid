@@ -38,6 +38,7 @@ from odoo.tests.common import TransactionCase, tagged
 from ..models.importers.access_importer import AccessImporter
 from ..models.importers.base_importer import (
     IMPORT_CONTEXT,
+    model_here,
     normalise_source_slug,
 )
 from ..models.importers.core_importer import CoreImporter
@@ -109,7 +110,6 @@ COMPANY_BOUND_MODELS = (
     'hr.rfid.card',
     'hr.rfid.access.group',
     'hr.rfid.time.schedule',
-    'hr.leave.type',
 )
 
 
@@ -123,12 +123,25 @@ class TestTwoTenantsDoNotMix(TransactionCase):
         super().setUpClass()
         # Създаването на фирма кара hr_rfid да ѝ направи своите 16 слота -
         # точно записите, които пренасянето трябва да ОСИНОВИ, а не да удвои.
-        cls.tenant_a = cls.env['res.company'].create({'name': 'Наемател А'})
-        cls.tenant_b = cls.env['res.company'].create({'name': 'Наемател Б'})
+        # В Одоо 20 видът отпуск е на държава, а не на фирма
+        # (hr_leave.py, _compute_allowed_work_entry_type_ids) - затова двамата
+        # са в различни държави.
+        cls.tenant_a = cls.env['res.company'].create({
+            'name': 'Наемател А', 'country_id': cls.env.ref('base.pt').id})
+        cls.tenant_b = cls.env['res.company'].create({
+            'name': 'Наемател Б', 'country_id': cls.env.ref('base.fi').id})
         cls.tenant_c = cls.env['res.company'].create({'name': 'Наемател В'})
         cls.company_map = {TENANT_A: cls.tenant_a.id, TENANT_B: cls.tenant_b.id}
         cls.other_company_map = {OTHER_SYSTEM_TENANT: cls.tenant_c.id}
-        cls.has_leaves = 'hr.leave.type' in cls.env
+        cls.has_leaves = 'hr.leave' in cls.env
+        if cls.has_leaves:
+            # Държава, която вече има свои видове (каталогът на локализацията):
+            # само тогава преносът дава вида на държавата, иначе би отнел на
+            # всички в нея видовете на самия Одоо (leave_importer, _whose_type).
+            cls.env['hr.work.entry.type'].create([{
+                'name': 'Вид от каталога', 'code': 'KATALOG-%s' % tenant.country_id.code,
+                'country_id': tenant.country_id.id,
+            } for tenant in cls.tenant_a | cls.tenant_b])
 
     # ── съдържанието на другите системи ──────────────────────
 
@@ -302,8 +315,8 @@ class TestTwoTenantsDoNotMix(TransactionCase):
         module, _dot, name = xid.partition('.')
         entry = self.env['ir.model.data'].sudo().search(
             [('module', '=', module), ('name', '=', name),
-             ('model', '=', model)], limit=1)
-        Model = self.env[model].sudo().with_context(active_test=False)
+             ('model', '=', model_here(model))], limit=1)
+        Model = self.env[model_here(model)].sudo().with_context(active_test=False)
         return Model.browse(entry.res_id).exists() if entry else Model.browse()
 
     def _per_company_ids(self, companies):
@@ -360,19 +373,25 @@ class TestTwoTenantsDoNotMix(TransactionCase):
             'видовете отпуск на двамата наематели не са пренесени изобщо - '
             'на живо това са 22 вида, които клиентите ползват всеки ден')
         self.assertEqual(
-            type_a.company_id, self.tenant_a,
-            'видът отпуск на наемател А пристигна с фирма %r вместо %r; празна '
-            'фирма значи глобален вид, тоест всичките 22 вида на облака с 27 '
-            'фирми се предлагат на всеки наемател'
-            % (type_a.company_id.name, self.tenant_a.name))
+            type_a.country_id, self.tenant_a.country_id,
+            'видът отпуск на наемател А пристигна с държава %r; без държава '
+            'видът е общ, тоест всичките 22 вида на облака с 27 фирми се '
+            'предлагат на всеки наемател' % type_a.country_id.name)
         self.assertEqual(
-            type_b.company_id, self.tenant_b,
-            'видът отпуск на наемател Б пристигна с фирма %r вместо %r'
-            % (type_b.company_id.name, self.tenant_b.name))
+            type_b.country_id, self.tenant_b.country_id,
+            'видът отпуск на наемател Б пристигна с държава %r'
+            % type_b.country_id.name)
 
-        offered_to_b = self.env['hr.leave.type'].sudo().with_context(
-            active_test=False).search(
-                [('company_id', 'in', [self.tenant_b.id, False])])
+        # Питаме ядрото какво предлага то на човек от всяка от двете фирми.
+        offered_to_a, offered_to_b = (
+            self.env['hr.leave'].new({
+                'employee_id': self.env['hr.employee'].create({
+                    'name': 'Човек на %s' % tenant.name,
+                    'company_id': tenant.id,
+                }).id,
+            }).allowed_work_entry_type_ids._origin
+            for tenant in (self.tenant_a, self.tenant_b))
+        self.assertIn(type_a, offered_to_a)
         self.assertNotIn(
             type_a, offered_to_b,
             'видът отпуск на наемател А се предлага и на наемател Б - точно '
@@ -386,13 +405,13 @@ class TestTwoTenantsDoNotMix(TransactionCase):
         """Отричащият двойник: наемател извън прогона не влиза през задната врата.
 
         Вид отпуск на наемател, който този прогон НЕ пренася, не бива да
-        пристигне без фирма - глобалният вид се предлага на всяка фирма в
+        пристигне без държава - глобалният вид се предлага на всяка фирма в
         базата, тоест точно на 27-те наематели, между които го разделяме.
         """
         if not self.has_leaves:
             self.skipTest('hr_holidays не е инсталиран')
-        Types = self.env['hr.leave.type'].sudo().with_context(active_test=False)
-        global_before = set(Types.search([('company_id', '=', False)]).ids)
+        Types = self.env['hr.work.entry.type'].sudo().with_context(active_test=False)
+        global_before = set(Types.search([('country_id', '=', False)]).ids)
 
         source = self._source(self._first_system(), self.company_map,
                               FIRST_SYSTEM)
@@ -407,10 +426,10 @@ class TestTwoTenantsDoNotMix(TransactionCase):
             self._arrived(source, 'hr.leave.type',
                           LEAVE_TYPE_WE_ARE_NOT_MOVING),
             'вид отпуск на наемател, който не пренасяме, е влязъл в целта')
-        global_after = set(Types.search([('company_id', '=', False)]).ids)
+        global_after = set(Types.search([('country_id', '=', False)]).ids)
         self.assertEqual(
             global_after, global_before,
-            'прехвърлянето е създало %s вид(а) отпуск без фирма; глобалният '
+            'прехвърлянето е създало %s вид(а) отпуск без държава; глобалният '
             'вид се предлага на ВСЯКА фирма в базата - това е механизмът, по '
             'който 22 вида станаха общи за 27 наематели'
             % len(global_after - global_before))

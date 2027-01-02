@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_hr_rfid_screen_note_officer,hr.rfid.screen.note.officer,hr.rfid.screen.note,hr_rfid.hr_rfid_group_officer,crud,
+hr_rfid_screen_note_rule_company,HR RFID Screen Notes: Multi Company,hr.rfid.screen.note,,crud,"[('company_id', 'in', company_ids)]"
+hr_rfid_screen_note_rule_own_department,HR RFID Screen Notes: Only own department and own notes,hr.rfid.screen.note,,crud,"['|', ('create_uid', '=', user.id), ('employee_id.department_id', 'in', user.employee_ids.department_id.ids or [0])] if user.has_group('hr_rfid.hr_rfid_view_own_department') else []"

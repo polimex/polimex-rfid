@@ -7,7 +7,7 @@ audience:
 - user
 summary: Form 76 for Bulgaria
 last_updated: '2027-01-01'
-source_digest: sha256:7be98d7946bcee008be769d274f80513ddbe10a42b77dd9fb21bd274efc0a81f
+source_digest: sha256:46c2f59b9098d3023db3014ff5c74ea389d1656736bfc326dc450570c8ea89b2
 companion_doc: llms-full.md
 ---
 

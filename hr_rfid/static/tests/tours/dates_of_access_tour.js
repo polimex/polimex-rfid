@@ -113,7 +113,7 @@ registry.category("web_tour.tours").add("hr_rfid_waiting_card_archive_tour", {
         },
         {
             content: "Actions",
-            trigger: ".o_cp_action_menus .dropdown-toggle:has(.fa-cog)",
+            trigger: ".o_cp_action_menus button[data-hotkey='u']",
             run: "click",
         },
         {
@@ -136,7 +136,7 @@ registry.category("web_tour.tours").add("hr_rfid_waiting_card_archive_tour", {
 const menuOfTheDepartment = (item) => [
     {
         content: "Actions of the department",
-        trigger: ".o_cp_action_menus .dropdown-toggle:has(.fa-cog)",
+        trigger: ".o_form_view .o_cp_action_menus .dropdown-toggle:has([data-icon='more_vert'])",
         run: "click",
     },
     {
@@ -244,7 +244,7 @@ registry.category("web_tour.tours").add("hr_rfid_zone_doors_tour", {
         },
         {
             content: "The actions of the zone",
-            trigger: ".o_form_view .o_cp_action_menus button:has(.fa-cog)",
+            trigger: ".o_form_view .o_cp_action_menus button:has([data-icon='more_vert'])",
             run: "click",
         },
         {
@@ -254,7 +254,7 @@ registry.category("web_tour.tours").add("hr_rfid_zone_doors_tour", {
         },
         {
             content: "Yes",
-            trigger: ".modal-footer .btn-primary",
+            trigger: ".modal-footer .btn-danger",
             run: "click",
         },
         {

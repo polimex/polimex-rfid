@@ -467,10 +467,10 @@ msgstr "+ alarmă"
 #. module: hr_rfid_hardware_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_hardware_import.hw_import_names_wiz_form
 msgid ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                        Tip: uploading a file again starts the names step over; splits made by hand are lost."
 msgstr ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                        Sfat: încărcarea din nou a unui fișier reia de la început pasul numelor; separările făcute manual se pierd."
 
 #. module: hr_rfid_hardware_import
@@ -2275,6 +2275,7 @@ msgstr ""
 
 #. module: hr_rfid_hardware_import
 #: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_run__message_has_error
+#: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_run__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Dacă este bifat, unele mesaje au o eroare de livrare."
 
@@ -3906,6 +3907,11 @@ msgid "Run"
 msgstr "Execută"
 
 #. module: hr_rfid_hardware_import
+#: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_run__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Eroare la livrarea SMS"
+
+#. module: hr_rfid_hardware_import
 #: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_person__ts_conflict
 msgid "Same door, different schedules"
 msgstr "Aceeași ușă, programe orare diferite"
@@ -5435,16 +5441,6 @@ msgid "Warning"
 msgstr "Atenție"
 
 #. module: hr_rfid_hardware_import
-#: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_run__website_message_ids
-msgid "Website Messages"
-msgstr "Mesaje website"
-
-#. module: hr_rfid_hardware_import
-#: model:ir.model.fields,help:hr_rfid_hardware_import.field_hr_rfid_hw_import_run__website_message_ids
-msgid "Website communication history"
-msgstr "Istoricul comunicării pe website"
-
-#. module: hr_rfid_hardware_import
 #: model:ir.model.fields,field_description:hr_rfid_hardware_import.field_hr_rfid_hw_import_ts__week_fingerprint
 msgid "Weekly grid fingerprint"
 msgstr "Amprenta grilei săptămânale"
@@ -5894,12 +5890,12 @@ msgstr "răspunsul era gol"
 msgid "time schedules"
 msgstr "programe de timp"
 
-#. module: base
+#. module: hr_rfid_hardware_import
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_hardware_import
 msgid "RFID Hardware Import"
 msgstr "RFID Hardware Import"
 
-#. module: base
+#. module: hr_rfid_hardware_import
 #: model:ir.module.module,summary:base.module_hr_rfid_hardware_import
 msgid ""
 "Survey a running access control system without changing it and import it"

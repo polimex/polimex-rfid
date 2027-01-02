@@ -5,7 +5,6 @@
 from unittest.mock import patch
 
 from odoo.tests.common import HttpCase, new_test_user, tagged
-from odoo.tests.test_cursor import TestCursor
 from odoo.tools import mute_logger
 
 from odoo.addons.polimex_ip_cam.helpers.camera_api import HikvisionCamera
@@ -42,21 +41,13 @@ class TestWaitingPlatesTour(CameraCase, HttpCase):
             company_id=self.env.company.id,
             lang="en_US",
         )
-        commit = TestCursor.commit
-
-        def commit_and_send(cursor):
-            # A test cursor forgets what was to follow the save.
-            hooks = list(cursor.postcommit._funcs)
-            commit(cursor)
-            for hook in hooks:
-                hook()
-
-        with patch.object(TestCursor, "commit", commit_and_send):
-            self.start_tour(
-                "/odoo/action-polimex_ip_cam.action_cctv_camera/%s" % self.camera.id,
-                name,
-                login=user.login,
-            )
+        # What follows a save happens by itself: the requests close their cursor
+        # and then run it, as on a live system.
+        self.start_tour(
+            "/odoo/action-polimex_ip_cam.action_cctv_camera/%s" % self.camera.id,
+            name,
+            login=user.login,
+        )
 
     def test_the_manager_sends_what_the_camera_does_not_have_tour(self):
         self._stop_a_plate_while_the_camera_is_off()

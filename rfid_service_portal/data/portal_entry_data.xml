@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="portal_rfid_services" model="portal.entry">
+        <field name="name">RFID Services</field>
+        <field name="description">Review your RFID services</field>
+        <field name="url">/my/rfid_services</field>
+        <field name="image" type="bytes" file="rfid_service_portal/static/img/rfid_service.svg"/>
+        <field name="placeholder_count">service_count</field>
+        <field name="category">service_category</field>
+        <field name="sequence" eval="60"/>
+    </record>
+</odoo>

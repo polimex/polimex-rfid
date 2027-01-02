@@ -46,7 +46,7 @@ class TestExport(HwImportCase):
         ctrls_before = self.env["hr.rfid.ctrl"].search_count([])
         attachment = self._export(run, "xlsx")
         self.assertTrue(attachment.name.endswith(".xlsx"))
-        book = openpyxl.load_workbook(io.BytesIO(attachment.raw))
+        book = openpyxl.load_workbook(io.BytesIO(attachment.raw.content))
         titles = book.sheetnames
         for expected in (
             "Modules",
@@ -93,7 +93,7 @@ class TestExport(HwImportCase):
     def test_the_json_document_holds_every_setting_and_every_raw_reply(self):
         run = self._survey()
         attachment = self._export(run, "json", include_commands=True)
-        document = json.loads(attachment.raw.decode("utf-8"))
+        document = json.loads(attachment.raw.content.decode("utf-8"))
         self.assertEqual(document["format"], "hr_rfid_hardware_import/1")
         self.assertEqual(len(document["modules"]), 2)
         module_a = next(
@@ -165,6 +165,6 @@ class TestExport(HwImportCase):
         self._import(run)
         self.assertEqual(run.state, "done", run.last_error)
         attachment = self._export(run, "xlsx")
-        book = openpyxl.load_workbook(io.BytesIO(attachment.raw))
+        book = openpyxl.load_workbook(io.BytesIO(attachment.raw.content))
         people = book[[t for t in book.sheetnames if "People" in t][0]]
         self.assertEqual(people.max_row - 1, len(run.person_ids))

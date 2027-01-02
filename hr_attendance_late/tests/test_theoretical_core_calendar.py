@@ -53,25 +53,16 @@ class TestTheoreticalFromCoreCalendar(TransactionCase):
         cls.calendar = cls.env['resource.calendar'].create({
             'name': 'Lunch Break Calendar 8-12/12-13/13-17',
             'company_id': cls.company.id,
-            'tz': 'UTC',
             'hours_per_day': 8.0,
             'attendance_ids': [
                 (0, 0, {
-                    'name': '%s %s' % (day_name, period_name),
                     'dayofweek': dayofweek,
                     'hour_from': hour_from,
                     'hour_to': hour_to,
-                    'day_period': day_period,
                 })
-                for dayofweek, day_name in [
-                    ('0', 'Monday'), ('1', 'Tuesday'), ('2', 'Wednesday'),
-                    ('3', 'Thursday'), ('4', 'Friday'),
-                ]
-                for period_name, hour_from, hour_to, day_period in [
-                    ('Morning', 8, 12, 'morning'),
-                    ('Break', 12, 13, 'lunch'),
-                    ('Afternoon', 13, 17, 'afternoon'),
-                ]
+                for dayofweek in '01234'
+                # A schedule of Odoo 20 holds its work; the break is between.
+                for hour_from, hour_to in [(8, 12), (13, 17)]
             ],
         })
         # No department on purpose: zero tolerances, so every metric the
@@ -79,6 +70,7 @@ class TestTheoreticalFromCoreCalendar(TransactionCase):
         cls.employee = cls.env['hr.employee'].create({
             'name': 'Lunch Break Worker',
             'company_id': cls.company.id,
+            'tz': 'UTC',
             'resource_calendar_id': cls.calendar.id,
         })
         # A forgotten stay is settled once it runs two hours past the
@@ -160,15 +152,18 @@ class TestTheoreticalFromCoreCalendar(TransactionCase):
         if 'hr.leave' not in self.env:
             self.skipTest("hr_holidays is not installed")
         monday = _monday_of_last_week()
-        leave_type = self.env['hr.leave.type'].create({
+        leave_type = self.env['hr.work.entry.type'].create({
+            'code': 'TESTUNPAID',
+            'count_as': 'absence',
+            'request_unit': 'day',
+            'unit_of_measure': 'day',
             'name': 'Unpaid Test Leave',
             'requires_allocation': False,
-            'company_id': False,
             'leave_validation_type': 'hr',
         })
         leave = self.env['hr.leave'].create({
             'employee_id': self.employee.id,
-            'holiday_status_id': leave_type.id,
+            'work_entry_type_id': leave_type.id,
             'request_date_from': monday,
             'request_date_to': monday,
         })
@@ -202,7 +197,7 @@ class TestTheoreticalFromCoreCalendar(TransactionCase):
             'name': 'Test Public Holiday',
             'calendar_id': self.calendar.id,
             'resource_id': False,
-            'time_type': 'leave',
+            'count_as': 'absence',
             'date_from': datetime.combine(FUTURE_MONDAY, time.min),
             'date_to': datetime.combine(FUTURE_MONDAY, time.max),
         })
@@ -277,12 +272,14 @@ class TestTheoreticalFromCoreCalendar(TransactionCase):
         flexible = self.env['resource.calendar'].with_company(self.company).create({
             'name': 'Flexible Test Calendar',
             'company_id': self.company.id,
-            'tz': 'UTC',
-            'flexible_hours': True,
+            'calendar_type': 'undefined',
+            'hours_per_week': 40.0,
+            'days_per_week': 5.0,
         })
         free_spirit = self.env['hr.employee'].create({
             'name': 'Flexible Worker',
             'company_id': self.company.id,
+            'tz': 'UTC',
             'resource_calendar_id': flexible.id,
         })
         self.env['hr.attendance'].create({

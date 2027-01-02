@@ -6,7 +6,7 @@ class ResPartner(models.Model):
     _inherit = 'res.partner'
 
     def _get_default_sites(self):
-        if not(self.is_company or self.is_employee):
+        if not self.is_employee:
             return self.env.user.partner_id.site_ids
 
     site_ids = fields.Many2many(

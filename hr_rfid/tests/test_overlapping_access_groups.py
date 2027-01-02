@@ -20,7 +20,7 @@ from odoo.tests.common import tagged
 from odoo.addons.hr_rfid.tests.common import RFIDAppCase
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_access_group', 'rfid_overlap')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_access_group', 'rfid_overlap')
 class TestOverlappingAccessGroups(RFIDAppCase):
     """Regression + edge cases for HrRfidAccessGroupContactRel._deactivate/_activate."""
 

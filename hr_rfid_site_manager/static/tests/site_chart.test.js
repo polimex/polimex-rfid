@@ -1,19 +1,20 @@
 /** @odoo-module **/
 
-import {expect, test} from "@odoo/hoot";
+import {describe, expect, test} from "@odoo/hoot";
 import {click, queryAllTexts} from "@odoo/hoot-dom";
 import {animationFrame} from "@odoo/hoot-mock";
 import {defineMailModels} from "@mail/../tests/mail_test_helpers";
 import {
-    asyncStep,
+    contains,
     defineModels,
     fields,
     mockService,
     models,
     mountView,
     onRpc,
-    waitForSteps,
 } from "@web/../tests/web_test_helpers";
+
+describe.current.tags("desktop", "hr_rfid_site_manager");
 
 class HrRfidSite extends models.Model {
     _name = "hr.rfid.site";
@@ -81,7 +82,7 @@ test("clicking site name dispatches a form-view action", async () => {
 
     mockService("action", {
         async doAction(action) {
-            asyncStep(`doAction:${action.res_model}:${action.res_id}`);
+            expect.step(`doAction:${action.res_model}:${action.res_id}`);
             return true;
         },
     });
@@ -90,5 +91,32 @@ test("clicking site name dispatches a form-view action", async () => {
     await animationFrame();
 
     await click(".o_site_chart_children .site_name a");
-    await waitForSteps(["doAction:hr.rfid.site:2"]);
+    await expect.waitForSteps(["doAction:hr.rfid.site:2"]);
+});
+
+test("site_chart follows the site the form goes to and what is saved on it", async () => {
+    HrRfidSite._records = [
+        {id: 1, name: "Main Building", parent_id: false},
+        {id: 2, name: "Warehouse", parent_id: false},
+    ];
+    onRpc("hr.rfid.site", "get_site_hierarchy", function ({args}) {
+        const [site] = this.env["hr.rfid.site"].browse(args[0]);
+        return {
+            self: {id: site.id, name: site.name, doors: 1},
+            parent: false,
+            children: [],
+        };
+    });
+
+    await mountView({type: "form", resModel: "hr.rfid.site", resId: 1, resIds: [1, 2]});
+    expect(queryAllTexts(".site_name")).toEqual(["Main Building"]);
+
+    await contains(".o_pager_next").click();
+    await animationFrame();
+    expect(queryAllTexts(".site_name")).toEqual(["Warehouse"]);
+
+    await contains(".o_field_widget[name='name'] input").edit("Cold Store");
+    await contains(".o_form_button_save").click();
+    await animationFrame();
+    expect(queryAllTexts(".site_name")).toEqual(["Cold Store"]);
 });

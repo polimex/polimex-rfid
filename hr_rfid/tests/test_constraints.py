@@ -13,7 +13,7 @@ from odoo.addons.hr_rfid.tests.common import RFIDAppCase
 _logger = logging.getLogger(__name__)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_constraints')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_constraints')
 class TestCardConstraints(RFIDAppCase):
     """Test card model constraints."""
 
@@ -74,7 +74,7 @@ class TestCardConstraints(RFIDAppCase):
         card.unlink()
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_constraints')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_constraints')
 class TestWorkcodeConstraints(RFIDAppCase):
     """Test workcode model constraints."""
 
@@ -120,7 +120,7 @@ class TestWorkcodeConstraints(RFIDAppCase):
             })
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_constraints')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_constraints')
 class TestEmployeeConstraints(RFIDAppCase):
     """Test employee RFID-related constraints."""
 
@@ -152,7 +152,7 @@ class TestEmployeeConstraints(RFIDAppCase):
             })
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_constraints')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_constraints')
 class TestPartnerConstraints(RFIDAppCase):
     """Test partner RFID-related constraints."""
 
@@ -172,7 +172,7 @@ class TestPartnerConstraints(RFIDAppCase):
         self.assertEqual(self.test_partner.hr_rfid_pin_code, '5678')
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_constraints')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_constraints')
 class TestDepartmentConstraints(RFIDAppCase):
     """Test department RFID-related constraints."""
 
@@ -204,7 +204,7 @@ class TestDepartmentConstraints(RFIDAppCase):
         self.assertIn(new_ag, self.test_department_id.hr_rfid_allowed_access_groups)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_constraints')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_constraints')
 class TestAccessGroupConstraints(RFIDAppCase):
     """Test access group specific constraints."""
 
@@ -232,7 +232,7 @@ class TestAccessGroupConstraints(RFIDAppCase):
             ag.inherited_ids = [(4, ag.id)]
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_constraints')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_constraints')
 class TestAReaderFacesOneWay(RFIDAppCase):
     """A reader is an entry or an exit: the passage of a person is counted by it.
 
@@ -264,7 +264,7 @@ class TestAReaderFacesOneWay(RFIDAppCase):
 
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_constraints')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_constraints')
 class TestDeletingACardType(RFIDAppCase):
     """A card type goes only when nothing uses it."""
 

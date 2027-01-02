@@ -9,7 +9,7 @@ import logging
 _logger = logging.getLogger(__name__)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_hardware')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_hardware')
 class TestiCON50Init(RFIDController, HttpCase):
     """Test iCON50 controller initialization sequence."""
     _registry_readonly_enabled = False
@@ -60,7 +60,7 @@ class TestiCON50Init(RFIDController, HttpCase):
         self.assertTrue(self.c_50.max_cards_count > 0, 'Max cards count should be > 0')
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_hardware')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_hardware')
 class TestiCON110Init(RFIDController, HttpCase):
     """Test iCON110 controller initialization sequence."""
     _registry_readonly_enabled = False
@@ -91,7 +91,7 @@ class TestiCON110Init(RFIDController, HttpCase):
         self.assertEqual(self.c_110.io_table, self.c_110.default_io_table)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_hardware')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_hardware')
 class TestiCON115Init(RFIDController, HttpCase):
     """Test iCON115 controller initialization - has B0 alarm line read."""
     _registry_readonly_enabled = False
@@ -115,7 +115,7 @@ class TestiCON115Init(RFIDController, HttpCase):
         self.assertEqual(self.c_115.readers, 2, 'iCON115 should have 2 readers')
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_hardware')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_hardware')
 class TestiCON130Init(RFIDController, HttpCase):
     """Test iCON130 controller initialization - 4 readers."""
     _registry_readonly_enabled = False
@@ -140,7 +140,7 @@ class TestiCON130Init(RFIDController, HttpCase):
         self.assertTrue(len(self.c_130.door_ids) >= 2, 'iCON130 should create at least 2 doors')
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_hardware')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_hardware')
 class TestiCON180Init(RFIDController, HttpCase):
     """Test iCON180 controller initialization - 4 readers."""
     _registry_readonly_enabled = False
@@ -158,7 +158,7 @@ class TestiCON180Init(RFIDController, HttpCase):
         self.assertEqual(self.c_180.readers, 4, 'iCON180 should have 4 readers')
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_hardware')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_hardware')
 class TestRelayControllerInit(RFIDController, HttpCase):
     """Test Relay controller initialization."""
     _registry_readonly_enabled = False
@@ -187,7 +187,7 @@ class TestRelayControllerInit(RFIDController, HttpCase):
         self.assertEqual(self.c_Relay.readers, 2, 'Relay should have 2 readers')
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_hardware')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_hardware')
 class TestTurnstileInit(RFIDController, HttpCase):
     """Test Turnstile controller initialization - includes FC (APB read)."""
     _registry_readonly_enabled = False
@@ -210,7 +210,7 @@ class TestTurnstileInit(RFIDController, HttpCase):
         self.assertEqual(self.c_turnstile.readers, 2, 'Turnstile should have 2 readers')
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_hardware')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_hardware')
 class TestTemperatureInit(RFIDController, HttpCase):
     """Test Temperature controller initialization - includes F2/B1 sensor protocol."""
     _registry_readonly_enabled = False
@@ -241,7 +241,7 @@ class TestTemperatureInit(RFIDController, HttpCase):
         self.assertEqual(self.c_temperature.hw_version, '22', 'Temperature hw_version should be 22')
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_hardware')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_hardware')
 class TestVendingInit(RFIDController, HttpCase):
     """Test Vending controller initialization."""
     _registry_readonly_enabled = False

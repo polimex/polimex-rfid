@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-26 03:01\n"
+"PO-Revision-Date: 2027-01-02 01:02\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -236,6 +236,44 @@ msgstr ""
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s kind(s) of leave belong to a country no company here is in: "
+"%(which)s. These companies have no country filled in: %(companies)s. Fill it"
+" in, and they are offered the kinds of leave of their country."
+msgstr ""
+"%(count)s Abwesenheitsart(en) gehören zu einem Land, in dem sich kein "
+"Unternehmen in diesem System befindet: %(which)s. Bei diesen Unternehmen ist"
+" kein Land eingetragen: %(companies)s. Sobald das Land eingetragen ist, "
+"werden ihnen die Abwesenheitsarten ihres Landes angeboten."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s kind(s) of leave can now be chosen in more companies than in the "
+"other system, because a time type belongs to a country here and not to a "
+"company: %(which)s."
+msgstr ""
+"%(count)s Abwesenheitsart(en) können jetzt in mehr Unternehmen ausgewählt "
+"werden als im anderen System, da eine Zeitart hier zu einem Land gehört und "
+"nicht zu einem Unternehmen: %(which)s."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s kind(s) of leave cannot be chosen in some companies: %(which)s. "
+"The country of such a company has time types of its own, and Odoo offers "
+"only those there. Duplicate the kind and give the copy that country."
+msgstr ""
+"%(count)s Abwesenheitsart(en) können in einigen Unternehmen nicht ausgewählt"
+" werden: %(which)s. Das Land eines solchen Unternehmens hat eigene "
+"Zeitarten, und Odoo bietet dort nur diese an. Duplizieren Sie die "
+"Abwesenheitsart und weisen Sie der Kopie dieses Land zu."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/core_importer.py:0
 msgid ""
 "%(count)s left out by the operator's decision, and with them all that hangs "
@@ -423,6 +461,12 @@ msgstr ""
 #: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "%(first)s and %(more)s more"
 msgstr "%(first)s und %(more)s weitere"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid "%(kind)s (%(companies)s)"
+msgstr "%(kind)s (%(companies)s)"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -715,57 +759,57 @@ msgstr "+%(count)s weitere(r) Mandant(en)"
 #. module: hr_rfid_odoo_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
 msgid ""
-"<i class=\"fa fa-exclamation-triangle\"/> Module "
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
+"                                Records that are already here are recognised\n"
+"                                and will not be duplicated."
+msgstr ""
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
+"                                Bereits vorhandene Datensätze werden erkannt\n"
+"                                und nicht dupliziert."
+
+#. module: hr_rfid_odoo_import
+#: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
+msgid ""
+"<i class=\"oi\" data-icon=\"warning\"/> Module "
 "<strong>hr_attendance_late</strong> is installed on source but NOT on "
 "target. Install it to import attendance extra data."
 msgstr ""
-"<i class=\"fa fa-exclamation-triangle\"/> Modul "
+"<i class=\"oi\" data-icon=\"warning\"/> Modul "
 "<strong>hr_attendance_late</strong> ist auf der Quelle installiert, aber "
 "NICHT auf dem Ziel. Installieren Sie es für erweiterte Anwesenheitsdaten."
 
 #. module: hr_rfid_odoo_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
 msgid ""
-"<i class=\"fa fa-exclamation-triangle\"/> Module "
+"<i class=\"oi\" data-icon=\"warning\"/> Module "
 "<strong>hr_attendance_multi_rfid</strong> is installed on source but NOT on "
 "target. Install it to import attendance data."
 msgstr ""
-"<i class=\"fa fa-exclamation-triangle\"/> Modul "
+"<i class=\"oi\" data-icon=\"warning\"/> Modul "
 "<strong>hr_attendance_multi_rfid</strong> ist auf der Quelle installiert, "
 "aber NICHT auf dem Ziel. Installieren Sie es für Anwesenheitsdaten."
 
 #. module: hr_rfid_odoo_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
 msgid ""
-"<i class=\"fa fa-exclamation-triangle\"/> Module "
+"<i class=\"oi\" data-icon=\"warning\"/> Module "
 "<strong>hr_rfid_vending</strong> is installed on source but NOT on target. "
 "Install it to import vending data."
 msgstr ""
-"<i class=\"fa fa-exclamation-triangle\"/> Modul "
+"<i class=\"oi\" data-icon=\"warning\"/> Modul "
 "<strong>hr_rfid_vending</strong> ist auf der Quelle installiert, aber NICHT "
 "auf dem Ziel. Installieren Sie es für Vendingdaten."
 
 #. module: hr_rfid_odoo_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
 msgid ""
-"<i class=\"fa fa-exclamation-triangle\"/> Module "
+"<i class=\"oi\" data-icon=\"warning\"/> Module "
 "<strong>rfid_service_base</strong> is installed on source but NOT on target."
 " Install it to import service data."
 msgstr ""
-"<i class=\"fa fa-exclamation-triangle\"/> Modul "
+"<i class=\"oi\" data-icon=\"warning\"/> Modul "
 "<strong>rfid_service_base</strong> ist auf der Quelle installiert, aber "
 "NICHT auf dem Ziel. Installieren Sie es für Servicedaten."
-
-#. module: hr_rfid_odoo_import
-#: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
-msgid ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
-"                                Records that are already here are recognised\n"
-"                                and will not be duplicated."
-msgstr ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
-"                                Bereits vorhandene Datensätze werden erkannt\n"
-"                                und nicht dupliziert."
 
 #. module: hr_rfid_odoo_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
@@ -1445,6 +1489,7 @@ msgstr "Falls markiert, erfordern neue Nachrichten Ihre Aufmerksamkeit."
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__message_has_error
+#: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr ""
 "Falls markiert, weisen einige Nachrichten einen Zustellungsfehler auf."
@@ -1479,6 +1524,13 @@ msgstr "Personen importieren"
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
 msgid "Import RFID Data from Odoo"
 msgstr "RFID-Daten aus Odoo importieren"
+
+#. module: hr_rfid_odoo_import
+#: model:ir.module.module,summary:base.module_hr_rfid_odoo_import
+msgid "Import RFID access control data from older Odoo instances (v14-v19)"
+msgstr ""
+"Daten der RFID-Zugangskontrolle aus älteren Odoo-Instanzen (v14-v19) "
+"importieren"
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__import_all_employees
@@ -2287,6 +2339,11 @@ msgstr ""
 "selbst gelesenen Abschnitt; das Protokoll meldet die gesamte Übertragung."
 
 #. module: hr_rfid_odoo_import
+#: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "SMS-Zustellungsfehler"
+
+#. module: hr_rfid_odoo_import
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__name
 msgid "Short label of this transfer, built from the source it reads."
 msgstr "Kurzbezeichnung dieser Migration, gebildet aus der gelesenen Quelle."
@@ -3083,16 +3140,6 @@ msgid "Warnings"
 msgstr "Warnungen"
 
 #. module: hr_rfid_odoo_import
-#: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__website_message_ids
-msgid "Website Messages"
-msgstr "Website-Nachrichten"
-
-#. module: hr_rfid_odoo_import
-#: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__website_message_ids
-msgid "Website communication history"
-msgstr "Website-Kommunikationsverlauf"
-
-#. module: hr_rfid_odoo_import
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__log_ids
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_run_form
 msgid "What happened"
@@ -3694,6 +3741,16 @@ msgstr ""
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid ""
+"the leaving is kept here only with both its day and its reason - enter it by"
+" hand"
+msgstr ""
+"der Austritt wird hier nur mit Datum und Grund zusammen gespeichert - bitte "
+"manuell erfassen"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/camera_importer.py:0
 msgid ""
 "the notification address of %(count)s camera(s) was re-aimed from the old "
@@ -3811,14 +3868,7 @@ msgstr "| UID:"
 msgid "№%(num)s"
 msgstr "№%(num)s"
 
-#. module: base
+#. module: hr_rfid_odoo_import
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_odoo_import
 msgid "RFID Odoo Data Import"
 msgstr "RFID-Datenimport aus Odoo"
-
-#. module: base
-#: model:ir.module.module,summary:base.module_hr_rfid_odoo_import
-msgid "Import RFID access control data from older Odoo instances (v14-v18)"
-msgstr ""
-"Daten der RFID-Zugangskontrolle aus älteren Odoo-Instanzen (v14-v18) "
-"importieren"

@@ -1,0 +1,17 @@
+id,name,model_id,group_id/id,operation,domain
+hr_attendance_extra_rule_officer_of_all,Daily attendance figures: every employee,hr.attendance.extra,hr_attendance.group_hr_attendance_manager,rd,
+hr_attendance_extra_rule_officer_of_all_1,Daily attendance figures: every employee,hr.attendance.extra,hr_attendance.group_hr_attendance_user,r,
+hr_attendance_extra_rule_officer,Daily attendance figures: the officer's own people,hr.attendance.extra,hr_attendance.group_hr_attendance_officer,r,"[('employee_id.attendance_manager_id', '=', user.id)]"
+ir_rule_hr_attendance_late_multi_company,Attendance extra calcs: Multi Company,hr.attendance.extra,,crud,"[
+                '|', ('employee_id.company_id', 'in', company_ids),
+                ('employee_id.company_id', '=', False),
+                ]
+            "
+access_hr_attendance_extra_wizard,access_hr_attendance_extra_wizard,hr.attendance.extra.wizard,hr_attendance.group_hr_attendance_manager,cru,
+access_hr_legal_rate_user,access_hr_legal_rate_user,hr.legal.rate,hr_attendance.group_hr_attendance_user,r,
+access_hr_legal_rate_manager,access_hr_legal_rate_manager,hr.legal.rate,hr_attendance.group_hr_attendance_manager,crud,
+ir_rule_hr_legal_rate_multi_company,Legal rate: Multi Company (company-specific + global),hr.legal.rate,,crud,"[
+                '|', ('company_id', 'in', company_ids),
+                ('company_id', '=', False),
+                ]
+            "

@@ -242,6 +242,25 @@ class TestWhoWritesAndWhoReads(AnsweredCase):
             ):
                 form.say_attendance = False
 
+    def test_a_contact_who_works_for_themselves_can_be_chosen(self):
+        """A VAT number does not make them a company; people of its own do."""
+        own_boss, firm = self.env["res.partner"].create(
+            [
+                {"name": "Own Boss", "vat": "BE0477472701"},
+                {"name": "A Firm", "child_ids": [Command.create({"name": "Its Man"})]},
+            ]
+        )
+        domain = self.env["hr.rfid.screen.note"]._fields["contact_id"].domain
+
+        offered = self.env["res.partner"].search(domain)
+
+        self.assertIn(own_boss, offered)
+        self.assertIn(firm.child_ids, offered)
+        self.assertNotIn(firm, offered)
+        self.assertTrue(own_boss.screen_note_offered)
+        self.assertTrue(firm.child_ids.screen_note_offered)
+        self.assertFalse(firm.screen_note_offered, "the button is not on a firm")
+
     def test_a_note_is_for_one_person(self):
         visitor = self.env["res.partner"].create({"name": "Visitor"})
         for who in ({}, {"employee_id": self.employee.id, "contact_id": visitor.id}):

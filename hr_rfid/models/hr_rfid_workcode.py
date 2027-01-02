@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 from odoo import api, fields, models, exceptions
 
+from .cut_char import CutChar
+
 
 class HrRfidWorkcode(models.Model):
     _name = 'hr.rfid.workcode'
@@ -27,7 +29,7 @@ class HrRfidWorkcode(models.Model):
                                  help='The company this workcode belongs to. In multi-company setups, '
                                       'each company can have its own set of workcodes.',
                                  default=lambda self: self.env.company)
-    workcode = fields.Char(
+    workcode = CutChar(
         string='Workcode',
         help='A 4-digit numerical code that employees will enter on RFID terminals to record '
              'their time tracking actions. Must be exactly 4 digits (0000-9999). '

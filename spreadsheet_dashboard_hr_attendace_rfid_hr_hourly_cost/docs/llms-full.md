@@ -2,8 +2,8 @@
 id: spreadsheet_dashboard_hr_attendace_rfid_hr_hourly_cost
 title: Labour Cost Dashboard
 module: spreadsheet_dashboard_hr_attendace_rfid_hr_hourly_cost
-module_version: 19.0.1.0.2
-odoo_version: '19.0'
+module_version: 20.0.1.0.2
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -11,8 +11,8 @@ audience:
 - developer
 companion_doc: llms.txt
 summary: Ready-made Dashboards KPI board for RFID labour cost
-last_updated: '2027-01-01'
-source_digest: sha256:bc24e288b5c474af0f4b8c49dff7349e6ba770a5340d36599abf99bec671dc90
+last_updated: '2027-01-02'
+source_digest: sha256:1e9bd6f68a14ebba3ff42c1004046745273d7d2026d51b022a03ef9968660c97
 depends:
 - spreadsheet_dashboard
 - hr_attendace_rfid_hr_hourly_cost
@@ -62,7 +62,7 @@ chunking:
 ---
 
 
-# Labour Cost Dashboard - `spreadsheet_dashboard_hr_attendace_rfid_hr_hourly_cost` v19.0.1.0.2
+# Labour Cost Dashboard - `spreadsheet_dashboard_hr_attendace_rfid_hr_hourly_cost` v20.0.1.0.2
 
 Ready-made Dashboards KPI board for RFID labour cost
 
@@ -74,7 +74,7 @@ Ready-made Dashboards KPI board for RFID labour cost
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `spreadsheet_dashboard_hr_attendace_rfid_hr_hourly_cost`
-- **Version**: `19.0.1.0.2`
+- **Version**: `20.0.1.0.2`
 - **Category**: Human Resources/Dashboard
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -112,6 +112,14 @@ Configuration
 
 None. The dashboard is published on install and is visible to members of the
 *Attendance / Manager* group (cost figures are management-only).
+
+Usage
+=====
+
+#. Open the *Dashboards* application and choose *Labour Cost* in the
+   *Human Resources* section.
+#. Choose the period at the top of the board; the cards and the charts follow it.
+#. Choose a department or a company to see only its cost.
 
 Technical
 =========
@@ -208,6 +216,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `spreadsheet_dashboard_hr_attendace_rfid_hr_hourly_cost`
-- Source digest: `sha256:bc24e288b5c474af0f4b8c49dff7349e6ba770a5340d36599abf99bec671dc90`
-- Generated at: `2027-01-01T17:34:29+00:00`
+- Source digest: `sha256:1e9bd6f68a14ebba3ff42c1004046745273d7d2026d51b022a03ef9968660c97`
+- Generated at: `2027-01-02T00:07:31+00:00`
 - Generator: `polimex_module_knowledge`

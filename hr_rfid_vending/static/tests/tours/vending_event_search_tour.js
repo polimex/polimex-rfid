@@ -24,6 +24,10 @@ registry.category("web_tour.tours").add("hr_rfid_vending_event_search_by_product
             run: "edit Cola",
         },
         {
+            content: "The first option is the one Enter takes",
+            trigger: ".o_searchview_autocomplete .o-dropdown-item.focus:contains(Cola)",
+        },
+        {
             content: "Search with the first option, as Enter does",
             trigger: "input.o_searchview_input",
             run: "press Enter",

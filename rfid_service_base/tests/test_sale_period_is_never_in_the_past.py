@@ -15,9 +15,9 @@
 от него - точно затова и стигна до каса.
 """
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
-import pytz
 from freezegun import freeze_time
 
 from odoo.tests import Form
@@ -51,12 +51,11 @@ class TestSalePeriodIsNeverInThePast(TransactionCase):
 
     def _sold_at(self, local_hour, local_minute=0):
         """Периодът, който касата предлага в този местен час."""
-        tz = pytz.timezone(SITE_TZ)
+        tz = ZoneInfo(SITE_TZ)
         # Ден без превключване на часовото време, за да е за ЧАСА, не за него.
-        local = tz.localize(datetime.combine(date(2026, 8, 20),
-                                             datetime.min.time())
-                            + timedelta(hours=local_hour, minutes=local_minute))
-        with freeze_time(local.astimezone(pytz.UTC).replace(tzinfo=None)):
+        local = (datetime.combine(date(2026, 8, 20), datetime.min.time())
+                 + timedelta(hours=local_hour, minutes=local_minute)).replace(tzinfo=tz)
+        with freeze_time(local.astimezone(timezone.utc).replace(tzinfo=None)):
             wiz = self.env['rfid.service.sale.wiz'].new({
                 'service_id': self.service.id,
             })
@@ -77,16 +76,16 @@ class TestSalePeriodIsNeverInThePast(TransactionCase):
 
     def test_the_day_offered_is_the_customers_day(self):
         """Работното време е на обекта: 17:00 значи 17:00 при клиента."""
-        tz = pytz.timezone(SITE_TZ)
+        tz = ZoneInfo(SITE_TZ)
         for hour in (9, 15, 22):
             start, end, _now = self._sold_at(hour)
-            local_end = pytz.UTC.localize(end).astimezone(tz)
+            local_end = end.replace(tzinfo=timezone.utc).astimezone(tz)
             self.assertEqual(
                 (local_end.hour, local_end.minute), (17, 0),
                 'Продажба в %02d:00 свършва в %s местно, а обектът затваря в '
                 '17:00' % (hour, local_end.strftime('%H:%M')),
             )
-            local_start = pytz.UTC.localize(start).astimezone(tz)
+            local_start = start.replace(tzinfo=timezone.utc).astimezone(tz)
             self.assertEqual(
                 (local_start.hour, local_start.minute), (8, 0),
                 'Продажба в %02d:00 започва в %s местно, а обектът отваря в '
@@ -104,10 +103,10 @@ class TestSalePeriodIsNeverInThePast(TransactionCase):
         процес: ако денят се вземе при зареждане, двете съвпадат.
         """
         first_start, first_end, _ = self._sold_at(10)
-        tz = pytz.timezone(SITE_TZ)
-        later = tz.localize(datetime.combine(date(2026, 8, 23), datetime.min.time())
-                            + timedelta(hours=10))
-        with freeze_time(later.astimezone(pytz.UTC).replace(tzinfo=None)):
+        tz = ZoneInfo(SITE_TZ)
+        later = (datetime.combine(date(2026, 8, 23), datetime.min.time())
+                 + timedelta(hours=10)).replace(tzinfo=tz)
+        with freeze_time(later.astimezone(timezone.utc).replace(tzinfo=None)):
             wiz = self.env['rfid.service.sale.wiz'].new({'service_id': self.service.id})
             wiz._onchange_service_id()
             second_start, second_end = wiz.start_date, wiz.end_date
@@ -159,15 +158,15 @@ class TestTheScreenOffersAPeriodThatIsNotOver(TransactionCase):
         )
 
     def test_the_period_on_the_screen_is_not_over_at_any_hour(self):
-        tz = pytz.timezone(SITE_TZ)
+        tz = ZoneInfo(SITE_TZ)
         broken = []
         for service in self.services:
             for hour in range(24):
-                local = tz.localize(
+                local = (
                     datetime.combine(date(2026, 8, 20), datetime.min.time())
                     + timedelta(hours=hour, minutes=10)
-                )
-                now = local.astimezone(pytz.UTC).replace(tzinfo=None)
+                ).replace(tzinfo=tz)
+                now = local.astimezone(timezone.utc).replace(tzinfo=None)
                 with freeze_time(now):
                     form = Form(
                         self.env["rfid.service.sale.wiz"].with_context(

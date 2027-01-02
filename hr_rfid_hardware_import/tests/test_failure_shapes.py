@@ -258,6 +258,20 @@ class TestFailureShapes(HwImportCase):
         )
         self.assertFalse(self._write_commands())
 
+    def test_a_module_with_a_long_version_comes_in(self):
+        """What a module says of its version never stops the import."""
+        run = self._survey(with_b=False)
+        module = run.module_ids.filtered(lambda m: m.ip == MODULE_A_IP)
+        module.write({"hw_version": "100.1-beta", "fw_version": "1.69-beta"})
+        choose_slot_source(run, ADDR_180)
+        run.action_skip_names()
+        self._import(run)
+        self.assertEqual(run.state, "done", run.last_error)
+        self.assertEqual(
+            (module.webstack_id.hw_version, module.webstack_id.version),
+            ("100.1-", "1.69-b"),
+        )
+
     def test_a_module_without_a_serial_number_blocks_the_import(self):
         script = site_script()
         script["modules"][MODULE_B_IP]["config"]["convertor"] = ""

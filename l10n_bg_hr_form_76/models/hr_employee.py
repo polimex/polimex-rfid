@@ -1,12 +1,13 @@
+from datetime import date, datetime, time
+from zoneinfo import ZoneInfo
+
 from odoo import fields, models
-from datetime import datetime, date, time
-import pytz
 
 # The public holidays: no person on them. Read for a person, core keeps a
 # holiday of another company out (resource/models/resource_calendar.py, the
 # company check in _leave_intervals_batch); read for the schedule alone, every
 # company's holidays with no schedule come in.
-PUBLIC_HOLIDAYS = [('time_type', '=', 'leave'), ('resource_id', '=', False)]
+PUBLIC_HOLIDAYS = [('count_as', '=', 'absence'), ('resource_id', '=', False)]
 
 
 class HrEmployee(models.Model):
@@ -37,9 +38,9 @@ class HrEmployee(models.Model):
         # The day in the person's own zone, the one the daily figures are
         # filed under (hr.employee._local_tz), each end localized on its own
         # so a day the clocks change keeps its real length.
-        tz = pytz.timezone(self._local_tz())
-        start_dt = tz.localize(datetime.combine(specific_date, time.min))
-        end_dt = tz.localize(datetime.combine(specific_date, time.max))
+        tz = ZoneInfo(self._local_tz())
+        start_dt = datetime.combine(specific_date, time.min, tzinfo=tz)
+        end_dt = datetime.combine(specific_date, time.max, tzinfo=tz)
 
         cal = employee_resource.calendar_id
         intervals = cal._attendance_intervals_batch(start_dt, end_dt)[False]

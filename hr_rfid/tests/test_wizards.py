@@ -11,7 +11,7 @@ import logging
 _logger = logging.getLogger(__name__)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_wizards')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_wizards')
 class TestAccessGroupWizard(RFIDController, HttpCase):
     """Test HrRfidAccessGroupWizard (add/remove doors)."""
     _registry_readonly_enabled = False
@@ -47,7 +47,7 @@ class TestAccessGroupWizard(RFIDController, HttpCase):
                          'AG should have no doors after wizard removal')
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_wizards')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_wizards')
 class TestZoneDoorsWizard(RFIDController, HttpCase):
     """Test HrRfidZoneDoorsWizard (add/remove doors to zone)."""
     _registry_readonly_enabled = False
@@ -89,7 +89,7 @@ class TestZoneDoorsWizard(RFIDController, HttpCase):
                          'Zone should have no doors after removal')
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_wizards')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_wizards')
 class TestDepartmentAccessGroupWizard(RFIDController, HttpCase):
     """Test department access group wizards."""
     _registry_readonly_enabled = False
@@ -162,7 +162,7 @@ class TestDepartmentAccessGroupWizard(RFIDController, HttpCase):
         wiz_remove.remove_acc_grs()
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_wizards')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_wizards')
 class TestCardAddRemoveEmployee(RFIDController, HttpCase):
     """Test adding/removing cards from employees via controller initialization."""
     _registry_readonly_enabled = False
@@ -210,7 +210,7 @@ class TestCardAddRemoveEmployee(RFIDController, HttpCase):
         test_ag_id.unlink()
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_wizards')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_wizards')
 class TestCardAddRemovePartner(RFIDController, HttpCase):
     """Test adding/removing cards from partners via controller initialization."""
     _registry_readonly_enabled = False

@@ -20,7 +20,6 @@ class TestAndromedaImportWizard(common.TransactionCase):
         })
         cls.fallback_company = cls.env["res.partner"].create({
             "name": "Import fallback company",
-            "is_company": True,
         })
         cls.WizardModel = cls.env["hr.rfid.andromeda.import.wiz"]
         cls.wizard = cls.WizardModel.with_context(
@@ -119,7 +118,20 @@ class TestAndromedaImportWizard(common.TransactionCase):
         company = self.wizard.create_res_partner_company(user)
         self.assertTrue(company)
         self.assertEqual(company.name, "Acme Corp")
-        self.assertTrue(company.is_company)
+        # A company of its own, not a contact of another one.
+        self.assertEqual(company.commercial_partner_id, company)
+
+    def test_an_imported_company_can_be_chosen_for_the_contacts_of_no_company(self):
+        """The old system knows no VAT numbers, and the company is offered all
+        the same; the people imported into it are not companies."""
+        user = self._fake_user(u_id=301, c_id=44, c_name="Red Ltd")
+        person = self.wizard.create_res_partner(user)
+        offered = self.env["res.partner"].search(
+            self.wizard._fields["default_company"].get_comodel_domain(self.wizard)
+        )
+        self.assertEqual(person.parent_id.name, "Red Ltd")
+        self.assertIn(person.parent_id, offered)
+        self.assertNotIn(person, offered)
 
     def test_create_res_partner_company_is_idempotent(self):
         user = self._fake_user(c_id=43, c_name="Idem Co")
@@ -163,7 +175,7 @@ class TestAndromedaImportWizard(common.TransactionCase):
 
     def test_create_res_partner_uses_default_company_when_forced(self):
         default_company = self.env["res.partner"].create({
-            "name": "Default Co", "is_company": True,
+            "name": "Default Co",
         })
         self.wizard.write({
             "force_default_company": True,

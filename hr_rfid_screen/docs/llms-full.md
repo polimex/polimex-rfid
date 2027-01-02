@@ -2,8 +2,8 @@
 id: hr_rfid_screen
 title: RFID Messages on the Screen Next to a Door
 module: hr_rfid_screen
-module_version: 19.0.1.0.2
-odoo_version: '19.0'
+module_version: 20.0.1.0.2
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Why a card was refused, a note for the person, attendance recorded
 last_updated: '2027-01-01'
-source_digest: sha256:78b119e8268f2ddca285543087df1d38d04b654eceea730f28c423a298e289bc
+source_digest: sha256:7cae495702c8220d9cedb873f482a714931e2123ee03af1a48593f17febcbaa2
 depends:
 - hr_rfid
 entities:
@@ -21,14 +21,17 @@ entities:
   - hr.rfid.screen
   - hr.rfid.screen.message
   - hr.rfid.webstack
+  - res.partner
 keywords:
 - attendance
 - card
 - message
 - note
+- partner
 - person
 - recorded
 - refused
+- res
 - rfid
 - screen
 - webstack
@@ -39,7 +42,7 @@ installable: true
 application: false
 auto_install: false
 counts:
-  models: 4
+  models: 5
   views: 14
   access_rules: 1
   record_rules: 2
@@ -64,7 +67,7 @@ chunking:
 ---
 
 
-# RFID Messages on the Screen Next to a Door - `hr_rfid_screen` v19.0.1.0.2
+# RFID Messages on the Screen Next to a Door - `hr_rfid_screen` v20.0.1.0.2
 
 Why a card was refused, a note for the person, attendance recorded
 
@@ -76,7 +79,7 @@ Why a card was refused, a note for the person, attendance recorded
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_screen`
-- **Version**: `19.0.1.0.2`
+- **Version**: `20.0.1.0.2`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -197,7 +200,7 @@ Python class `HrRfidScreenMessage` in `models/hr_rfid_screen.py:253`.  Model.  I
 | `note_id` | Many2one → \`hr.rfid.screen.note\` | Personal Note |  | ✓ | The note this message carried to the screen. The note is marked as shown when the module says that the message was. |
 
 ### `hr.rfid.screen.note` <a id='model-hr-rfid-screen-note'></a>
-Python class `HrRfidScreenNote` in `models/hr_rfid_screen_note.py:5`.  Model.  Description: *Note for a Person on the Screen Next to a Door*.  Default order: `id desc`.
+Python class `HrRfidScreenNote` in `models/hr_rfid_screen_note.py:7`.  Model.  Description: *Note for a Person on the Screen Next to a Door*.  Default order: `id desc`.
 
 #### Fields
 
@@ -236,6 +239,19 @@ Python class `HrRfidWebstack` in `models/hr_rfid_webstack.py:4`.  Model.  Inheri
 - **`_screens_are_welcome(self)`** - decorators: `@api.model`
   - This module has something to say, so the modules are told that Odoo talks to their screens.
 
+### `res.partner` <a id='model-res-partner'></a>
+Python class `ResPartner` in `models/res_partner.py:13`.  Model.  Inherits: `res.partner`.
+
+#### Fields
+
+| Name | Type | Label | Required | Store | Help |
+|---|---|---|---|---|---|
+| `screen_note_offered` | Boolean | Can Be Left a Note |  | - | Whether a note for the screen next to a door can be left for this contact: a person who is not an employee. Not for a company with people of its own, whose notes are left for each of them. Computed from the contact, its people and its employee. |
+
+#### Notable methods
+
+- **`_compute_screen_note_offered(self)`** - decorators: `@api.depends`
+
 
 ## Module Constants <a id='constants'></a>
 
@@ -249,6 +265,10 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 - **`READER_OUT`** *(scalar)* = `'1'`  - line 12
 - **`UNKNOWN_CARD_REFUSED`** *(expression)* = `tuple('4 5 6 8 9 10 12 13 14 16 17 18 32 33 64'.split())`  - line 16
 - **`HOTEL_CARD_TAKEN_OUT`** *(scalar)* = `'9'`  - line 18
+
+### `models/res_partner.py`
+
+- **`A_NOTE_CAN_BE_LEFT`** *(collection)* = `[('type', '=', 'contact'), ('child_ids', 'not any', [('type', '=', 'contact')]), ('employee', '=', False)]`  - line 6
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -283,18 +303,16 @@ List of `ir.ui.view` records created or extended by this module.
 Who can do what. Answer access-related questions from this section.
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `access_hr_rfid_screen_note_officer` | `model_hr_rfid_screen_note` | `hr_rfid.hr_rfid_group_officer` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.screen.note`
 
+- **Grant** to `hr_rfid.hr_rfid_group_officer`: create, read, update, delete, all records (`access_hr_rfid_screen_note_officer`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids)]` (`hr_rfid_screen_note_rule_company`)
+- **Restriction** for everyone: create, read, update, delete, condition `['|', ('create_uid', '=', user.id), ('employee_id.department_id', 'in', user.employee_ids.department_id.ids or [0])] if user.has_group('hr_rfid.hr_rfid_view_own_department') else []` (`hr_rfid_screen_note_rule_own_department`)
 
-### Record rules (ir.rule)
-
-- **`hr_rfid_screen_note_rule_company`** on `model_hr_rfid_screen_note` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`hr_rfid_screen_note_rule_own_department`** on `model_hr_rfid_screen_note` - perms=`RWCD`, groups=`hr_rfid.hr_rfid_view_own_department`, domain=`['|', ('create_uid', '=', user.id), ('employee_id.department_id', 'in', user.employee_ids.department_id.ids)]`
 
 
 ## Data & Automation <a id='data'></a>
@@ -349,6 +367,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_screen`
-- Source digest: `sha256:78b119e8268f2ddca285543087df1d38d04b654eceea730f28c423a298e289bc`
-- Generated at: `2027-01-01T17:34:24+00:00`
+- Source digest: `sha256:7cae495702c8220d9cedb873f482a714931e2123ee03af1a48593f17febcbaa2`
+- Generated at: `2027-01-01T23:06:58+00:00`
 - Generator: `polimex_module_knowledge`

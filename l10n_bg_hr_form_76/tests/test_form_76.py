@@ -3,7 +3,11 @@ from datetime import date, timedelta
 from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase, tagged
 
-from odoo.addons.hr_attendance_multi_rfid.tests.common import set_public_holidays_aside
+from odoo.addons.hr_attendance_multi_rfid.tests.common import (
+    office_hours,
+    set_core_extra_hours_aside,
+    set_public_holidays_aside,
+)
 
 
 @tagged('post_install', '-at_install')
@@ -21,7 +25,9 @@ class TestForm76Common(TransactionCase):
         set_public_holidays_aside(cls.env)
 
         cls.company = cls.env.company
-        cls.company.resource_calendar_id.tz = 'Europe/Sofia'
+        cls.company.tz = 'Europe/Sofia'
+        office_hours(cls.company.resource_calendar_id)
+        set_core_extra_hours_aside(cls.env)
 
         # Department
         cls.department = cls.env['hr.department'].create({
@@ -30,20 +36,24 @@ class TestForm76Common(TransactionCase):
         })
 
         # Leave types with form76 codes
-        cls.leave_type_regular = cls.env['hr.leave.type'].create({
+        cls.leave_type_regular = cls.env['hr.work.entry.type'].create({
             'name': 'Regular Leave F76',
+            'code': 'F76T1',
+            'count_as': 'absence',
+            'unit_of_measure': 'day',
             'form76_code': 'О',
             'form76_law_reason': 'чл. 155, ал. 1 от КТ',
             'requires_allocation': False,
-            'company_id': cls.company.id,
         })
 
-        cls.leave_type_sick = cls.env['hr.leave.type'].create({
+        cls.leave_type_sick = cls.env['hr.work.entry.type'].create({
             'name': 'Sick Leave F76',
+            'code': 'F76T2',
+            'count_as': 'absence',
+            'unit_of_measure': 'day',
             'form76_code': 'Б',
             'form76_law_reason': 'чл. 162, ал. 1 от КТ',
             'requires_allocation': False,
-            'company_id': cls.company.id,
         })
 
         # Employees
@@ -64,19 +74,23 @@ class TestForm76Common(TransactionCase):
 
 @tagged('post_install', '-at_install')
 class TestLeaveType(TestForm76Common):
-    """Test form76 fields on hr.leave.type."""
+    """Test form76 fields on hr.work.entry.type."""
 
     def test_form76_code_default(self):
-        leave_type = self.env['hr.leave.type'].create({
+        leave_type = self.env['hr.work.entry.type'].create({
             'name': 'Default Code Test',
-            'company_id': self.company.id,
+            'code': 'F76T3',
+            'count_as': 'absence',
+            'unit_of_measure': 'day',
         })
         self.assertEqual(leave_type.form76_code, 'NA')
 
     def test_form76_law_reason_default(self):
-        leave_type = self.env['hr.leave.type'].create({
+        leave_type = self.env['hr.work.entry.type'].create({
             'name': 'Default Reason Test',
-            'company_id': self.company.id,
+            'code': 'F76T4',
+            'count_as': 'absence',
+            'unit_of_measure': 'day',
         })
         self.assertEqual(leave_type.form76_law_reason, 'чл. 155, ал. 1 от Кодекса на труда /КТ/')
 
@@ -366,7 +380,7 @@ class TestReportForm76(TestForm76Common):
         # Create an approved leave for employee_1
         leave = self.env['hr.leave'].create({
             'employee_id': self.employee_1.id,
-            'holiday_status_id': self.leave_type_regular.id,
+            'work_entry_type_id': self.leave_type_regular.id,
             'request_date_from': '2026-03-02',
             'request_date_to': '2026-03-06',
         })
@@ -404,11 +418,9 @@ class TestReportForm76(TestForm76Common):
         night = self.env['resource.calendar'].create({
             'name': 'Night 00-08 (test)',
             'company_id': self.company.id,
-            'tz': 'Europe/Sofia',
             'hours_per_day': 8.0,
             'attendance_ids': [
-                (0, 0, {'name': 'Night %s' % day, 'dayofweek': day,
-                        'hour_from': 0, 'hour_to': 8, 'day_period': 'morning'})
+                (0, 0, {'dayofweek': day, 'hour_from': 0, 'hour_to': 8})
                 for day in '01234'
             ],
         })
@@ -416,7 +428,7 @@ class TestReportForm76(TestForm76Common):
                                'tz': 'Europe/Sofia'})
         leave = self.env['hr.leave'].create({
             'employee_id': self.employee_1.id,
-            'holiday_status_id': self.leave_type_regular.id,
+            'work_entry_type_id': self.leave_type_regular.id,
             'request_date_from': '2026-03-10',
             'request_date_to': '2026-03-10',
         })
@@ -468,6 +480,28 @@ class TestHolidayRequestReport(TestForm76Common):
         self.assertIsNotNone(report)
         self.assertEqual(report.model, 'hr.leave')
         self.assertEqual(report.report_type, 'qweb-pdf')
+
+    def test_the_request_prints_on_the_letterhead_of_the_persons_company(self):
+        """An accountant of several companies prints it while another of them
+        is open: the letterhead is still that of the person's employer."""
+        leave = self.env['hr.leave'].create({
+            'employee_id': self.employee_1.id,
+            'work_entry_type_id': self.leave_type_regular.id,
+            'request_date_from': '2026-03-02',
+            'request_date_to': '2026-03-02',
+        })
+        other = self.env['res.company'].create({'name': 'Other Company F76'})
+        self.env.user.company_ids |= other
+
+        html = self.env['ir.actions.report'].with_context(
+            allowed_company_ids=[other.id, self.company.id],
+        )._render_qweb_html(
+            'l10n_bg_hr_form_76.action_report_hr_holidays_request', leave.ids,
+        )[0].decode()
+
+        self.assertIn('МОЛБА ЗА ОТПУСК', html)
+        self.assertIn('o_company_%s_layout' % self.company.id, html)
+        self.assertNotIn('o_company_%s_layout' % other.id, html)
 
     def test_form76_report_action_exists(self):
         """Form 76 report action should exist."""

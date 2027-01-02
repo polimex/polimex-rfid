@@ -93,8 +93,8 @@ class TestTheDemoMachineTakesNewPrices(VendingMoneyCase):
                     Command.create(
                         {
                             "applied_on": "3_global",
-                            "compute_price": "percentage",
-                            "percent_price": 50,
+                            "compute_price": "discount",
+                            "price_discount": 50,
                         }
                     )
                 ],

@@ -31,8 +31,8 @@ class TestAVendingMachineIsAnswered(VendingFlowMixin, RFIDController, HttpCase):
         self._add_Vending()
         # The site does not keep its communication: what survives a failure
         # survives because it failed.
-        self.env["ir.config_parameter"].sudo().set_param(
-            "hr_rfid.save_webstack_communications", "false"
+        self.env["ir.config_parameter"].sudo().set_bool(
+            "hr_rfid.save_webstack_communications", False
         )
 
     def _post(self, serial, key, **body):
@@ -226,8 +226,8 @@ class TestAVendingMachineIsAnswered(VendingFlowMixin, RFIDController, HttpCase):
         The copy is read by whoever looks at the vending events. The key is
         what the module proves itself with, and nobody needs it to read a sale.
         """
-        self.env["ir.config_parameter"].sudo().set_param(
-            "hr_rfid.save_webstack_communications", "true"
+        self.env["ir.config_parameter"].sudo().set_bool(
+            "hr_rfid.save_webstack_communications", True
         )
         self._with_credit()
         module = self.c_vending.webstack_id

@@ -3,22 +3,24 @@
     <template id="voting_display" name="Voting Display" inherit_id="web.layout" primary="True" priority="99">
         <!-- Before the tag it belongs to: the texts are loaded in this language. -->
         <xpath expr="//html" position="before">
-            <t t-set="html_data" t-value="{'lang': (display.create_uid.lang or 'en_US').replace('_', '-')}"/>
+            <t t-set="display_lang" t-value="display.create_uid.lang or 'en_US'"/>
+            <t t-set="html_data" t-value="{'lang': display_lang.replace('_', '-')}"/>
         </xpath>
         <xpath expr="//head/meta[last()]" position="after">
             <meta name="viewport" content="width=device-width, initial-scale=1"/>
         </xpath>
 <!--        <xpath expr="//head/meta[last()]" position="replace">-->
         <xpath expr="//head/title" position="replace">
-             <title t-esc="'%s - %s by Polimex' % (display.name, display.company_id.display_name)"/>
+             <title t-out="'%s - %s by Polimex' % (display.name, display.company_id.display_name)"/>
         </xpath>
         <xpath expr="//head/link[last()]" position="after">
-            <link rel="preload" href="/web/static/src/libs/fontawesome/fonts/fontawesome-webfont.woff2?v=4.7.0" as="font" crossorigin=""/>
+            <t t-call-assets="web.material_symbols_outlined" t-binary="True"/>
+            <t t-call-assets="web.odoo_ui_icons" t-binary="True"/>
             <t t-call-assets="hr_rfid_vertical_elections.assets_display" t-js="false"/>
         </xpath>
         <xpath expr="//head/script[@id='web.layout.odooscript']" position="after">
             <script type="text/javascript">
-                odoo.__session_info__ = <t t-out="json.dumps(request.env['ir.http'].get_frontend_session_info())"/>;
+                odoo.__session_info__ = <t t-out="json.dumps({**request.env['ir.http'].get_frontend_session_info(), 'bundle_params': {'lang': display_lang}})"/>;
                     if (!/(^|;\s)tz=/.test(document.cookie)) {
                     const userTZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
                     document.cookie = `tz=${userTZ}; path=/`;
@@ -27,9 +29,7 @@
             <t t-set="title" t-value="display.name"/>
             <t t-set="body_classname" t-value="'o_display_frontend'"/>
             <t t-call-assets="web.assets_frontend_minimal" t-css="false" defer_load="True"/>
-            <t t-call="web.conditional_assets_tests">
-                <t t-set="ignore_missing_deps" t-value="True"/>
-            </t>
+            <t t-call="web.conditional_assets_tests" ignore_missing_deps="True"/>
             <t t-call-assets="web.assets_frontend_lazy" t-css="false" lazy_load="True"/>
             <t t-call-assets="hr_rfid_vertical_elections.assets_display" t-css="false" lazy_load="True"/>
         </xpath>

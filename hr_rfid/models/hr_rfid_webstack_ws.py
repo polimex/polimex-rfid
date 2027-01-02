@@ -87,7 +87,7 @@ class HrRfidWebstackWs(models.Model):
 
     def _compute_ws_address(self):
         params = self.env['ir.config_parameter']
-        self.ws_address = params.get_param('hr_rfid.ws_base_url') or params.get_param('web.base.url')
+        self.ws_address = params.get_str('hr_rfid.ws_base_url') or params.get_str('web.base.url')
 
     # ------------------------------------------------------------------
     # polimex.ws.mixin hooks - the Access-Control branch specifics.

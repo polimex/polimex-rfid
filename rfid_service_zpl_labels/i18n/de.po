@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-06-13 16:35+0000\n"
-"PO-Revision-Date: 2026-12-24 14:16\n"
+"PO-Revision-Date: 2027-01-02 01:03\n"
 "Last-Translator: Lyubomir Georgiev <lg@polimex.co>\n"
 "Language-Team: \n"
 "Language: de\n"
@@ -88,7 +88,7 @@ msgstr "Vorschau schließen"
 
 #. module: rfid_service_zpl_labels
 #: model:ir.model,name:rfid_service_zpl_labels.model_res_company
-msgid "Companies"
+msgid "Company"
 msgstr "Unternehmen"
 
 #. module: rfid_service_zpl_labels
@@ -445,7 +445,7 @@ msgstr "Armband-Etikett erfolgreich an den Drucker gesendet."
 msgid "ZPL Code"
 msgstr "ZPL-Code"
 
-#. module: base
+#. module: rfid_service_zpl_labels
 #: model:ir.module.module,shortdesc:base.module_rfid_service_zpl_labels
 msgid "Services ZPL Labels"
 msgstr "ZPL-Etiketten für Services"

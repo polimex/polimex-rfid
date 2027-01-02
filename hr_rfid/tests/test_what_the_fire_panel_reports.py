@@ -147,7 +147,7 @@ class TestWhatTheFirePanelReports(TransactionCase):
     def test_the_power_lost_twice_in_a_minute_is_two_rows(self):
         """What stands on top is how it is now. Also when the reports themselves
         are not kept and the rows differ by their time only."""
-        self.env["ir.config_parameter"].sudo().set_param(
+        self.env["ir.config_parameter"].sudo().set_bool(
             "hr_rfid.save_webstack_communications", False
         )
         for state, clock in ((0, "10:00:00"), (1, "10:00:20"), (0, "10:00:40")):
@@ -158,7 +158,7 @@ class TestWhatTheFirePanelReports(TransactionCase):
     def test_a_fire_whose_state_is_not_readable_is_a_fire(self):
         """Nor is a lost supply an unknown plate. An old module does not send the
         reader byte, which comes as 0. The report is kept to be looked at."""
-        self.env["ir.config_parameter"].sudo().set_param(
+        self.env["ir.config_parameter"].sudo().set_bool(
             "hr_rfid.save_webstack_communications", False
         )
         for number, reader, state, kind, said in (

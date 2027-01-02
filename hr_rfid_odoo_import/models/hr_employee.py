@@ -17,9 +17,8 @@ hook ``hr.employee._check_recalc_allowed`` and honours whatever is raised from
 it.
 """
 import logging
-from datetime import datetime, time, timedelta
-
-from pytz import timezone, utc
+from datetime import UTC, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
@@ -165,12 +164,12 @@ class HrEmployee(models.Model):
     @staticmethod
     def _plain_window(start_date, end_date, zone):
         """The two chosen days as moments in that zone, the last one whole."""
-        tz = timezone(zone)
-        start = tz.localize(datetime.combine(fields.Date.to_date(start_date), time.min))
-        end = tz.localize(datetime.combine(
-            fields.Date.to_date(end_date) + timedelta(days=1), time.min))
-        return (start.astimezone(utc).replace(tzinfo=None),
-                end.astimezone(utc).replace(tzinfo=None))
+        tz = ZoneInfo(zone)
+        start = datetime.combine(fields.Date.to_date(start_date), time.min, tzinfo=tz)
+        end = datetime.combine(
+            fields.Date.to_date(end_date) + timedelta(days=1), time.min, tzinfo=tz)
+        return (start.astimezone(UTC).replace(tzinfo=None),
+                end.astimezone(UTC).replace(tzinfo=None))
 
     # ── Wording ───────────────────────────────────────────────
 

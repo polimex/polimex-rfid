@@ -2,8 +2,8 @@
 id: hr_rfid_site_manager
 title: RFID Site Manager
 module: hr_rfid_site_manager
-module_version: 19.0.1.5.15
-odoo_version: '19.0'
+module_version: 20.0.1.5.15
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: "\n        Add classification of the access control equipment\n    "
 last_updated: '2027-01-01'
-source_digest: sha256:fbff62967f2e9747b95499762b652f98a8d1e8fca30499b002d25b624008198f
+source_digest: sha256:90cbdd2a9300bfbf649e28b873649f1e488297c0cd94f4c4e618086abd737904
 depends:
 - hr_rfid
 - web_hierarchy
@@ -72,7 +72,7 @@ chunking:
 ---
 
 
-# RFID Site Manager - `hr_rfid_site_manager` v19.0.1.5.15
+# RFID Site Manager - `hr_rfid_site_manager` v20.0.1.5.15
 
 
         Add classification of the access control equipment
@@ -86,7 +86,7 @@ chunking:
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_site_manager`
-- **Version**: `19.0.1.5.15`
+- **Version**: `20.0.1.5.15`
 - **Category**: Administration
 - **License**: AGPL-3
 - **Author**: Polimex Team <software@polimex.co>
@@ -462,17 +462,15 @@ Who can do what. Answer access-related questions from this section.
 **Groups defined**: `group_guard`, `group_own_sites`, `group_`
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `hr_rfid_site_manager.access_hr_rfid_site` | `model_hr_rfid_site` | `hr_rfid_site_manager.group_guard` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.site`
 
+- **Grant** to `hr_rfid_site_manager.group_guard`: create, read, update, delete, all records (`access_hr_rfid_site`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids + [False])]` (`ir_rule_hr_rfid_site_multi_company`)
 
-### Record rules (ir.rule)
-
-- **`ir_rule_hr_rfid_site_multi_company`** on `model_hr_rfid_site` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids + [False])]`
 
 
 ## Data & Automation <a id='data'></a>
@@ -558,6 +556,6 @@ Commit `50d27edfbb` (2025-11-03): [FIX] hr_rfid_site_manager: Fix XPath inherita
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_site_manager`
-- Source digest: `sha256:fbff62967f2e9747b95499762b652f98a8d1e8fca30499b002d25b624008198f`
-- Generated at: `2027-01-01T17:34:24+00:00`
+- Source digest: `sha256:90cbdd2a9300bfbf649e28b873649f1e488297c0cd94f4c4e618086abd737904`
+- Generated at: `2027-01-01T23:06:59+00:00`
 - Generator: `polimex_module_knowledge`

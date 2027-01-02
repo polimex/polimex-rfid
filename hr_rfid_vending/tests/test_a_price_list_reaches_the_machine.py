@@ -24,7 +24,7 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
         super().setUpClass()
         cls.coffee = cls._a_product("Coffee", 1.20)
         cls.tea = cls._a_product("Tea", 0.80)
-        cls.prices = cls._a_price_list("Staff", percent_price=50)
+        cls.prices = cls._a_price_list("Staff", price_discount=50)
         cls.rule = cls.prices.item_ids
         # Keeps the products and the prices, and has no right in vending.
         cls.keeper = new_test_user(
@@ -40,7 +40,7 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
 
     @classmethod
     def _a_price_list(cls, name, **rule):
-        rule = {"applied_on": "3_global", "compute_price": "percentage", **rule}
+        rule = {"applied_on": "3_global", "compute_price": "discount", **rule}
         return cls.env["product.pricelist"].create(
             {
                 "name": name,
@@ -105,7 +105,7 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
         self._selling()
         self.assertEqual(self._shown(), [60, 40])
 
-        self.rule.with_user(self.keeper).percent_price = 25
+        self.rule.with_user(self.keeper).price_discount = 25
 
         self.assertEqual(self._shown(), [90, 60])
         self.assertEqual(len(self._sent()), 1, "one command for the machine")
@@ -147,7 +147,7 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
         self.assertEqual(len(self._sent()), 1)
 
     def test_a_rule_moved_to_the_price_list_of_the_machine_is_sent(self):
-        other = self._a_price_list("Visitors", percent_price=0)
+        other = self._a_price_list("Visitors", price_discount=0)
         other.item_ids.write(self._fixed(self.coffee, 1))
         self._selling()
 
@@ -169,7 +169,7 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
         ).write(
             {
                 "item_ids": [
-                    Command.update(self.rule.id, {"percent_price": 25}),
+                    Command.update(self.rule.id, {"price_discount": 25}),
                     Command.create(self._fixed(self.coffee, 1)),
                     Command.delete(extra.id),
                 ]
@@ -209,7 +209,7 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
         self.prices.with_user(self.keeper).name = "Staff only"
         self._a_price_list("Visitors").item_ids.with_user(
             self.keeper
-        ).percent_price = 10
+        ).price_discount = 10
 
         self.assertFalse(self._sent())
         self.assertEqual(self._shown(), [60, 40])
@@ -230,7 +230,7 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
         self._selling(machine=office, prices=self._a_price_list("Office"))
         self._selling()
 
-        self.rule.with_user(self.keeper).percent_price = 25
+        self.rule.with_user(self.keeper).price_discount = 25
 
         self.assertEqual(self._shown(), [90, 60])
         self.assertFalse(self._sent(office))
@@ -244,12 +244,12 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
             "Interns",
             base="pricelist",
             base_pricelist_id=middle.id,
-            percent_price=50,
+            price_discount=50,
         )
         self._selling(prices=interns)
         self.assertEqual(self._shown(), [30, 20])
 
-        self.rule.with_user(self.keeper).percent_price = 0
+        self.rule.with_user(self.keeper).price_discount = 0
 
         self.assertEqual(self._shown(), [60, 40])
         self.assertEqual(len(self._sent()), 1)
@@ -280,6 +280,25 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
         self.assertEqual(self._shown(), [100, 40])
         self.assertEqual(len(self._sent()), 1)
 
+    def test_a_fixed_price_edited_on_the_product_form_is_sent_once(self):
+        """The form keeps the fixed prices in a field of their own: the new
+        Sales Price and the new price of the list are one change for the machine."""
+        self._selling()
+
+        self.coffee.with_user(self.keeper).write(
+            {
+                "list_price": 2,
+                "fixed_pricelist_rule_ids": [
+                    Command.create(
+                        self._fixed(self.coffee, 1, pricelist_id=self.prices.id)
+                    )
+                ],
+            }
+        )
+
+        self.assertEqual(self._shown(), [100, 40])
+        self.assertEqual(len(self._sent()), 1)
+
     def test_a_new_sales_price_of_two_products_is_one_command(self):
         self._selling()
 
@@ -295,7 +314,7 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
         self._settings(show_price_timeout=0, scale_factor=10).save_settings()
         self._machine_answers()
 
-        self.rule.with_user(self.keeper).percent_price = 0
+        self.rule.with_user(self.keeper).price_discount = 0
 
         self.assertEqual(self._shown(), [120, 80])
         self.assertEqual(self.machine.show_price_timeout, 0)
@@ -306,11 +325,11 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
         for hw_version, sent in (("16", 1), ("20", 1), ("21", 0)):
             with self.subTest(hw_version=hw_version):
                 self.machine.hw_version = "16"
-                self.rule.percent_price = 50
+                self.rule.price_discount = 50
                 self._selling()
                 self.machine.hw_version = hw_version
 
-                self.rule.with_user(self.keeper).percent_price = 25
+                self.rule.with_user(self.keeper).price_discount = 25
                 self._run_the_job()
 
                 self.assertEqual(len(self._sent()), sent)
@@ -384,7 +403,7 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
             "00000009" + table[8:]
         )
 
-        self.rule.with_user(self.keeper).percent_price = 25
+        self.rule.with_user(self.keeper).price_discount = 25
 
         self.assertEqual(self._shown(), [90, 60])
         self.assertEqual(self.machine.io_table[:8], "00000009")
@@ -405,7 +424,7 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
                 self.coffee,
                 0,
                 pricelist_id=self.prices.id,
-                compute_price="formula",
+                compute_price="discount",
                 base="standard_price",
             )
         )
@@ -453,11 +472,11 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
         second = self.env["res.company"].create(
             {"name": "Vending Second", "currency_id": self.euro.id}
         )
-        shared = self._a_price_list("Shared", percent_price=0)
+        shared = self._a_price_list("Shared", price_discount=0)
         shared.company_id = False
         (self.coffee + self.tea).company_id = False
         theirs = self._a_price_list(
-            "Theirs", base="pricelist", base_pricelist_id=shared.id, percent_price=50
+            "Theirs", base="pricelist", base_pricelist_id=shared.id, price_discount=50
         )
         theirs.company_id = second
         machine = self._a_machine("558803")
@@ -470,7 +489,7 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
         with self.assertRaises(AccessError):
             theirs.with_user(self.keeper).read(["name"])
 
-        shared.item_ids.with_user(self.keeper).percent_price = 50
+        shared.item_ids.with_user(self.keeper).price_discount = 50
 
         self.assertEqual(self._shown(machine), [30, 20])
         self.assertEqual(len(self._sent(machine)), 1)
@@ -515,7 +534,7 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
         """A price list changed while nobody sent it, as left by the version
         before this one."""
         self._selling()
-        self.rule.with_context(vending_prices_followed=True).percent_price = 25
+        self.rule.with_context(vending_prices_followed=True).price_discount = 25
         self.assertEqual(self._shown(), [60, 40], "the case is not made")
 
         self._run_the_job()
@@ -614,7 +633,7 @@ class TestAPriceListReachesTheMachine(VendingMoneyCase):
         self._run_the_job()
         self.assertFalse(self._sent())
 
-        self.rule.with_context(vending_prices_followed=True).percent_price = 25
+        self.rule.with_context(vending_prices_followed=True).price_discount = 25
         self._run_the_job()
 
         self.assertEqual(self._shown(), [90, 60])

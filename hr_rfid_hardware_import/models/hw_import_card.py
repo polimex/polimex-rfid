@@ -2,6 +2,8 @@ import json
 
 from odoo import api, fields, models
 
+from odoo.addons.hr_rfid.models.cut_char import CutChar
+
 ANOMALIES = [
     ("none", "None"),
     ("bad_bcd", "Number is not readable"),
@@ -24,7 +26,7 @@ class HwImportCard(models.Model):
         index=True,
         help="The survey that found this card.",
     )
-    number = fields.Char(
+    number = CutChar(
         string="Number (as stored)",
         size=10,
         required=True,
@@ -35,7 +37,7 @@ class HwImportCard(models.Model):
         string="Card number",
         help="The card number in the form this company writes card numbers.",
     )
-    pin = fields.Char(
+    pin = CutChar(
         string="PIN",
         size=4,
         help="PIN code stored with the card, when the controllers hold one.",
@@ -143,7 +145,7 @@ class HwImportCardRecord(models.Model):
     raw_hex = fields.Char(
         string="Record (raw)", help="The raw record as read (evidence)."
     )
-    pin = fields.Char(string="PIN", size=4, help="PIN code in this record.")
+    pin = CutChar(string="PIN", size=4, help="PIN code in this record.")
     ts_r1 = fields.Integer(
         string="Schedule, reader 1",
         help="Time schedule slot for reader 1 (0 = always).",

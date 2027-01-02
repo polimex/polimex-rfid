@@ -157,7 +157,6 @@ class TestAPartOfTheDayOffIsNotLateness(TestAttendanceLateCommon):
             {
                 "name": "Three shifts",
                 "company_id": self.company.id,
-                "tz": "UTC",
                 "daily_ranges_are_shifts": True,
                 "attendance_ids": [(5, 0, 0)]
                 + [
@@ -165,7 +164,6 @@ class TestAPartOfTheDayOffIsNotLateness(TestAttendanceLateCommon):
                         0,
                         0,
                         {
-                            "name": "Shift",
                             "dayofweek": "0",
                             "hour_from": start,
                             "hour_to": start + 8,

@@ -8,11 +8,13 @@ from odoo import fields
 
 import logging
 
+from .common import set_core_extra_hours_aside, set_public_holidays_aside, work_rows
+
 _logger = logging.getLogger(__name__)
 
 
 # @tagged('post_install', '-at_install', 'migration')
-@tagged('standard', 'at_install', 'migration')
+@tagged('standard', 'post_install', '-at_install', 'migration')
 class RFIDAttendanceTests(RFIDTests, HttpCase):
 
     @classmethod
@@ -30,29 +32,18 @@ class RFIDAttendanceTests(RFIDTests, HttpCase):
         cls.full_time_calendar = cls.env['resource.calendar'].create({
             'name': 'Test 24/7 Calendar',
             'company_id': cls.test_company_id,
-            'tz': 'Europe/Sofia',
-            'attendance_ids': [
-                (0, 0, {
-                    'name': 'Day %d' % day,
-                    'dayofweek': str(day),
-                    'hour_from': 0.0,
-                    # 24:00 is interpreted as 23:59:59.999999 by core, see
-                    # resource.calendar.attendance hour_from help text.
-                    'hour_to': 24.0,
-                    'day_period': 'full_day',
-                })
-                for day in range(7)
-            ],
+            # 24:00 is interpreted as 23:59:59.999999 by core
+            # (odoo/tools/date_utils.py, float_to_time).
+            'attendance_ids': work_rows(range(7), (('full day', 0.0, 24.0),)),
         })
+        set_core_extra_hours_aside(cls.env)
         employees = cls.test_employee_id + cls.test_employee_2_id
         employees.resource_calendar_id = cls.full_time_calendar
-        # Nor of the day it runs on: a public holiday is nobody's working time.
-        now = fields.Datetime.now()
-        cls.env['resource.calendar.leaves'].search([
-            ('resource_id', '=', False),
-            ('date_from', '<=', now + relativedelta(days=1)),
-            ('date_to', '>=', now - relativedelta(days=1)),
-        ]).unlink()
+        # Odoo 20 calls nobody absent outside a contract
+        # (hr_attendance/models/hr_employee.py, _compute_presence_state).
+        for employee in employees:
+            employee.contract_date_start = fields.Date.today() - relativedelta(days=30)
+        set_public_holidays_aside(cls.env)
         assert len(cls.full_time_calendar.attendance_ids) == 7, \
             'The 24/7 test calendar must keep its explicit attendance lines'
         assert all(e.resource_calendar_id == cls.full_time_calendar for e in employees), \

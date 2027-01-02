@@ -22,7 +22,7 @@ import logging
 _logger = logging.getLogger(__name__)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_ws')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_ws')
 class TestWsCommands(RFIDAppCase):
     def _ws(self):
         return self.test_webstack_10_3_id
@@ -460,8 +460,8 @@ class TestWsCommands(RFIDAppCase):
         Also on a site that does not keep its communication: the record of a
         failure is not a debugging aid.
         """
-        self.env['ir.config_parameter'].sudo().set_param(
-            'hr_rfid.save_webstack_communications', 'false')
+        self.env['ir.config_parameter'].sudo().set_bool(
+            'hr_rfid.save_webstack_communications', False)
         ws = self._ws()
         ctrl = self._go_online(ws)
         with patch.object(type(ws), '_hw_parse_event',

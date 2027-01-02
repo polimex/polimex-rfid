@@ -18,8 +18,8 @@ from datetime import timedelta
 
 from odoo import SUPERUSER_ID, api
 from odoo.exceptions import LockError, UserError
+from odoo.http.retrying import retrying
 from odoo.modules.registry import Registry
-from odoo.service.model import retrying
 from odoo.tests.common import BaseCase, get_db_name, tagged
 from odoo.tools import mute_logger
 
@@ -112,7 +112,7 @@ class TestTwoTillsSellToOneCustomer(BaseCase):
                 self._register(self._env(first), 0)
 
             with self.assertRaises(UserError) as refused:
-                # As every click on a button is served (odoo/http.py).
+                # As every click on a button is served (odoo/http).
                 retrying(lambda: self._register(env, 1), env)
 
             self.assertIn("already has access", str(refused.exception))

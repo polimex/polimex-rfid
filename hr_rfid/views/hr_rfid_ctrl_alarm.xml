@@ -37,26 +37,26 @@
                                 invisible="enabled"/>
                         <div class="oe_button_box" name="button_box">
                             <button name="disarm" type="object" class="oe_stat_button text-danger"
-                                    icon="fa-shield"
+                                    icon="security"
                                     help="This alarm is currently ARMED and monitoring for intrusions. Click to DISARM and temporarily disable monitoring."
                                     groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                     invisible="armed!='arm'">
                                 Disarm
                             </button>
                             <button name="arm" type="object" class="oe_stat_button text-success"
-                                    icon="fa-shield"
+                                    icon="security"
                                     help="This alarm is currently DISARMED and not monitoring. Click to ARM and start monitoring for intrusions."
                                     groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                     invisible="armed!='disarm'">
                                 Arm
                             </button>
-                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
+                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="format_list_bulleted"
                                     context="{'xml_id':'hr_rfid_event_system'}"
                                     help="View technical events for this alarm line (arm/disarm actions, sensor faults, communication errors)"
                                     invisible="system_event_count==0">
                                 <field name="system_event_count" widget="statinfo" string="System Events"/>
                             </button>
-                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-user"
+                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="person" icon_class="oi-filled"
                                     context="{'xml_id':'hr_rfid_event_user'}"
                                     help="View alarm triggers and user-related events (motion detected, door opened while armed)"
                                     invisible="user_event_count==0">
@@ -117,11 +117,11 @@
                                 <div class="oe_kanban_details">
                                     <div class="position-absolute top-0 end-0 mt-2 me-2">
                                         <span t-if="record.siren_state.raw_value and record.armed.raw_value != 'no_alarm'"
-                                              class="fa fa-bell text-danger me-1" title="Siren On"/>
+                                              class="oi oi-filled text-danger me-1" data-icon="notifications" title="Siren On"/>
                                         <span t-if="record.armed.raw_value == 'arm'"
-                                              class="fa fa-shield text-danger" title="Armed"/>
+                                              class="oi text-danger" data-icon="security" title="Armed"/>
                                         <span t-if="record.armed.raw_value == 'disarm'"
-                                              class="fa fa-shield text-success" title="Disarmed"/>
+                                              class="oi text-success" data-icon="security" title="Disarmed"/>
                                     </div>
                                     <div class="o_kanban_record_top mb-2">
                                         <div class="o_kanban_record_headings">
@@ -140,11 +140,11 @@
                                                    decoration-danger="state in ['s1','s2','s12']"/>
                                         </li>
                                         <li t-if="record.door_id.raw_value">
-                                            <i class="fa fa-door-open me-1" title="Door"/>
+                                            <i class="oi me-1" data-icon="login" title="Door"/>
                                             <field name="door_id"/>
                                         </li>
                                         <li t-if="record.alarm_group_id.raw_value">
-                                            <i class="fa fa-users me-1" title="Group"/>
+                                            <i class="oi oi-filled me-1" data-icon="group" title="Group"/>
                                             <field name="alarm_group_id"/>
                                         </li>
                                     </ul>
@@ -156,28 +156,28 @@
                                                     t-if="record.armed.raw_value == 'disarm'"
                                                     groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                                     class="btn btn-link btn-sm ps-0 pe-1">
-                                                <i class="fa fa-shield text-danger"/>
+                                                <i class="oi text-danger" data-icon="security"/>
                                             </button>
                                             <button name="disarm" type="object" title="Disarm the alarm line"
                                                     t-if="record.armed.raw_value == 'arm'"
                                                     groups="hr_rfid.hr_rfid_view_door_arm_disarm"
                                                     class="btn btn-link btn-sm ps-0 pe-1">
-                                                <i class="fa fa-universal-access text-success"/>
+                                                <i class="oi text-success" data-icon="accessibility"/>
                                             </button>
                                             <span t-if="record.user_event_count.raw_value > 0"
                                                   class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_event_user'}" class="text-reset text-decoration-none">
-                                                    <i class="fa fa-user" title="User Events"/>
-                                                    <t t-esc="record.user_event_count.value"/>
+                                                    <i class="oi oi-filled" data-icon="person" title="User Events"/>
+                                                    <t t-out="record.user_event_count.value"/>
                                                 </a>
                                             </span>
                                             <span t-if="record.system_event_count.raw_value > 0"
                                                   class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_event_system'}" class="text-reset text-decoration-none">
-                                                    <i class="fa fa-microchip" title="System Events"/>
-                                                    <t t-esc="record.system_event_count.value"/>
+                                                    <i class="oi" data-icon="memory" title="System Events"/>
+                                                    <t t-out="record.system_event_count.value"/>
                                                 </a>
                                             </span>
                                         </div>
@@ -224,8 +224,8 @@
                     <field name="door_id"/>
                     <field name="controller_id"/>
                     <searchpanel>
-                        <field name="controller_id" icon="fa-info-circle" color="#875A7B"/>
-                        <field name="door_id" icon="fa-info-circle" color="#875A7B"/>
+                        <field name="controller_id" icon="info" icon_class="oi-filled" color="#875A7B"/>
+                        <field name="door_id" icon="info" icon_class="oi-filled" color="#875A7B"/>
                     </searchpanel>
 
                 </search>

@@ -173,13 +173,13 @@ While the backend methods are ready, UI buttons can be added later:
         string="Direct Print" 
         type="object" 
         class="btn-primary"
-        icon="fa-print"/>
+        icon="print"/>
 
 <button name="test_printer_connection" 
         string="Test Printer" 
         type="object" 
         class="btn-secondary"
-        icon="fa-plug"/>
+        icon="power"/>
 ```
 
 ## License

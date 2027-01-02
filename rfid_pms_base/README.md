@@ -37,7 +37,7 @@ RFID PMS Base bridges the gap between property management and access control, pr
 
 ## 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - hr_rfid module
 - Python 3.8+
 
@@ -258,7 +258,7 @@ class CustomPMSRoom(models.Model):
 # Notify external PMS
 @api.model
 def create_booking_webhook(self, booking_data):
-    webhook_url = self.env['ir.config_parameter'].get_param('pms.webhook.url')
+    webhook_url = self.env['ir.config_parameter'].sudo().get_str('pms.webhook.url')
     requests.post(webhook_url, json={
         'room': booking_data['room_id'],
         'guest': booking_data['guest_name'],

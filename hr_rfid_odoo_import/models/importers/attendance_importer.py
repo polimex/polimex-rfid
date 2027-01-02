@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 import logging
 import time
-from datetime import datetime, time as day_start
+from datetime import UTC, datetime, time as day_start
+from zoneinfo import ZoneInfo
 
 import psycopg2
-from pytz import timezone, utc
 
 from odoo import fields
 from odoo.exceptions import UserError
-from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
+from odoo.sql_db import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 from odoo.tools import SQL
 from odoo.tools.misc import format_date
 
@@ -30,21 +30,12 @@ ATTENDANCE_CURSOR = 'attendance:hr.attendance'
 #: Where working out the figures got to, and what it found - kept with the
 #: cursors so it survives the pass.
 FIGURES_KEY = 'attendance:figures'
-#: Hours. Regular hours further than this from worked minus extra do not hold
-#: (under two seconds - below what any report rounds to).
+#: Hours. A difference smaller than this is the rounding of the other system
+#: (under two seconds), not a break somebody took.
 FIGURE_TOLERANCE = 0.0005
-#: Regular hours that are not worked minus extra, on the attendance aliased
-#: ``a`` - one definition for finding a person and for splitting their rows,
-#: so a person found always has rows to put right. Null on a row without
-#: worked hours, which is why it is asked together with that.
-REGULAR_HOURS_DISAGREE = SQL(
-    "abs(COALESCE(a.expected_hours, 0)"
-    " - (a.worked_hours - COALESCE(a.overtime_hours, 0))) > %s",
-    FIGURE_TOLERANCE,
-)
 #: People named in a protocol line before "and N more".
 PEOPLE_NAMED = 5
-#: What a person's own records can make core's overtime run refuse. Anything
+#: What a person's own records can make core's time rules refuse. Anything
 #: else - a ValueError included - is a fault in the code, and it must show as
 #: one rather than be counted as a problem in somebody's days.
 FIGURES_DATA_ERRORS = (UserError, psycopg2.IntegrityError, psycopg2.DataError)
@@ -65,16 +56,16 @@ def refused_beside(start, stop, other_start, other_stop):
     """Whether core refuses a stay of a person beside another of theirs.
 
     hr.attendance._check_validity (odoo/addons/hr_attendance/models/
-    hr_attendance.py:206-246), asked of the new stay AND of an open one at the
+    hr_attendance.py), asked of the new stay AND of an open one at the
     moment somebody closes it:
 
-    * two open stays (no check-out) may not sit side by side (:224-234);
-    * a stay may not begin while another is running (:219);
-    * a closed stay may not have another begin inside it (:238-246).
+    * two open stays (no check-out) may not sit side by side;
+    * a stay may not begin while another is running;
+    * a closed stay may not have another begin inside it.
 
     An open stay runs until somebody closes it, so it holds all the time from
     its check-in on. Core lets a closed stay be written after an open one has
-    begun, and then refuses to close the open one (:238-246) - or, where the
+    begun, and then refuses to close the open one - or, where the
     check is bypassed, counts that time twice. So here the open stay is taken
     for what it will become: a closed stay may not begin after it, and it may
     not begin before a stay that ends after it.
@@ -169,6 +160,8 @@ class AttendanceImporter(PhaseImporter):
         links = {name: linked for name, linked in ATTENDANCE_LINKS.items()
                  if name in source_fields_info and name in target_fields}
         fields_to_read += links
+        if 'worked_hours' in source_fields_info:
+            fields_to_read.append('worked_hours')
 
         # Attendance belongs to the employee's company. Reading globally and
         # dropping foreign rows in the loop reported the WHOLE source as this
@@ -183,10 +176,13 @@ class AttendanceImporter(PhaseImporter):
         rejected = 0
         skipped = 0
 
-        # date is a stored computed field in v19 (from check_in + tz)
-        # We must include it in SQL INSERT since it's required
-        has_date_col = 'date' in target_fields
-        columns = ['employee_id', 'check_in', 'check_out']
+        # Everything the ORM would have filled in and a raw INSERT does not: the
+        # day (from the check-in and the person's zone), the time type and the
+        # state. An attendance of the other system never waited for an approval,
+        # so it does not wait for one here; and only a validated one is counted
+        # by the time rules (hr_attendance.py, _get_source_extra_fields_domain).
+        columns = ['employee_id', 'check_in', 'check_out', 'break_duration',
+                   'state', 'work_entry_type_id', 'date', 'day_of_date']
         # Carried attendance is the machine's, not a person's: it came from
         # the other system's own door events. A raw INSERT bypasses the ORM
         # default, so the stamp is written here - without it every carried
@@ -195,13 +191,12 @@ class AttendanceImporter(PhaseImporter):
         stamps_origin = 'in_mode' in target_fields
         if stamps_origin:
             columns.append('in_mode')
-        if has_date_col:
-            columns.append('date')
         columns += links
 
         rows = []
         src_ids = []
         zones = {}
+        time_types = {}
         for rec in source_records:
             emp_target = self.b._map_m2o('hr.employee', rec.get('employee_id'))
             if not emp_target:
@@ -213,11 +208,14 @@ class AttendanceImporter(PhaseImporter):
                 emp_target,
                 check_in,
                 rec.get('check_out') or None,
+                self._break_taken_there(rec),
+                'validated',
+                self._time_type_of(emp_target, time_types),
             ]
+            day = self._attendance_date(emp_target, check_in, zones)
+            row += [day, str(day.weekday()) if day else None]
             if stamps_origin:
                 row.append('rfid')
-            if has_date_col:
-                row.append(self._attendance_date(emp_target, check_in, zones))
             row += [self.b.linked_here(linked, rec.get(name)) or None
                     for name, linked in links.items()]
 
@@ -254,6 +252,36 @@ class AttendanceImporter(PhaseImporter):
             # purpose are not records that fell through.
             status='partial' if note else 'done', error=note,
         ))
+
+    @staticmethod
+    def _break_taken_there(rec):
+        """The hours of a stay that the other system did not count as worked.
+
+        The older versions take the lunch break of the working schedule out of
+        the hours worked; here they are the stay less the break written on the
+        attendance (hr_attendance.py, _compute_worked_hours). So what was left
+        out over there is the break here, and the day reads the hours the
+        person was paid by. Zero hours over there is a day nobody counted.
+        """
+        worked = rec.get('worked_hours') or 0.0
+        if worked <= 0 or not rec.get('check_in') or not rec.get('check_out'):
+            return 0.0
+        to_datetime = fields.Datetime.to_datetime
+        stay = (to_datetime(rec['check_out']) - to_datetime(rec['check_in'])).total_seconds() / 3600
+        return stay - worked if stay - worked > FIGURE_TOLERANCE else 0.0
+
+    def _time_type_of(self, employee_id, time_types):
+        """The time type an attendance of this person gets here: the one their company uses.
+
+        The default of the field is the one of the company the transfer was
+        started from (hr_attendance.py, work_entry_type_id).
+
+        :param time_types: {employee id: time type id}, filled as people come up
+        """
+        if employee_id not in time_types:
+            company = self.env['hr.employee'].sudo().browse(employee_id).company_id
+            time_types[employee_id] = company.attendance_work_entry_type_id.id or None
+        return time_types[employee_id]
 
     def _leave_out_stays_recorded_here(self, columns, rows, src_ids):
         """Leave out every stay core would refuse beside what is recorded here.
@@ -331,21 +359,39 @@ class AttendanceImporter(PhaseImporter):
         page that holds an open stay has no latest moment - that stay holds
         all the time after it. A row whose check-out is before its check-in
         (old data) is counted by both of its moments.
+
+        The time rules cut a stay in pieces - the working day, the hour after
+        it - each a record that names the stay it was cut from: it is read as
+        the one stay it was. What a rule adds for hours that are missing is not
+        a stay of anybody.
         """
         earliest = min(min(start, stop) if stop else start
                        for _row, _sid, start, stop in pending)
         ends = [max(start, stop) if stop else None
                 for _row, _sid, start, stop in pending]
         before_the_latest = (SQL("") if None in ends
-                             else SQL("AND check_in <= %s", max(ends)))
-        self.env['hr.attendance'].flush_model(['employee_id', 'check_in', 'check_out'])
+                             else SQL("AND a.check_in <= %s", max(ends)))
+        self.env['hr.attendance'].flush_model([
+            'employee_id', 'check_in', 'check_out', 'source_attendance_id', 'time_rule_id'])
+        self.env['hr.time.rule'].flush_model(['threshold_operator'])
         self.env.cr.execute(SQL(
             """
-            SELECT employee_id, check_in, check_out
-              FROM hr_attendance
-             WHERE employee_id = ANY(%s)
-               AND (check_out IS NULL OR (check_out >= %s %s))
-             ORDER BY check_in, id
+            WITH piece AS (
+                SELECT a.id, a.employee_id, a.check_in, a.check_out,
+                       COALESCE(a.source_attendance_id, a.id) AS stay
+                  FROM hr_attendance a
+             LEFT JOIN hr_time_rule r ON r.id = a.time_rule_id
+                 WHERE a.employee_id = ANY(%s)
+                   AND r.threshold_operator IS DISTINCT FROM 'less_than'
+            )
+            SELECT employee_id, min(check_in),
+                   CASE WHEN bool_and(check_out IS NOT NULL) THEN max(check_out) END
+              FROM piece
+             WHERE stay IN (
+                   SELECT a.stay FROM piece a
+                    WHERE a.check_out IS NULL OR (a.check_out >= %s %s))
+             GROUP BY employee_id, stay
+             ORDER BY min(check_in), stay
             """, people, earliest, before_the_latest,
         ))
         here = {}
@@ -390,8 +436,8 @@ class AttendanceImporter(PhaseImporter):
         def named(person):
             """Name and first day, the day as the person lived it."""
             employee = known.get(person)
-            moment = utc.localize(fields.Datetime.to_datetime(first[person]))
-            tz = self._person_tz(employee) if employee else utc
+            moment = fields.Datetime.to_datetime(first[person]).replace(tzinfo=UTC)
+            tz = self._person_tz(employee) if employee else UTC
             return self.env._(
                 "%(name)s from %(day)s",
                 name=employee.name if employee else '#%s' % person,
@@ -410,20 +456,15 @@ class AttendanceImporter(PhaseImporter):
 
     @staticmethod
     def _person_tz(employee):
-        """The zone core cuts this person's overtime days and weeks in.
-
-        The person's own (hr_attendance.py:273, _get_overtimes_to_update_domain;
-        :686, _get_localized_times), and so the zone of every day the set
-        reads (hr_attendance_multi_rfid, hr.employee._local_tz) - which this
-        module cannot call, as it does not depend on it.
-        """
-        return timezone(employee.sudo().tz or 'UTC')
+        """The zone core cuts this person's days and weeks in for the time rules
+        (hr_time_rule_source_mixin.py, _collect_time_rule_outputs)."""
+        return ZoneInfo(employee.sudo()._get_tz())
 
     def _attendance_date(self, employee_id, check_in, zones):
         """The date core gives an attendance that began at this moment.
 
         The column is core's own, so it is filled by core's rule for it
-        (odoo/addons/hr_attendance/models/hr_attendance.py:90, _compute_date:
+        (odoo/addons/hr_attendance/models/hr_attendance.py, _compute_date:
         the check-in read in ``employee._get_tz()``), and a record carried
         over reads exactly like one the doors made. The UTC date written here
         before filed a stay begun between 00:00 and 03:00 in Sofia under the
@@ -435,19 +476,18 @@ class AttendanceImporter(PhaseImporter):
         if not check_in:
             return None
         if employee_id not in zones:
-            zones[employee_id] = timezone(
-                self.env['hr.employee'].browse(employee_id).sudo()._get_tz())
+            zones[employee_id] = self._person_tz(
+                self.env['hr.employee'].browse(employee_id))
         moment = fields.Datetime.to_datetime(check_in)
-        return utc.localize(moment).astimezone(zones[employee_id]).date()
+        return moment.replace(tzinfo=UTC).astimezone(zones[employee_id]).date()
 
     def _settle_attendance_figures(self):
         """Give the transferred attendance the figures the ORM would have.
 
         The step above inserts with SQL for speed, so nothing computed the
-        stored figures: worked hours stayed empty and core's overtime run
-        never ran. Customer case, 12.10.2026: after a transfer more than half
-        of the closed attendances read 0 hours worked, and about a third had
-        regular hours that were not worked minus extra.
+        stored figures: worked hours stayed empty and core's time rules never
+        ran. Customer case, 12.10.2026: after a transfer more than half of the
+        closed attendances read 0 hours worked.
 
         A step of its own, run once the read is finished: a fault here must
         not take back attendance that has already landed, and a person's
@@ -522,12 +562,12 @@ class AttendanceImporter(PhaseImporter):
              WHERE a.employee_id > %(after)s
                AND emp.company_id = ANY(%(companies)s)
                AND a.check_out IS NOT NULL
-               AND (a.worked_hours IS NULL OR %(disagrees)s)
+               AND a.worked_hours IS NULL
              ORDER BY a.employee_id
              LIMIT 1
             """,
             module=EXTERNAL_ID_MODULE, length=len(prefix), prefix=prefix,
-            after=after, companies=companies, disagrees=REGULAR_HOURS_DISAGREE,
+            after=after, companies=companies,
         ))
         row = self.env.cr.fetchone()
         return row and row[0]
@@ -535,53 +575,39 @@ class AttendanceImporter(PhaseImporter):
     def _settle_person(self, Attendance, employee):
         """Put one person's figures right. False when their rows are busy.
 
-        Core's overtime run deletes and recreates every overtime line in the
-        range it is given, and a recreated line loses the manager's decision
-        on it (hr_attendance.py, _update_overtime; hr_attendance_overtime.py,
-        _compute_status). It also needs the person's schedule, which core has
-        only inside a version (hr_employee.py, _get_version_periods): before
-        the first version it counts the WHOLE day as approved extra time
-        (measured: 08:00-17:00 read 9 extra and -1 regular, also for a day
-        entered by hand). Core's own "Regenerate overtimes" therefore never
-        reaches before the version (hr_attendance_overtime_ruleset.py,
-        _attendances_to_regenerate_for), and on a transferred database the
-        versions begin at the transfer while the history runs years back. So
-        the rows are cured three ways:
+        Core's time rules work out the extra time of every day they are given
+        again, the days somebody has decided about among them. They also need
+        the person's schedule, which core has only inside a version
+        (hr_employee.py, _get_version_periods): before the first version the
+        WHOLE day would be extra time. On a transferred database the versions
+        begin at the transfer while the history runs years back. So the rows
+        are cured two ways:
 
-        - worked hours present, regular hours disagreeing: only the regular
-          hours are recomputed, and the overtime lines are left alone;
-        - no worked hours, before the first version: the hours are worked out
-          (``modified`` on the two times, the way core marks a record whose
-          times changed, as l10n_gcc_invoice/models/account_move.py:61 does
-          after its own raw update) and nothing else - no rules apply there,
-          exactly as core's button leaves them;
-        - no worked hours, inside a version: the same, and core's overtime run
-          follows, as after every create. It gets one run of such rows at a
-          time, cut at every row that has its hours and at every local week,
-          so a day that was right - approved or refused - between them is
-          never in its range. A day or a week that holds both kinds is worked
-          out again as a whole, as core does whenever a stay of it changes.
+        - before the first version: the hours are worked out (``modified`` on
+          the two times, the way core marks a record whose times changed, as
+          l10n_gcc_invoice/models/account_move.py does after its own raw
+          update) and nothing else;
+        - inside a version: the same, and core's time rules follow, as after
+          every create (hr_time_rule_source_mixin.py, create). They get one
+          run of such rows at a time, cut at every row that has its hours and
+          at every local week, so a day that was right - approved or refused -
+          between them is never in their range. A day or a week that holds
+          both kinds is worked out again as a whole, as core does whenever a
+          stay of it changes.
 
-        Regular hours are marked in all three, because core marks them in its
-        overtime run only since odoo/odoo 17577a1f9c6 (in 19.0 since
-        30.03.2026), and the transfer target is often an older server. Each
-        unit has its own savepoint, so what one of them refuses costs only
-        that unit.
+        Each unit has its own savepoint, so what one of them refuses costs
+        only that unit.
         """
-        disagreeing, before, runs = self._figures_to_settle(employee)
-        units = [(disagreeing, False, False)] if disagreeing else []
-        units += [(before, True, False)] if before else []
-        units += [(run, True, True) for run in runs]
-        for rows, mark, regenerate in units:
+        before, runs = self._figures_to_settle(employee)
+        units = [(before, False)] if before else []
+        units += [(run, True) for run in runs]
+        for rows, with_rules in units:
             attendances = Attendance.browse(row[0] for row in rows)
             try:
                 with self.env.cr.savepoint():
-                    if mark:
-                        attendances.modified(FIGURES_TIMES)
-                    if regenerate:
-                        attendances._update_overtime()
-                    self.env.add_to_compute(
-                        Attendance._fields['expected_hours'], attendances)
+                    attendances.modified(FIGURES_TIMES)
+                    if with_rules:
+                        attendances._trigger_time_rules()
                     Attendance.env.flush_all()
             except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY:
                 return False
@@ -597,53 +623,46 @@ class AttendanceImporter(PhaseImporter):
         return True
 
     def _figures_to_settle(self, employee):
-        """This person's rows whose figures do not hold, split by their cure.
+        """This person's rows without worked hours, split by their cure.
 
-        Returns ``(disagreeing, before, runs)`` of ``(id, check_in)`` rows:
-        those with worked hours whose regular hours disagree; those without
-        worked hours from before the person's first version; and those without
-        worked hours inside a version, cut into runs - each within one local
-        week (core's weeks, MO-SU in the person's zone), with no row between
-        its first and its last that has its hours.
+        Returns ``(before, runs)`` of ``(id, check_in)`` rows: those from
+        before the person's first version; and those inside a version, cut into
+        runs - each within one local week (MO-SU in the person's zone), with no
+        row between its first and its last that has its hours.
         """
         tz = self._person_tz(employee)
         earliest = employee.sudo().with_context(active_test=True).version_ids.sorted('date_start')[:1]
         first = None
         if earliest:
-            # The first moment core has a schedule for this person: midnight of
-            # the first version's start in that version's working hours, or in
-            # the person's own zone without them (hr_employee.py:1627-1628,
-            # _get_version_periods) - not the zone of the weeks below.
-            version_tz = timezone(earliest.resource_calendar_id.tz
-                                  if earliest.resource_calendar_id
-                                  else earliest.employee_id.resource_id.tz or 'UTC')
-            first = version_tz.localize(datetime.combine(
-                earliest.date_start, day_start.min)).astimezone(utc).replace(tzinfo=None)
+            # The first moment core has a schedule for this person: the
+            # midnight its first version starts at, where the person is.
+            first = datetime.combine(
+                earliest.date_start, day_start.min, tzinfo=tz,
+            ).astimezone(UTC).replace(tzinfo=None)
         self.env.cr.execute(SQL(
             """
-            SELECT a.id, a.check_in, a.worked_hours IS NULL, %s
+            SELECT a.id, a.check_in, a.worked_hours IS NULL
               FROM hr_attendance a
              WHERE a.employee_id = %s AND a.check_out IS NOT NULL
              ORDER BY a.check_in, a.id
-            """, REGULAR_HOURS_DISAGREE, employee.id,
+            """, employee.id,
         ))
-        disagreeing, before, runs, run = [], [], [], []
-        for att_id, check_in, unfigured, disagrees in self.env.cr.fetchall():
-            week = utc.localize(check_in).astimezone(tz).isocalendar()[:2]
+        before, runs, run = [], [], []
+        for att_id, check_in, unfigured in self.env.cr.fetchall():
+            week = check_in.replace(tzinfo=UTC).astimezone(tz).isocalendar()[:2]
             # A run ends at a row that has its hours, and where the week changes.
             if run and (not unfigured or week != run[-1][2]):
                 runs.append([row[:2] for row in run])
                 run = []
             if not unfigured:
-                if disagrees:
-                    disagreeing.append((att_id, check_in))
-            elif first is None or check_in < first:
+                continue
+            if first is None or check_in < first:
                 before.append((att_id, check_in))
             else:
                 run.append((att_id, check_in, week))
         if run:
             runs.append([row[:2] for row in run])
-        return disagreeing, before, runs
+        return before, runs
 
     def _note_unfigured(self, employee, rows, exc):
         """Remember, with the cursors, whose figures could not be worked out."""
@@ -655,7 +674,7 @@ class AttendanceImporter(PhaseImporter):
         key = str(employee.id)
         known = failed.get(key) or {}
         # The day as the person lived it, not the server's UTC date.
-        day = utc.localize(rows[0][1]).astimezone(
+        day = rows[0][1].replace(tzinfo=UTC).astimezone(
             self._person_tz(employee)).date().isoformat()
         # An exception may carry no text at all (a bare ValueError()); its
         # kind is then the only thing to say, and failing here would lose the

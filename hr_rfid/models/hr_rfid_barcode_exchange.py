@@ -307,9 +307,7 @@ class HrRfidBarcodeExchange(models.Model):
                 self.env._("The request is handled"),
                 self.env._("Its scans are recorded. No door was opened for them."),
             )
-        # Shows the form again as it is now.
-        action["params"]["next"] = {"type": "ir.actions.act_window_close"}
-        return action
+        return self._and_show_the_new_state(action)
 
     @api.model
     def _cron_reprocess_failed(self):

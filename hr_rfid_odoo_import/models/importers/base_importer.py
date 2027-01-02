@@ -53,6 +53,37 @@ SITE_OF = 'site of %s'
 OWN_GROUP = 'own group of hr.rfid.site'
 
 
+#: {model of the other system: the model that keeps those records here}. Odoo
+#: 20 keeps the kinds of leave with the time types. Everything that names a
+#: record of the other system - what is read, the map of this transfer, the
+#: NAME of the external ID - stays under the model of the other system, so a
+#: transfer made before this system was upgraded is still recognised.
+MODELS_HERE = {
+    'hr.leave.type': 'hr.work.entry.type',
+}
+
+#: Records both systems get from Odoo itself whose external ID changed along
+#: with the model: {over there: here}. Taken from the data of both versions
+#: (19.0 hr_holidays/data/hr_leave_type_data.xml together with
+#: hr_work_entry_holidays/data/hr_leave_type_data.xml, 20.0
+#: hr_work_entry/data/hr_work_entry_type_data.xml).
+SHIPPED_HERE = {
+    'hr_holidays.leave_type_paid_time_off':
+        'hr_work_entry.generic_work_entry_type_legal_leave',
+    'hr_holidays.leave_type_sick_time_off':
+        'hr_work_entry.generic_work_entry_type_sick_leave',
+    'hr_holidays.leave_type_compensatory_days':
+        'hr_work_entry.generic_work_entry_type_compensatory',
+    'hr_holidays.leave_type_unpaid':
+        'hr_work_entry.generic_work_entry_type_unpaid_leave',
+}
+
+
+def model_here(model):
+    """The model of this system that keeps the records of that model."""
+    return MODELS_HERE.get(model, model)
+
+
 def normalise_source_slug(value):
     """The source identity as it appears inside an external ID.
 
@@ -625,7 +656,7 @@ class BaseImporter:
         """Which of these records came across before (or after) a moment."""
         prefix = self.identity_prefix(model)
         identities = self.env['ir.model.data'].sudo().search([
-            ('module', '=', EXTERNAL_ID_MODULE), ('model', '=', model),
+            ('module', '=', EXTERNAL_ID_MODULE), ('model', '=', model_here(model)),
             ('name', 'in', [f'{prefix}{source_id}' for source_id in source_ids]),
             ('create_date', operator, moment)])
         return {int(identity.name[len(prefix):]) for identity in identities}
@@ -671,7 +702,7 @@ class BaseImporter:
         system's records were counted as this one's.
         """
         return self.env['ir.model.data'].sudo().search_read(
-            [('model', '=', model),
+            [('model', '=', model_here(model)),
              ('module', '=', EXTERNAL_ID_MODULE),
              ('name', '=like', self.identity_prefix(model).replace('_', r'\_') + '%')],
             ['name', 'res_id'])
@@ -884,12 +915,12 @@ class BaseImporter:
             Created/updated recordset
         """
         if not data_list:
-            return self.env[model_name]
+            return self.env[model_here(model_name)]
         # How many of these were here already, for the protocol line of the
         # step (_make_result): a record that is refreshed is not one that was
         # brought. Asked before the load, which makes the missing ones.
         already_here = self._count_already_here(data_list)
-        Model = self.env[model_name].with_context(**IMPORT_CONTEXT)
+        Model = self.env[model_here(model_name)].with_context(**IMPORT_CONTEXT)
         records = Model._load_records(data_list)
         self._note_refreshed(model_name, already_here)
         return records
@@ -968,7 +999,7 @@ class BaseImporter:
         without one came into being here. Asked of the database in one query:
         the vending history of a big site is hundreds of thousands of rows.
         """
-        self.env[model].flush_model()
+        self.env[model_here(model)].flush_model()
         self.env['ir.model.data'].flush_model()
         self.env.cr.execute(SQL(
             """
@@ -981,8 +1012,8 @@ class BaseImporter:
                       AND d.module = %(module)s AND d.name LIKE %(name)s)
             """,
             field=SQL.identifier(field),
-            table=SQL.identifier(self.env[model]._table),
-            values=list(values), model=model, module=EXTERNAL_ID_MODULE,
+            table=SQL.identifier(self.env[model_here(model)]._table),
+            values=list(values), model=model_here(model), module=EXTERNAL_ID_MODULE,
             name=EXTERNAL_ID_PREFIX.replace('_', r'\_') + '%',
         ))
         return {row[0] for row in self.env.cr.fetchall()}
@@ -1042,7 +1073,7 @@ class BaseImporter:
             Recordset on success, empty recordset on failure.
         """
         if not data_list:
-            return self.env[model_name]
+            return self.env[model_here(model_name)]
         try:
             with self.env.cr.savepoint():
                 return self._load_records(model_name, data_list)
@@ -1056,7 +1087,7 @@ class BaseImporter:
             # over a step that had in fact delivered all sixty-four.
             if note:
                 self.note_skip_reason(str(e).split('\n')[0][:160])
-            return self.env[model_name]
+            return self.env[model_here(model_name)]
 
     def _try_load_records_quiet_env(self, model_env, data_list):
         """_try_load_records on a caller-prepared environment.
@@ -1123,7 +1154,7 @@ class BaseImporter:
         prefix = model.replace('.', '_')
         by_name = {self._xml_id_name(prefix, sid): sid for sid in source_ids}
         # Model-derived table name (trusted, not user input).
-        table = self.env[model]._table
+        table = self.env[model_here(model)]._table
         found = {}
         names = list(by_name)
         for i in range(0, len(names), 10000):
@@ -1132,7 +1163,7 @@ class BaseImporter:
                 f"SELECT d.name, d.res_id FROM ir_model_data d "
                 f'JOIN "{table}" t ON t.id = d.res_id '
                 f"WHERE d.module = %s AND d.model = %s AND d.name = ANY(%s)",
-                (EXTERNAL_ID_MODULE, model, chunk),
+                (EXTERNAL_ID_MODULE, model_here(model), chunk),
             )
             for name, res_id in self.env.cr.fetchall():
                 found[by_name[name]] = res_id
@@ -1172,9 +1203,10 @@ class BaseImporter:
             if row['module'].startswith('__'):
                 # Written by an import on the source side, not shipped data.
                 continue
-            target = self.env.ref('%s.%s' % (row['module'], row['name']),
+            shipped = '%s.%s' % (row['module'], row['name'])
+            target = self.env.ref(SHIPPED_HERE.get(shipped, shipped),
                                   raise_if_not_found=False)
-            if target and target._name == model:
+            if target and target._name == model_here(model):
                 matched[row['res_id']] = target.id
         return matched
 
@@ -1230,7 +1262,7 @@ class BaseImporter:
             recordset - the record found, or empty when no external ID names
             it (=> NEW).
         """
-        Model = self.env[model].sudo().with_context(active_test=False)
+        Model = self.env[model_here(model)].sudo().with_context(active_test=False)
         target_id = self._get_target_id(model, source_id)
         if not target_id:
             target_id = self._resolve_from_imd(model, source_id)
@@ -1270,7 +1302,7 @@ class BaseImporter:
             "now() at time zone \'UTC\') "
             "ON CONFLICT (module, name) DO NOTHING",
             (EXTERNAL_ID_MODULE, self._xml_id_name(model.replace('.', '_'), source_id),
-             model, target_id),
+             model_here(model), target_id),
         )
 
     def _direct_sql_insert_tracked(self, table, columns, rows, model, source_ids,
@@ -1367,7 +1399,7 @@ class BaseImporter:
                 "(module, name, model, res_id, noupdate, create_date, write_date) "
                 "VALUES %s ON CONFLICT (module, name) DO NOTHING",
                 [
-                    (EXTERNAL_ID_MODULE, self._xml_id_name(prefix, sid), model, nid, True)
+                    (EXTERNAL_ID_MODULE, self._xml_id_name(prefix, sid), model_here(model), nid, True)
                     for nid, sid in accepted
                 ],
                 template="(%s, %s, %s, %s, %s, now() at time zone 'UTC', now() at time zone 'UTC')",
@@ -1507,9 +1539,9 @@ class BaseImporter:
         imd = self.env['ir.model.data'].sudo().search([
             ('module', '=', EXTERNAL_ID_MODULE),
             ('name', '=', name),
-            ('model', '=', model),
+            ('model', '=', model_here(model)),
         ], limit=1)
-        if imd.res_id and self.env[model].sudo().browse(imd.res_id).exists():
+        if imd.res_id and self.env[model_here(model)].sudo().browse(imd.res_id).exists():
             self._set_target_id(model, source_id, imd.res_id)
             return imd.res_id
         return False
@@ -1541,7 +1573,7 @@ class BaseImporter:
         Imd = self.env['ir.model.data'].sudo()
         expected = self._xml_id_name(model.replace('.', '_'), source_id)
         carried = Imd.search([
-            ('model', '=', model), ('res_id', '=', record.id),
+            ('model', '=', model_here(model)), ('res_id', '=', record.id),
             ('module', '=', EXTERNAL_ID_MODULE),
             ('name', '=like', EXTERNAL_ID_PREFIX + self.source_slug + '_%'),
         ], limit=1)
@@ -1557,7 +1589,7 @@ class BaseImporter:
         Imd.search([('module', '=', EXTERNAL_ID_MODULE), ('name', '=', expected)]).unlink()
         Imd.create({
             'module': EXTERNAL_ID_MODULE, 'name': expected,
-            'model': model, 'res_id': record.id, 'noupdate': True,
+            'model': model_here(model), 'res_id': record.id, 'noupdate': True,
         })
         self._set_target_id(model, source_id, record.id)
         _logger.info("%s: adopted target record %s as source %s (%s)",
@@ -1714,7 +1746,7 @@ class BaseImporter:
         non-column fields such as Many2many.
         """
         return {
-            name for name, field in self.env[model]._fields.items()
+            name for name, field in self.env[model_here(model)]._fields.items()
             if field.store and field.column_type
         }
 
@@ -1921,8 +1953,8 @@ class BaseImporter:
 
         def describe(item):
             (model, ident), count = item
-            label = (self.env[model]._description
-                     if model in self.env else model)
+            label = (self.env[model_here(model)]._description
+                     if model_here(model) in self.env else model)
             return self.env._(
                 "%(kind)s №%(num)s (%(count)s link(s))",
                 kind=label, num=ident, count=count)
@@ -1966,8 +1998,8 @@ class BaseImporter:
             if model is None:
                 what = ident
             else:
-                label = (self.env[model]._description
-                         if model in self.env else model)
+                label = (self.env[model_here(model)]._description
+                         if model_here(model) in self.env else model)
                 what = self.env._(
                     "%(kind)s №%(num)s from the other system has no match "
                     "here", kind=label, num=ident)

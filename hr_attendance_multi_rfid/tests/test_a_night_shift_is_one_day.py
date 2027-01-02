@@ -10,9 +10,10 @@ forgotten there kept the following evening's entry from counting.
 
 from datetime import timedelta
 
-from odoo import Command, fields
+from odoo import fields
 from odoo.tests import tagged
 
+from .common import work_rows
 from .test_a_new_entry_after_a_forgotten_badge import ForgottenBadgeCase
 
 
@@ -33,26 +34,15 @@ class TestANightShiftIsOneDay(ForgottenBadgeCase):
     @classmethod
     def _weeknights(cls, name, evening=22.0, morning=6.0):
         """Five nights: from Monday evening to Saturday morning."""
-
-        def row(day, period, start, stop):
-            return Command.create(
-                {
-                    "name": "%s %s" % (day, period),
-                    "dayofweek": str(day),
-                    "hour_from": start,
-                    "hour_to": stop,
-                    "day_period": period,
-                }
-            )
-
         return cls.env["resource.calendar"].create(
             {
                 "name": name,
                 "company_id": cls.company.id,
-                "tz": "UTC",
                 "hours_per_day": 24.0 - evening + morning,
-                "attendance_ids": [row(d, "afternoon", evening, 24.0) for d in range(5)]
-                + [row(d, "morning", 0.0, morning) for d in range(1, 6)],
+                "attendance_ids": [
+                    *work_rows(range(5), (("afternoon", evening, 24.0),)),
+                    *work_rows(range(1, 6), (("morning", 0.0, morning),)),
+                ],
             }
         )
 
@@ -145,17 +135,9 @@ class TestANightShiftIsOneDay(ForgottenBadgeCase):
 
     def test_the_morning_after_a_night_is_a_day_of_its_own(self):
         """22-6 and then 8-12: the end of the night is no part of the morning."""
-        self.guard.resource_calendar_id.attendance_ids = [
-            Command.create(
-                {
-                    "name": "Morning",
-                    "dayofweek": "5",
-                    "hour_from": 8.0,
-                    "hour_to": 12.0,
-                    "day_period": "morning",
-                }
-            )
-        ]
+        self.guard.resource_calendar_id.attendance_ids = work_rows(
+            [5], (("morning", 8.0, 12.0),)
+        )
         self._in(self.at(self.saturday, 5), self.guard)
         self._out(self.at(self.saturday, 5.75), self.guard)
         self._in(self.at(self.saturday, 8), self.guard)
@@ -174,7 +156,7 @@ class TestANightShiftIsOneDay(ForgottenBadgeCase):
     def test_a_forgotten_badge_on_a_day_off_is_worth_a_whole_night(self):
         """Core's average of five nights is 6.67 hours: they stand on six pages."""
         calendar = self.guard.resource_calendar_id
-        calendar.hours_per_day = calendar._get_hours_per_day()
+        calendar._compute_hours_per_day()
         self.assertAlmostEqual(calendar.hours_per_day, 6.67, 2, "the starting point")
         came = self.at(self.monday, 24 * 6 + 10)
         self._in(came, self.guard)
@@ -283,20 +265,7 @@ class TestANightShiftIsOneDay(ForgottenBadgeCase):
             {
                 "name": "Break at midnight",
                 "company_id": self.company.id,
-                "tz": "UTC",
-                "attendance_ids": [
-                    Command.create(
-                        {
-                            "name": "%s %s" % (day, start),
-                            "dayofweek": str(day),
-                            "hour_from": start,
-                            "hour_to": stop,
-                            "day_period": period,
-                        }
-                    )
-                    for day in range(7)
-                    for period, start, stop in rows
-                ],
+                "attendance_ids": work_rows(range(7), rows),
             }
         )
         self._assert_the_night_is_whole()
@@ -310,22 +279,11 @@ class TestANightShiftIsOneDay(ForgottenBadgeCase):
             {
                 "name": "Duty 08-08",
                 "company_id": self.company.id,
-                "tz": "UTC",
                 "attendance_ids": [
-                    Command.create(
-                        {
-                            "name": "%s %s" % (day, start),
-                            "dayofweek": str(day),
-                            "hour_from": start,
-                            "hour_to": stop,
-                            "day_period": period,
-                        }
-                    )
-                    for day, period, start, stop in (
-                        (0, "morning", 8.0, 12.0),
-                        (0, "afternoon", 12.0, 24.0),
-                        (1, "morning", 0.0, 8.0),
-                    )
+                    *work_rows(
+                        [0], (("morning", 8.0, 12.0), ("afternoon", 12.0, 24.0))
+                    ),
+                    *work_rows([1], (("morning", 0.0, 8.0),)),
                 ],
             }
         )

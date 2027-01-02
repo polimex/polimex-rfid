@@ -2,15 +2,17 @@
 from dateutil.relativedelta import relativedelta
 
 from odoo.addons.hr_rfid.controllers import polimex
+from odoo.addons.base.models.res_partner import _tz_get
 from odoo import api, fields, models, exceptions, _, SUPERUSER_ID, tools, Command
-from datetime import datetime, timedelta
+from .cut_char import CutChar
+from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 import socket
 import http.client
 import psycopg2
 import requests
 import json
 import base64
-import pytz
 
 import logging
 
@@ -79,9 +81,6 @@ PRESENCE_WINDOW_MINUTES = 10
 # this: the first check-in clears it immediately.
 PRESENCE_MISSES_BEFORE_DARK = 3
 
-# put POSIX 'Etc/*' entries at the end to avoid confusing users - see bug 1086728
-_tzs = [(tz, tz) for tz in sorted(pytz.all_timezones, key=lambda tz: tz if not tz.startswith('Etc/') else '_')]
-
 
 def get_local_ip():
     """Return the IP address of the machine running the code.
@@ -103,10 +102,6 @@ def get_local_ip():
     finally:
         s.close()
     return IP
-
-
-def _tz_get(self):
-    return _tzs
 
 
 class BadTimeException(Exception):
@@ -165,7 +160,7 @@ class HrRfidWebstack(models.Model):
         help='Time format used by this module based on its hardware version. Automatically determined.',
     )
 
-    serial = fields.Char(
+    serial = CutChar(
         string='Serial number',
         help='Unique 6-digit serial number printed on the module hardware. This is automatically detected when the module connects to Odoo. Contact support if you need to register a new module.',
         size=6,
@@ -188,13 +183,13 @@ class HrRfidWebstack(models.Model):
         tracking=True,
     )
 
-    version = fields.Char(
+    version = CutChar(
         string='Version',
         help='Firmware version running on the module. This is automatically detected. Contact support if an update is needed.',
         size=6,
     )
 
-    hw_version = fields.Char(
+    hw_version = CutChar(
         string='Hardware Version',
         help='Hardware model/version of the module (e.g., 10.3, 50.1, 100.1, 100.2). This determines the module\'s capabilities and supported features.',
         size=6,
@@ -207,7 +202,7 @@ class HrRfidWebstack(models.Model):
         default=True,
     )
 
-    last_ip = fields.Char(
+    last_ip = CutChar(
         string='Last IP',
         help='The IP address the module last connected from. For modules behind NAT, this is the public IP. For direct connection modules, this is used to send commands.',
         size=26,
@@ -344,7 +339,7 @@ class HrRfidWebstack(models.Model):
         the database forbids two at one address. Writing the module's row
         makes the second wait for the first, and then PostgreSQL refuses it,
         because the row changed after it began. Odoo runs it again
-        (odoo/service/model.py, retrying) and it finds the controller.
+        (odoo/http/retrying.py) and it finds the controller.
         """
         self.ensure_one()
         self.env.cr.execute(
@@ -606,8 +601,8 @@ class HrRfidWebstack(models.Model):
     def _clock_at(self, moment):
         """What the module's controllers showed at ``moment`` (UTC)."""
         self.ensure_one()
-        zone = pytz.timezone(self.tz or 'GMT')
-        return pytz.utc.localize(moment).astimezone(zone).replace(tzinfo=None)
+        zone = ZoneInfo(self.tz or 'GMT')
+        return moment.replace(tzinfo=UTC).astimezone(zone).replace(tzinfo=None)
 
     def _utc_of_the_clock(self, local):
         """The moment (UTC) at which the module's controllers showed ``local``.
@@ -620,19 +615,15 @@ class HrRfidWebstack(models.Model):
         moved back. For the same reason an hour that is skipped in spring was shown by a clock not yet moved.
         """
         self.ensure_one()
-        zone = pytz.timezone(self.tz or 'GMT')
-
-        def in_utc(summer):
-            return zone.localize(local, is_dst=summer).astimezone(pytz.utc).replace(tzinfo=None)
-
-        try:
-            return in_utc(None)
-        except pytz.NonExistentTimeError:
-            return in_utc(False)
-        except pytz.AmbiguousTimeError:
-            again = in_utc(False)
-            just_now = again - polimex.CLOCK_AHEAD <= fields.Datetime.now() <= again + timedelta(hours=1)
-            return again if just_now else in_utc(True)
+        zone = ZoneInfo(self.tz or 'GMT')
+        # With the offset from before a change of the clock and from after it.
+        before, after = (
+            local.replace(tzinfo=zone, fold=fold).astimezone(UTC).replace(tzinfo=None) for fold in (0, 1))
+        if after > before:  # the hour that comes twice
+            if after - polimex.CLOCK_AHEAD <= fields.Datetime.now() <= after + timedelta(hours=1):
+                return after
+        # An ordinary hour (both are one), or a skipped one.
+        return before
 
     def _ask_the_module(self, ask, page, **sent):
         """Send one request, with the login, to a page that may want one.
@@ -802,7 +793,7 @@ class HrRfidWebstack(models.Model):
         """
         self.ensure_one()
         bad_hosts = ['localhost', '127.0.0.1', '.local']
-        odoo_url = str(self.env['ir.config_parameter'].sudo().get_param('web.base.url'))
+        odoo_url = self.env['ir.config_parameter'].sudo().get_str('web.base.url')
         odoo_port = len(odoo_url.split(':')) == 3 and int(odoo_url.split(':')[2], 10) or 80
         odoo_protocol = odoo_url.split('//')[0]
         if any([odoo_url.find(bh) < 0 for bh in bad_hosts]):
@@ -971,14 +962,11 @@ class HrRfidWebstack(models.Model):
         if controllers:
             return self.with_context(xml_id='hr_rfid_ctrl_action').return_action_to_open()
         elif not self.controllers and self.filtered(lambda ws: ws.active and not ws.behind_nat).barcode_reader_ids:
-            action = self.balloon_success(
+            return self._and_show_the_new_state(self.balloon_success(
                 title=self.env._('Reading controllers from the Module'),
                 message=self.env._('The module has barcode readers and no controllers. '
                           'You will find the readers and their door on its Barcode page.')
-            )
-            # Shows the form again, with the page.
-            action['params']['next'] = {'type': 'ir.actions.act_window_close'}
-            return action
+            ))
         else:
             return self.balloon_warning(
                 title=_('Reading controllers from the Module'),
@@ -1031,7 +1019,7 @@ class HrRfidWebstack(models.Model):
     @api.depends('tz')
     def _compute_tz_offset(self):
         for user in self:
-            user.tz_offset = datetime.now(pytz.timezone(user.tz or 'GMT')).strftime('%z')
+            user.tz_offset = datetime.now(ZoneInfo(user.tz or 'GMT')).strftime('%z')
 
     @api.depends('last_ip')
     def _compute_http_link(self):
@@ -1100,6 +1088,34 @@ class HrRfidWebstack(models.Model):
                 doors = ws.controllers.door_ids | ws.barcode_reader_ids.door_ids
                 doors.card_rel_ids._check_shared_module_card_collision()
 
+    def _take_away_unseen_shared_companies(self, commands, before):
+        """Take away the companies ``commands`` took away and core left.
+
+        Core keeps a linked record the person cannot see. A manager of the
+        owner seldom sees the company the module is shared with, and a company
+        that stays there keeps opening the doors. Called after the write, so
+        the right to change the module is already checked.
+        """
+        self.ensure_one()
+        _records, [(_record, commands)] = (
+            self._fields['shared_company_ids']._parse_write_commands([(self, commands)]))
+        wanted = set(before.ids)
+        for command in commands:
+            if command[0] == Command.SET:
+                wanted = set(command[2])
+            elif command[0] == Command.CLEAR:
+                wanted = set()
+            elif command[0] == Command.LINK:
+                wanted.add(command[1])
+            elif command[0] in (Command.UNLINK, Command.DELETE):
+                wanted.discard(command[1])
+        unseen = self.sudo()
+        left = (before & unseen.shared_company_ids).filtered(lambda company: company.id not in wanted)
+        if not left:
+            return True
+        return super(HrRfidWebstack, unseen).write(
+            {'shared_company_ids': [Command.unlink(company.id) for company in left]})
+
     def write(self, vals):
         if 'company_id' in vals or 'shared_company_ids' in vals:
             self._check_owner_only_change()
@@ -1112,6 +1128,8 @@ class HrRfidWebstack(models.Model):
         old_tz = {ws: ws.tz for ws in self} if 'tz' in vals else {}
 
         res = super(HrRfidWebstack, self).write(vals)
+        for ws, shared in old_shared.items():
+            ws._take_away_unseen_shared_companies(vals['shared_company_ids'], shared)
 
         commands_env = self.env['hr.rfid.command']
         for ws, tz in old_tz.items():

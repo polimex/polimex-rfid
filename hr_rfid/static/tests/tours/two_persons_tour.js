@@ -14,13 +14,18 @@ registry.category("web_tour.tours").add("hr_rfid_two_persons_tour", {
             run: "click",
         },
         {
-            content: "Switch Dual Person Mode on, which saves it",
+            content: "Switch Dual Person Mode on",
             trigger: ".o_field_widget[name='dual_person_mode'] input:not(:checked)",
             run: "click",
         },
         {
             content: "It is on",
             trigger: ".o_field_widget[name='dual_person_mode'] input:checked",
+        },
+        {
+            content: "Save",
+            trigger: ".o_form_button_save",
+            run: "click",
         },
         {
             content: "Saved: the change is in the history of the controller",

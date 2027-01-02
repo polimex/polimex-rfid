@@ -18,6 +18,7 @@ from . import test_lp_write_ladder
 from . import test_a_refused_clock_is_not_asked_every_report
 from . import test_the_assistant_finds_cameras_by_name
 from . import test_plates_are_changed_by_their_company
+from . import test_each_company_sees_its_own_cameras
 from . import test_rules_are_given_back_at_uninstall
 from . import test_barcode_readers_beside_cameras
 from . import test_a_camera_is_known_by_its_own_key

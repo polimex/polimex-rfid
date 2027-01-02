@@ -23,7 +23,7 @@ registry.category("web_tour.tours").add("hr_rfid_add_webstack_tour", {
             trigger:
                 ".modal-dialog .o_field_widget[name='webstack_serial'] input, " +
                 ".o_form_view .o_field_widget[name='webstack_serial'] input",
-            run: "edit TOURWS9000042",
+            run: "edit 900042",
         },
         {
             content: "Click 'Add module' to create the webstack",

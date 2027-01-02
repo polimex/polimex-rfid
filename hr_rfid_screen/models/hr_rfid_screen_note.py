@@ -1,6 +1,8 @@
 from odoo import api, fields, models
 from odoo.fields import Domain
 
+from .res_partner import A_NOTE_CAN_BE_LEFT
+
 
 class HrRfidScreenNote(models.Model):
     _name = "hr.rfid.screen.note"
@@ -15,6 +17,7 @@ class HrRfidScreenNote(models.Model):
     )
     contact_id = fields.Many2one(
         "res.partner",
+        domain=A_NOTE_CAN_BE_LEFT,
         index="btree_not_null",
         ondelete="cascade",
         help="The contact the note is for, when it is not for an employee. It comes out when "

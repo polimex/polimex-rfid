@@ -79,6 +79,11 @@ class TestBigTenantFinishes(TransactionCase):
             passes += 1
             if source.read_cursors.get('people:hr.employee') == source.CURSOR_FINISHED:
                 break
+            # A base whose tables were filled and rolled back by other tests
+            # tells the planner they hold no row, and the version of every
+            # person is then looked for with a read of both tables in full.
+            self.env.flush_all()
+            self.env.cr.execute('ANALYZE hr_employee, hr_version')
 
         arrived = self.env['hr.employee'].with_context(
             active_test=False).search_count([('company_id', '=', self.company.id)])

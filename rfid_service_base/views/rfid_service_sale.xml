@@ -58,9 +58,9 @@
                     <filter name="group_service_partner" string="Partner" domain="[]"
                             context="{'group_by':'partner_id'}"/>
                     <searchpanel>
-                        <field name="state" select="multi" icon="fa-check" color="#875A7B"
+                        <field name="state" select="multi" icon="check" color="#875A7B"
                                enable_counters="1"/>
-                        <field name="service_id" select="multi" string="Services" icon="fa-user" color="#875A7B"
+                        <field name="service_id" select="multi" string="Services" icon="person" icon_class="oi-filled" color="#875A7B"
                                enable_counters="1"/>
                     </searchpanel>
                 </search>
@@ -100,13 +100,13 @@
                                 name="partner_sales"
                                 type="object"
                                 class="oe_stat_button"
-                                icon="fa-list" />
+                                icon="format_list_bulleted" />
 <!--                            <button string="Fix Partner"-->
 <!--                                name="fix_partner"-->
 <!--                                type="object"-->
 <!--                                class="oe_stat_button"-->
 <!--                                groups="base.group_no_one"-->
-<!--                                icon="fa-list" />-->
+<!--                                icon="format_list_bulleted" />-->
                         </div>
 
                         <widget name="web_ribbon" title="Finished" bg_color="bg-danger"
@@ -124,7 +124,7 @@
                                 <field name="name"/>
                             </group>
                             <group>
-                                <field name="partner_id" domain="[('is_company', '=', False), ('type', '=', 'contact')]" />
+                                <field name="partner_id"/>
                             </group>
                             <group>
                                 <field name="service_id"/>

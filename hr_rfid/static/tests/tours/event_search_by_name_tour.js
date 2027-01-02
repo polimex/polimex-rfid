@@ -1,4 +1,5 @@
 import { registry } from "@web/core/registry";
+import { offeredToSearch } from "./find_card";
 
 /**
  * E2E tour - find a person's access events by typing the name.
@@ -22,6 +23,7 @@ registry.category("web_tour.tours").add("hr_rfid_event_search_by_name_tour", {
             trigger: "input.o_searchview_input",
             run: "edit Petrova",
         },
+        offeredToSearch("Petrova"),
         {
             content: "Search with the first option, as Enter does",
             trigger: "input.o_searchview_input",

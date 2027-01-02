@@ -2,8 +2,8 @@
 id: l10n_bg_hr_attendance_overtime_rates
 title: Bulgaria — Attendance Overtime Rates
 module: l10n_bg_hr_attendance_overtime_rates
-module_version: 19.0.1.0.7
-odoo_version: '19.0'
+module_version: 20.0.1.0.7
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Bulgarian statutory overtime/night coefficients and public holidays
 last_updated: '2027-01-01'
-source_digest: sha256:82a55a2ee42d5b5e17556c461e711530f8c33c01420127df1de79a01e4019094
+source_digest: sha256:a4742d90371595e6d53ca42762fd1261c015ae0dd86798403e373f56ed8e1adf
 depends:
 - hr_attendance_late
 - hr_holidays
@@ -66,7 +66,7 @@ chunking:
 ---
 
 
-# Bulgaria — Attendance Overtime Rates - `l10n_bg_hr_attendance_overtime_rates` v19.0.1.0.7
+# Bulgaria — Attendance Overtime Rates - `l10n_bg_hr_attendance_overtime_rates` v20.0.1.0.7
 
 Bulgarian statutory overtime/night coefficients and public holidays
 
@@ -78,7 +78,7 @@ Bulgarian statutory overtime/night coefficients and public holidays
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `l10n_bg_hr_attendance_overtime_rates`
-- **Version**: `19.0.1.0.7`
+- **Version**: `20.0.1.0.7`
 - **Category**: Human Resources/Attendances
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -92,7 +92,7 @@ Technical overview - module identity, license, dependencies and entry points. Th
 #### Bulgaria - Attendance Overtime Rates & Public Holidays
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Version](https://img.shields.io/badge/Version-19.0.1.0.0-green.svg)](https://apps.odoo.com)
+[![Version](https://img.shields.io/badge/Version-20.0.1.0.7-green.svg)](https://apps.odoo.com)
 
 Bulgarian localisation seed for the attendance cost layer: statutory overtime coefficients, the night-shift supplement, and official public holidays.
 
@@ -109,7 +109,7 @@ Bulgarian localisation seed for the attendance cost layer: statutory overtime co
 
 ##### 📋 Requirements
 
-- Odoo 19.0+
+- Odoo 20.0
 - `hr_attendance`
 - `hr_holidays`
 - `hr_attendance_late` (provides the `hr.legal.rate` table the seed targets)
@@ -234,12 +234,14 @@ List of `ir.ui.view` records created or extended by this module.
 Who can do what. Answer access-related questions from this section.
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `access_l10n_bg_generate_holidays_wizard` | `model_l10n_bg_generate_holidays_wizard` | `hr_attendance.group_hr_attendance_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `l10n.bg.generate.holidays.wizard`
+
+- **Grant** to `hr_attendance.group_hr_attendance_manager`: create, read, update, delete, all records (`access_l10n_bg_generate_holidays_wizard`)
+
 
 
 ## Data & Automation <a id='data'></a>
@@ -298,6 +300,6 @@ Commit `54843cfc81` (2026-07-22): fix(demo): showcase demo files must be noupdat
 ## Source provenance <a id='provenance'></a>
 
 - Module: `l10n_bg_hr_attendance_overtime_rates`
-- Source digest: `sha256:82a55a2ee42d5b5e17556c461e711530f8c33c01420127df1de79a01e4019094`
-- Generated at: `2027-01-01T17:34:25+00:00`
+- Source digest: `sha256:a4742d90371595e6d53ca42762fd1261c015ae0dd86798403e373f56ed8e1adf`
+- Generated at: `2027-01-01T23:07:00+00:00`
 - Generator: `polimex_module_knowledge`

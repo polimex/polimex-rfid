@@ -38,10 +38,10 @@ msgstr ""
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_employee_form_inherit_hr_rfid_vending
 msgid ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                                Tip: Fixed type sets the balance to the amount every cron run (good for a fixed daily allowance). Top-up type adds the amount until Max balance is reached (good for an \"up to N\" credit)."
 msgstr ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                                Tipp: Der Typ „Fest“ setzt den Saldo bei jedem Cron-Lauf auf den Betrag (geeignet für ein festes Tagesbudget). Der Typ „Aufladung“ addiert den Betrag, bis der maximale Saldo erreicht ist (geeignet für ein Guthaben „bis zu N“)."
 
 #. module: hr_rfid_vending
@@ -490,10 +490,6 @@ msgstr "Heutige Befehle"
 
 #. module: hr_rfid_vending
 #: model:ir.model,name:hr_rfid_vending.model_res_company
-msgid "Companies"
-msgstr "Unternehmen"
-
-#. module: hr_rfid_vending
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_ctrl_vending_settings__company_id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_auto_refill__company_id
 #: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__company_id
@@ -918,6 +914,7 @@ msgstr "Wenn aktiviert, erfordern neue Nachrichten Ihre Aufmerksamkeit."
 
 #. module: hr_rfid_vending
 #: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__message_has_error
+#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr ""
 "Wenn aktiviert, weisen einige Nachrichten einen Zustellungsfehler auf."
@@ -1204,6 +1201,11 @@ msgstr "Nächstes Ausführungsdatum"
 #: model:ir.model.fields,help:hr_rfid_vending.field_res_company__refill_nextcall
 msgid "Next planned execution date for this refill."
 msgstr "Nächstes geplantes Ausführungsdatum für dieses Auffüllen."
+
+#. module: hr_rfid_vending
+#: model:res.groups.privilege,placeholder:hr_rfid_vending.res_groups_privilege_vending
+msgid "No"
+msgstr "Nein"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.actions.act_window,help:hr_rfid_vending.hr_rfid_vending_auto_refill_action
@@ -1743,6 +1745,11 @@ msgstr ""
 "Reihenindex im Raster des Verkaufsautomaten (beginnend bei 1). Jede Reihe "
 "enthält 4 Artikelfächer; die globale Artikelnummer ist (row_num - 1) * 4 + "
 "Fach."
+
+#. module: hr_rfid_vending
+#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "SMS-Zustellungsfehler"
 
 #. module: hr_rfid_vending
 #: model_terms:ir.ui.view,arch_db:hr_rfid_vending.hr_rfid_vending_event_graph
@@ -2566,16 +2573,6 @@ msgid "Vending settings:"
 msgstr "Verkaufsautomaten-Einstellungen:"
 
 #. module: hr_rfid_vending
-#: model:ir.model.fields,field_description:hr_rfid_vending.field_hr_rfid_vending_event__website_message_ids
-msgid "Website Messages"
-msgstr "Website-Nachrichten"
-
-#. module: hr_rfid_vending
-#: model:ir.model.fields,help:hr_rfid_vending.field_hr_rfid_vending_event__website_message_ids
-msgid "Website communication history"
-msgstr "Website-Kommunikationshistorie"
-
-#. module: hr_rfid_vending
 #: model:ir.model.fields.selection,name:hr_rfid_vending.selection__res_company__refill_interval_type__weeks
 msgid "Weeks"
 msgstr "Wochen"
@@ -2646,12 +2643,12 @@ msgstr "_Liste"
 msgid "by Department"
 msgstr "nach Abteilung"
 
-#. module: base
+#. module: hr_rfid_vending
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_vending
 msgid "RFID Vending Control"
 msgstr "RFID-Verkaufsautomaten-Steuerung"
 
-#. module: base
+#. module: hr_rfid_vending
 #: model:ir.module.module,summary:base.module_hr_rfid_vending
 msgid "Manage EXECUTIVE based vending machines"
 msgstr "EXECUTIVE-basierte Verkaufsautomaten verwalten"

@@ -877,12 +877,12 @@ msgstr "Добре дошли в Андромеда Импорт"
 msgid "Welcome to Andromeda Import Wizard"
 msgstr "Добре дошли в помощник за Андромеда Импорт"
 
-#. module: base
+#. module: hr_rfid_andromeda_import
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_andromeda_import
 msgid "RFID Andromeda Data Import"
 msgstr "RFID Импорт на Андромеда Данни"
 
-#. module: base
+#. module: hr_rfid_andromeda_import
 #: model:ir.module.module,summary:base.module_hr_rfid_andromeda_import
 msgid "Import access control data from Polimex Andromeda Database"
 msgstr ""

@@ -2,8 +2,8 @@
 id: polimex_ip_cam
 title: IP Camera Management
 module: polimex_ip_cam
-module_version: 19.0.1.21.5
-odoo_version: '19.0'
+module_version: 20.0.1.21.6
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: Module for managing IP cameras via manufacturers integration integration
 last_updated: '2027-01-01'
-source_digest: sha256:9fe9005a6e166de00e697bbc5fa89bf42e7d0fd15a317e992c6d14dfb6611ab0
+source_digest: sha256:bcb134e90673e198fb9e8b17ccf561a540af3aa065e451a588bccec01dfcf92b
 depends:
 - hr_rfid
 entities:
@@ -56,7 +56,7 @@ counts:
   models: 15
   views: 20
   access_rules: 9
-  record_rules: 7
+  record_rules: 13
   crons: 1
   images: 2
 images:
@@ -78,7 +78,7 @@ chunking:
 ---
 
 
-# IP Camera Management - `polimex_ip_cam` v19.0.1.21.5
+# IP Camera Management - `polimex_ip_cam` v20.0.1.21.6
 
 Module for managing IP cameras via manufacturers integration integration
 
@@ -90,7 +90,7 @@ Module for managing IP cameras via manufacturers integration integration
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `polimex_ip_cam`
-- **Version**: `19.0.1.21.5`
+- **Version**: `20.0.1.21.6`
 - **Category**: Hidden/Tools
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -113,14 +113,14 @@ Polimex ANPR Module
 .. image:: https://img.shields.io/badge/github-Polimex%20ANPR-lightgray.png?logo=github
    :target: https://github.com/polimex/polimex-rfid
    :alt: GitHub
-.. image:: https://img.shields.io/badge/odoo-19.0-blue.svg
+.. image:: https://img.shields.io/badge/odoo-20.0-blue.svg
    :target: https://www.odoo.com
-   :alt: Odoo 19.0
+   :alt: Odoo 20.0
 
 Overview
 --------
 
-The **Polimex ANPR** module for Odoo 19 provides a robust solution for managing IP cameras with Automatic Number Plate Recognition (ANPR) functionality. This module integrates with Hikvision cameras via the ISAPI protocol and offers seamless synchronization between camera settings and Odoo records.
+The **Polimex ANPR** module for Odoo 20 provides a robust solution for managing IP cameras with Automatic Number Plate Recognition (ANPR) functionality. This module integrates with Hikvision cameras via the ISAPI protocol and offers seamless synchronization between camera settings and Odoo records.
 
 Key features include:
 
@@ -147,7 +147,7 @@ Installation
 
 1. **Dependencies:**
 
-   - Odoo 19.0
+   - Odoo 20.0
    - HR RFID module
    - Python package: ``defusedxml`` (ships with Odoo's own ``requirements.txt``).
 
@@ -550,7 +550,7 @@ Python class `CctvCamera` in `models/cctv_camera.py:66`.  Model.  Inherits: `mai
 - *9 more not listed*
 
 ### `cctv.camera.command` <a id='model-cctv-camera-command'></a>
-Python class `CctvCameraCommand` in `models/cctv_camera_command.py:40`.  Model.  Inherits: `mail.thread`, `mail.activity.mixin`.  Description: *Camera Command for Execution*.  Default order: `create_date desc`.
+Python class `CctvCameraCommand` in `models/cctv_camera_command.py:38`.  Model.  Inherits: `mail.thread`, `mail.activity.mixin`.  Description: *Camera Command for Execution*.  Default order: `create_date desc`.
 
 #### Fields
 
@@ -808,6 +808,10 @@ Python class `ResConfigSettings` in `models/res_config_settings.py:6`.  Transien
 UPPER_CASE module-level assignments - rates, mappings, priority tables, status maps. Answer 'what values does the module hard-code?' here.
 
 
+### `__init__.py`
+
+- **`REPLACED_RULES`** *(collection)* = `('hr_rfid.ir_rule_hr_rfid_reader_multi_company', 'hr_rfid.ir_rule_hr_rfid_reader_multi_company_write', 'hr_rfid.ir_rule_hr_rfid_event_system_multi_company', 'hr_rfid.ir_rule_hr_rfid_event_system_multi_company_write', 'hr_rfid.ir_rule_hr_rfi  # ...truncated`  - line 6
+
 ### `controllers/anpr_controller.py`
 
 - **`HEARTBEAT_CLOCK_DRIFT_TOLERANCE`** *(scalar)* = `300`  - line 16
@@ -853,14 +857,14 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/cctv_camera_command.py`
 
-- **`PLATE_COMMANDS`** *(collection)* = `('add_plate', 'remove_plate')`  - line 22
-- **`REFUSAL_PAUSES`** *(expression)* = `tuple((timedelta(hours=hours) for hours in (1, 4, 12, 24)))`  - line 25
-- **`MAX_REFUSALS`** *(expression)* = `len(REFUSAL_PAUSES) + 1`  - line 26
-- **`TAKEN_OFF_PAUSE`** *(expression)* = `timedelta(minutes=1)`  - line 29
-- **`STARTING_TAKES`** *(expression)* = `timedelta(minutes=10)`  - line 32
-- **`PLATE_COMMANDS_PER_TURN`** *(scalar)* = `50`  - line 34
-- **`TURNS_AFTER_A_SAVE`** *(scalar)* = `20`  - line 36
-- **`SENT_BY_THE_CALLER`** *(scalar)* = `'camera_commands_sent_by_the_caller'`  - line 38
+- **`PLATE_COMMANDS`** *(collection)* = `('add_plate', 'remove_plate')`  - line 20
+- **`REFUSAL_PAUSES`** *(expression)* = `tuple((timedelta(hours=hours) for hours in (1, 4, 12, 24)))`  - line 23
+- **`MAX_REFUSALS`** *(expression)* = `len(REFUSAL_PAUSES) + 1`  - line 24
+- **`TAKEN_OFF_PAUSE`** *(expression)* = `timedelta(minutes=1)`  - line 27
+- **`STARTING_TAKES`** *(expression)* = `timedelta(minutes=10)`  - line 30
+- **`PLATE_COMMANDS_PER_TURN`** *(scalar)* = `50`  - line 32
+- **`TURNS_AFTER_A_SAVE`** *(scalar)* = `20`  - line 34
+- **`SENT_BY_THE_CALLER`** *(scalar)* = `'camera_commands_sent_by_the_caller'`  - line 36
 
 ### `models/cctv_camera_rfid_rel.py`
 
@@ -884,8 +888,8 @@ Top-level functions that sit outside any Odoo model class. Use this section to a
 
 ### Install / uninstall hooks
 
-- **(uninstall)** **`uninstall_hook(env)`** - `__init__.py:7`
-  - Give the company rules of hr_rfid back as hr_rfid defines them: the ones of this module ask for the camera, a field that goes with the module.
+- **(uninstall)** **`uninstall_hook(env)`** - `__init__.py:16`
+  - Give the company rules of hr_rfid back: the ones of this module ask for the camera, a field that goes with the module.
 
 ### Public helpers
 
@@ -1121,124 +1125,62 @@ Who can do what. Answer access-related questions from this section.
 **Groups defined**: `group_cctv_user`, `group_cctv_manager`
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `access_cctv_camera_user` | `model_cctv_camera` | `polimex_ip_cam.group_cctv_user` | ✓ |  |  |  |
+#### `cctv.camera`
 
-| `access_cctv_camera_manager` | `model_cctv_camera` | `polimex_ip_cam.group_cctv_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `polimex_ip_cam.group_cctv_user`: read, all records (`access_cctv_camera_user`)
+- **Grant** to `polimex_ip_cam.group_cctv_manager`: create, read, update, delete, all records (`access_cctv_camera_manager`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids + [False])]` (`ir_rule_cctv_camera_multi_company`)
 
-| `access_cctv_camera_rfid_rel_user` | `model_cctv_camera_rfid_rel` | `polimex_ip_cam.group_cctv_user` | ✓ |  |  |  |
+#### `cctv.camera.rfid.rel`
 
-| `access_cctv_camera_rfid_rel_manager` | `model_cctv_camera_rfid_rel` | `polimex_ip_cam.group_cctv_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `polimex_ip_cam.group_cctv_user`: read, all records (`access_cctv_camera_rfid_rel_user`)
+- **Grant** to `polimex_ip_cam.group_cctv_manager`: create, read, update, delete, all records (`access_cctv_camera_rfid_rel_manager`)
 
-| `access_cctv_camera_command_user` | `model_cctv_camera_command` | `polimex_ip_cam.group_cctv_user` | ✓ |  |  |  |
+#### `cctv.camera.command`
 
-| `access_cctv_camera_command_manager` | `model_cctv_camera_command` | `polimex_ip_cam.group_cctv_manager` | ✓ | ✓ |  | ✓ |
+- **Grant** to `polimex_ip_cam.group_cctv_user`: read, all records (`access_cctv_camera_command_user`)
+- **Grant** to `polimex_ip_cam.group_cctv_manager`: read, update, delete, all records (`access_cctv_camera_command_manager`)
 
-| `access_cctv_camera_discovery_manager` | `model_cctv_camera_discovery` | `polimex_ip_cam.group_cctv_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `cctv.camera.discovery`
 
-| `access_cctv_camera_discovery_line_manager` | `model_cctv_camera_discovery_line` | `polimex_ip_cam.group_cctv_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `polimex_ip_cam.group_cctv_manager`: create, read, update, delete, all records (`access_cctv_camera_discovery_manager`)
 
-| `access_cctv_camera_diagnostic_manager` | `model_cctv_camera_diagnostic` | `polimex_ip_cam.group_cctv_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `cctv.camera.discovery.line`
 
+- **Grant** to `polimex_ip_cam.group_cctv_manager`: create, read, update, delete, all records (`access_cctv_camera_discovery_line_manager`)
 
-### Record rules (ir.rule)
+#### `cctv.camera.diagnostic`
 
-- **`ir_rule_cctv_camera_multi_company`** on `model_cctv_camera` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids + [False])]`
-- **`hr_rfid.ir_rule_hr_rfid_reader_multi_company`** on `model_hr_rfid_reader` - perms=`R`, groups=`global`, domain=`[
-                '|', '|', '|', '|', '|', '|', '|',
-                ('camera_id.company_id', 'in', company_ids),
-                '&', ('controller_id', '=', False), ('barcode_webstack_id', '=', False),
-                ('webstack_id.company_id', '=', False),
-                ('webstack_id.company_id', 'in', company_ids),
-                ('webstack_id.shared_company_ids', 'in', company_ids),
-                ('barcode_webstack_id.company_id', '=', False),
-                ('barcode_webstack_id.company_id', 'in', company_ids),
-                ('barcode_webstack_id.shared_company_ids', 'in', company_ids)
-            ]`
-- **`hr_rfid.ir_rule_hr_rfid_reader_multi_company_write`** on `model_hr_rfid_reader` - perms=`WCD`, groups=`global`, domain=`[
-                '|', '|', '|', '|', '|',
-                ('camera_id.company_id', 'in', company_ids),
-                '&', ('controller_id', '=', False), ('barcode_webstack_id', '=', False),
-                ('webstack_id.company_id', '=', False),
-                ('webstack_id.company_id', 'in', company_ids),
-                ('barcode_webstack_id.company_id', '=', False),
-                ('barcode_webstack_id.company_id', 'in', company_ids)
-            ]`
-- **`hr_rfid.ir_rule_hr_rfid_event_system_multi_company`** on `model_hr_rfid_event_system` - perms=`R`, groups=`global`, domain=`[
-                '|', '|', '|', '|', '|', '|', '|',
-                ('camera_id.company_id', 'in', company_ids),
-                '&', ('camera_id', '!=', False), ('camera_id.company_id', '=', False),
-                '&', '&', ('controller_id', '=', False), ('webstack_id', '=', False),
-                '&', ('camera_id', '=', False),
-                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
-                '&', ('controller_id', '=', False),
-                '|', ('webstack_id.company_id', 'in', company_ids + [False]),
-                '&', ('webstack_id.shared_company_ids', 'in', company_ids),
-                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
-                ('controller_id.webstack_id.company_id', '=', False),
-                ('controller_id.webstack_id.company_id', 'in', company_ids),
-                ('controller_id.webstack_id.shared_company_ids', 'in', company_ids),
-                ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids)
-            ]`
-- **`hr_rfid.ir_rule_hr_rfid_event_system_multi_company_write`** on `model_hr_rfid_event_system` - perms=`WCD`, groups=`global`, domain=`[
-                '|', '|', '|', '|', '|', '|',
-                ('camera_id.company_id', 'in', company_ids),
-                '&', ('camera_id', '!=', False), ('camera_id.company_id', '=', False),
-                '&', '&', ('controller_id', '=', False), ('webstack_id', '=', False),
-                '&', ('camera_id', '=', False),
-                '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False),
-                '&', ('controller_id', '=', False),
-                ('webstack_id.company_id', 'in', company_ids + [False]),
-                ('controller_id.webstack_id.company_id', '=', False),
-                ('controller_id.webstack_id.company_id', 'in', company_ids),
-                ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids)
-            ]`
-- **`hr_rfid.ir_rule_hr_rfid_event_user_multi_company`** on `model_hr_rfid_event_user` - perms=`R`, groups=`global`, domain=`[
-                '|', '|',
-                '|', ('employee_id.company_id', 'in', company_ids),
-                ('employee_id.company_id', '=', False),
-                ('contact_id.company_id', 'in', company_ids),
-                '&', ('employee_id', '=', False),
-                '&', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
-                '|', '|', '|', '|', '|', '|', '|', '|', '|', '|',
-                ('camera_id.company_id', 'in', company_ids),
-                ('camera_id.company_id', '=', False),
-                ('reader_id.camera_id.company_id', 'in', company_ids),
-                ('reader_id.camera_id.company_id', '=', False),
-                ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
-                ('reader_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids),
-                '&', ('reader_id', '=', False), ('camera_id', '=', False),
-                '&', '&', ('reader_id.controller_id', '=', False),
-                ('reader_id.camera_id', '=', False),
-                ('reader_id.barcode_webstack_id', '=', False),
-                ('reader_id.controller_id.webstack_id.company_id', '=', False),
-                ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
-                ('reader_id.barcode_webstack_id.company_id', '=', False)
-            ]`
-- **`hr_rfid.ir_rule_hr_rfid_event_user_multi_company_write`** on `model_hr_rfid_event_user` - perms=`WCD`, groups=`global`, domain=`[
-                '|', '|',
-                ('employee_id.company_id', 'in', company_ids),
-                ('contact_id.company_id', 'in', company_ids),
-                '&', ('employee_id', '=', False),
-                '&', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False),
-                '|', '|', '|', '|', '|', '|', '|', '|', '|',
-                ('camera_id.company_id', 'in', company_ids),
-                ('camera_id.company_id', '=', False),
-                ('reader_id.camera_id.company_id', 'in', company_ids),
-                ('reader_id.camera_id.company_id', '=', False),
-                ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids),
-                '&', ('reader_id', '=', False), ('camera_id', '=', False),
-                '&', '&', ('reader_id.controller_id', '=', False),
-                ('reader_id.camera_id', '=', False),
-                ('reader_id.barcode_webstack_id', '=', False),
-                ('reader_id.controller_id.webstack_id.company_id', '=', False),
-                ('reader_id.barcode_webstack_id.company_id', 'in', company_ids),
-                ('reader_id.barcode_webstack_id.company_id', '=', False)
-            ]`
+- **Grant** to `polimex_ip_cam.group_cctv_manager`: create, read, update, delete, all records (`access_cctv_camera_diagnostic_manager`)
+
+#### `hr.rfid.reader`
+
+- **Restriction** for everyone: read, condition `[ '|', '|', '|', '|', '|', '|', '|', ('camera_id.company_id', 'in', company_ids), '&', ('controller_id', '=', False), ('barcode_webstack_id', '=', False), ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids), ('webstack_id.shared_company_ids', 'in', company_ids), ('barcode_webstack_id.company_id', '=', False), ('barcode_webstack_id.company_id', 'in', company_ids), ('barcode_webstack_id.shared_company_ids', 'in', company_ids) ]` (`ir_rule_hr_rfid_reader_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `[ '|', '|', '|', '|', '|', ('camera_id.company_id', 'in', company_ids), '&', ('controller_id', '=', False), ('barcode_webstack_id', '=', False), ('webstack_id.company_id', '=', False), ('webstack_id.company_id', 'in', company_ids), ('barcode_webstack_id.company_id', '=', False), ('barcode_webstack_id.company_id', 'in', company_ids) ]` (`ir_rule_hr_rfid_reader_multi_company_write`)
+
+#### `hr.rfid.event.system`
+
+- **Restriction** for everyone: read, condition `[ '|', '|', '|', '|', '|', '|', '|', ('camera_id.company_id', 'in', company_ids), '&', ('camera_id', '!=', False), ('camera_id.company_id', '=', False), '&', '&', ('controller_id', '=', False), ('webstack_id', '=', False), '&', ('camera_id', '=', False), '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False), '&', ('controller_id', '=', False), '|', ('webstack_id.company_id', 'in', company_ids + [False]), '&', ('webstack_id.shared_company_ids', 'in', company_ids), '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids), ('controller_id.webstack_id.shared_company_ids', 'in', company_ids), ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids) ]` (`ir_rule_hr_rfid_event_system_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `[ '|', '|', '|', '|', '|', '|', ('camera_id.company_id', 'in', company_ids), '&', ('camera_id', '!=', False), ('camera_id.company_id', '=', False), '&', '&', ('controller_id', '=', False), ('webstack_id', '=', False), '&', ('camera_id', '=', False), '!', ('door_id.reader_ids.barcode_webstack_id', '!=', False), '&', ('controller_id', '=', False), ('webstack_id.company_id', 'in', company_ids + [False]), ('controller_id.webstack_id.company_id', '=', False), ('controller_id.webstack_id.company_id', 'in', company_ids), ('door_id.reader_ids.barcode_webstack_id.company_id', 'in', company_ids) ]` (`ir_rule_hr_rfid_event_system_multi_company_write`)
+
+#### `hr.rfid.event.user`
+
+- **Restriction** for everyone: read, condition `[ '|', '|', '|', ('employee_id.company_id', 'in', company_ids), ('employee_id.company_id', '=', False), ('contact_id.company_id', 'in', company_ids), '&', ('employee_id', '=', False), '&', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False), '|', '|', '|', '|', '|', '|', '|', '|', '|', '|', ('camera_id.company_id', 'in', company_ids), ('camera_id.company_id', '=', False), ('reader_id.camera_id.company_id', 'in', company_ids), ('reader_id.camera_id.company_id', '=', False), ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids), ('reader_id.controller_id.webstack_id.shared_company_ids', 'in', company_ids), '&', ('reader_id', '=', False), ('camera_id', '=', False), '&', '&', ('reader_id.controller_id', '=', False), ('reader_id.camera_id', '=', False), ('reader_id.barcode_webstack_id', '=', False), ('reader_id.controller_id.webstack_id.company_id', '=', False), ('reader_id.barcode_webstack_id.company_id', 'in', company_ids), ('reader_id.barcode_webstack_id.company_id', '=', False) ]` (`ir_rule_hr_rfid_event_user_multi_company`)
+- **Restriction** for everyone: create, update, delete, condition `[ '|', '|', ('employee_id.company_id', 'in', company_ids), ('contact_id.company_id', 'in', company_ids), '&', ('employee_id', '=', False), '&', '|', ('contact_id', '=', False), ('contact_id.company_id', '=', False), '|', '|', '|', '|', '|', '|', '|', '|', '|', ('camera_id.company_id', 'in', company_ids), ('camera_id.company_id', '=', False), ('reader_id.camera_id.company_id', 'in', company_ids), ('reader_id.camera_id.company_id', '=', False), ('reader_id.controller_id.webstack_id.company_id', 'in', company_ids), '&', ('reader_id', '=', False), ('camera_id', '=', False), '&', '&', ('reader_id.controller_id', '=', False), ('reader_id.camera_id', '=', False), ('reader_id.barcode_webstack_id', '=', False), ('reader_id.controller_id.webstack_id.company_id', '=', False), ('reader_id.barcode_webstack_id.company_id', 'in', company_ids), ('reader_id.barcode_webstack_id.company_id', '=', False) ]` (`ir_rule_hr_rfid_event_user_multi_company_write`)
+
+#### Changes to existing rows
+
+- `hr_rfid.ir_rule_hr_rfid_reader_multi_company`: switched off
+- `hr_rfid.ir_rule_hr_rfid_reader_multi_company_write`: switched off
+- `hr_rfid.ir_rule_hr_rfid_event_system_multi_company`: switched off
+- `hr_rfid.ir_rule_hr_rfid_event_system_multi_company_write`: switched off
+- `hr_rfid.ir_rule_hr_rfid_event_user_multi_company`: switched off
+- `hr_rfid.ir_rule_hr_rfid_event_user_multi_company_write`: switched off
+
 
 
 ## Data & Automation <a id='data'></a>
@@ -1252,6 +1194,7 @@ XML records seeded at install and scheduled actions.
 
 ### Data records summary
 
+- `ir.access`: 13 record(s)
 - `ir.actions.act_window`: 6 record(s)
 - `hr.rfid.card`: 4 record(s)
 - `cctv.camera`: 3 record(s)
@@ -1377,7 +1320,7 @@ Candidate entries collected automatically from the module's own code comments an
 
 #### TODO: - set a default image
 
-**TODO** in `models/cctv_camera.py:170`
+**TODO** in `models/cctv_camera.py:171`
 
 > - set a default image
 
@@ -1455,6 +1398,6 @@ Commit `5613cc9c06` (2025-03-28): Fix typo in method name for danger balloon not
 ## Source provenance <a id='provenance'></a>
 
 - Module: `polimex_ip_cam`
-- Source digest: `sha256:9fe9005a6e166de00e697bbc5fa89bf42e7d0fd15a317e992c6d14dfb6611ab0`
-- Generated at: `2027-01-01T17:34:26+00:00`
+- Source digest: `sha256:bcb134e90673e198fb9e8b17ccf561a540af3aa065e451a588bccec01dfcf92b`
+- Generated at: `2027-01-01T23:07:00+00:00`
 - Generator: `polimex_module_knowledge`

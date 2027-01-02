@@ -34,8 +34,8 @@ Configuration
      export asks for another choice;
    - *Days back*: how many full days before today the file holds, together
      with today until the moment it is made - from 1 to 366;
-   - *Run every day* and the hour, in the company's time zone: the time zone
-     of the company's working hours, else of the company's own contact, else
+   - *Run every day* and the hour, in the company's time zone: its own
+     zone, else the one of the company's own contact, else
      UTC - never the zone of the person who presses a button;
    - *Where the file goes*: kept for download only, a folder on the Odoo
      server, or an SFTP server.

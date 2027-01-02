@@ -4,6 +4,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.misc import format_datetime
 
+from odoo.addons.hr_rfid.models.cut_char import CutChar
+
 
 class RfidPmsBaseCardEncodeWiz(models.TransientModel):
     _name = 'rfid_pms_base.card_encode_wiz'
@@ -110,7 +112,7 @@ class RfidPmsBaseCardEncodeWiz(models.TransientModel):
         help="New = open a fresh reservation and revoke any leftover cards; Current = add another card to the room's existing reservation.",
     )
 
-    card_number = fields.Char(
+    card_number = CutChar(
         string='The card number',
         size=10,
         required=True,

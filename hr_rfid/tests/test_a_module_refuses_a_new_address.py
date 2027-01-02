@@ -80,7 +80,7 @@ class TestAModuleRefusesANewAddress(ConversationCase):
     def test_from_the_refusal_to_the_address_it_takes(self):
         """The whole way: the module refuses, a person sets it up, the module
         comes with its key again and is told the address Odoo shows."""
-        self.env["ir.config_parameter"].set_param(
+        self.env["ir.config_parameter"].set_str(
             "hr_rfid.ws_base_url", "http://new.example.test"
         )
         self.new.write({"last_ip": "192.0.2.13", "behind_nat": False})
@@ -133,7 +133,7 @@ class TestThePersonSettlesARefusedAddress(TourOfAModule):
         )
 
     def _open(self, gate, tour):
-        self.env["ir.config_parameter"].set_param(
+        self.env["ir.config_parameter"].set_str(
             "hr_rfid.ws_base_url", "http://new.example.test"
         )
         module = Module()

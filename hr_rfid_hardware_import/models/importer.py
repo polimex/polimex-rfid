@@ -905,7 +905,7 @@ class HardwareImporter:
                 if existing:
                     person.write({"partner_id": existing.id})
                     continue
-                values.update(type="contact", company_type="person", is_company=False)
+                values.update(type="contact")
             to_create[person.owner_type].append((person, ref, values))
         # One create per kind, as the core's own import does.
         if to_create["employee"]:

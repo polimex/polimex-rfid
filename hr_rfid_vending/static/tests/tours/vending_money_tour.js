@@ -396,6 +396,31 @@ const changeRule = (rules, field, value) => [
     },
 ];
 
+// The product form keeps its fixed prices in rows that are edited in place.
+const changeFixedPrice = (value) => [
+    {
+        content: "Go to the price",
+        trigger:
+            ".o_form_view div[name='fixed_pricelist_rule_ids'] .o_data_row td[name='fixed_price']",
+        run: "click",
+    },
+    {
+        content: `Write ${value}`,
+        trigger:
+            "div[name='fixed_pricelist_rule_ids'] .o_selected_row td[name='fixed_price'] input",
+        run: `edit ${value} && click body`,
+    },
+    {
+        content: "It is in the row",
+        trigger: `div[name='fixed_pricelist_rule_ids'] .o_data_row:not(.o_selected_row) td[name='fixed_price']:contains(${value})`,
+    },
+    {
+        content: "Save",
+        trigger: "body:not(:has(.modal)) .o_form_button_save",
+        run: "click",
+    },
+];
+
 const savedStep = {
     content: "It is saved",
     trigger: "body:not(:has(.modal)) .o_form_saved",
@@ -420,7 +445,7 @@ const openProductPrices = {
  * changes a rule on the page of the price list and saves it.
  */
 registry.category("web_tour.tours").add("hr_rfid_vending_rule_of_price_list_tour", {
-    steps: () => [...changeRule("item_ids", "percent_price", 25), savedStep],
+    steps: () => [...changeRule("item_ids", "price_discount", 25), savedStep],
 });
 
 /**
@@ -430,9 +455,9 @@ registry.category("web_tour.tours").add("hr_rfid_vending_rule_of_price_list_tour
  */
 registry.category("web_tour.tours").add("hr_rfid_vending_rule_of_price_list_refused_tour", {
     steps: () => [
-        ...changeRule("item_ids", "percent_price", 7),
+        ...changeRule("item_ids", "price_discount", 7),
         readTheRefusal,
-        ...changeRule("item_ids", "percent_price", 25),
+        ...changeRule("item_ids", "price_discount", 25),
         savedStep,
     ],
 });
@@ -442,7 +467,7 @@ registry.category("web_tour.tours").add("hr_rfid_vending_rule_of_price_list_refu
  * product and saves it.
  */
 registry.category("web_tour.tours").add("hr_rfid_vending_rule_of_product_tour", {
-    steps: () => [openProductPrices, ...changeRule("pricelist_rule_ids", "fixed_price", "0.90"), savedStep],
+    steps: () => [openProductPrices, ...changeFixedPrice("0.90"), savedStep],
 });
 
 /**
@@ -451,9 +476,9 @@ registry.category("web_tour.tours").add("hr_rfid_vending_rule_of_product_tour", 
 registry.category("web_tour.tours").add("hr_rfid_vending_rule_of_product_refused_tour", {
     steps: () => [
         openProductPrices,
-        ...changeRule("pricelist_rule_ids", "fixed_price", "1.12"),
+        ...changeFixedPrice("1.12"),
         readTheRefusal,
-        ...changeRule("pricelist_rule_ids", "fixed_price", "0.90"),
+        ...changeFixedPrice("0.90"),
         savedStep,
     ],
 });

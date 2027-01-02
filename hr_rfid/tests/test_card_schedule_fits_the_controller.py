@@ -31,7 +31,14 @@ from odoo.addons.hr_rfid.models.hr_rfid_command import F0Parse
 from odoo.addons.hr_rfid.tests.controller import RFIDController
 
 
-@tagged("standard", "at_install", "rfid", "rfid_access_group", "rfid_card_schedule")
+@tagged(
+    "standard",
+    "post_install",
+    "-at_install",
+    "rfid",
+    "rfid_access_group",
+    "rfid_card_schedule",
+)
 class TestCardScheduleFitsTheController(RFIDController):
     def _door_on(self, hw_version, ctrl_id, readers=(1,), sw_version="030"):
         ctrl = self.env["hr.rfid.ctrl"].create(

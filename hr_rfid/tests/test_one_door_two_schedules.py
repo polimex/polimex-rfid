@@ -29,15 +29,15 @@ from odoo.addons.hr_rfid.tests.common import RFIDAppCase
 DUPLICATE_DOOR_LOGGER = 'odoo.addons.hr_rfid.models.hr_rfid_access_group'
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_access_group', 'rfid_ts_clash')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_access_group', 'rfid_ts_clash')
 class TestOneDoorTwoSchedules(RFIDAppCase):
 
     def setUp(self):
         super().setUp()
         # Разрешаващият режим: една врата през няколко групи е позволена и само
         # се докладва. Точно тук проверката за графиците е единствената защита.
-        self.env['ir.config_parameter'].sudo().set_param(
-            'hr_rfid.raise_if_duplicate_doors', 'False')
+        self.env['ir.config_parameter'].sudo().set_bool(
+            'hr_rfid.raise_if_duplicate_doors', False)
         ctrl = self.env['hr.rfid.ctrl'].create({
             'name': 'Ctrl TS Clash',
             'ctrl_id': 98,

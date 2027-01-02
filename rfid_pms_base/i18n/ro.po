@@ -19,19 +19,19 @@ msgstr ""
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
 msgid ""
-"<i class=\"fa fa-home me-2\" role=\"img\" aria-label=\"Enterprise\" "
-"title=\"Enterprise\"/>"
+"<i class=\"oi me-2\" data-icon=\"home\" role=\"img\" aria-"
+"label=\"Enterprise\" title=\"Enterprise\"/>"
 msgstr ""
-"<i class=\"fa fa-home me-2\" role=\"img\" aria-label=\"Enterprise\" "
-"title=\"Enterprise\"/>"
+"<i class=\"oi me-2\" data-icon=\"home\" role=\"img\" aria-"
+"label=\"Enterprise\" title=\"Enterprise\"/>"
 
 #. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_form
 msgid ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                            Tip: rooms sharing the same Group value cluster together in the Hotel Rooms kanban. Use it to split the kanban by floor or wing (e.g. \"Floor 3\" / \"Suites\" / \"Annex\")."
 msgstr ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
 "                            Sfat: camerele cu aceeași valoare în câmpul Grup sunt afișate împreună în kanbanul Camere hotel. Folosiți-l pentru a împărți kanbanul pe etaje sau aripi (de ex. „Etajul 3” / „Apartamente” / „Anexă”)."
 
 #. module: rfid_pms_base
@@ -533,6 +533,11 @@ msgid "New Reservation Number"
 msgstr "Număr rezervare nouă"
 
 #. module: rfid_pms_base
+#: model:res.groups.privilege,placeholder:rfid_pms_base.res_groups_privilege_pms
+msgid "No"
+msgstr "Nu"
+
+#. module: rfid_pms_base
 #: model_terms:ir.ui.view,arch_db:rfid_pms_base.rfid_pms_base_room_kanban
 msgid "No Guests present"
 msgstr "Niciun oaspete prezent"
@@ -1010,7 +1015,7 @@ msgstr "rfid_pms_base_room_form"
 msgid "room_move_wiz_form"
 msgstr "room_move_wiz_form"
 
-#. module: base
+#. module: rfid_pms_base
 #: model:ir.module.module,summary:base.module_rfid_pms_base
 msgid "RFID PMS system Base structures"
 msgstr "Structuri de bază pentru sistemul RFID PMS"

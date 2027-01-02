@@ -199,7 +199,6 @@ class HrAttendanceExtra(models.Model):
         """Compute attendance count using batch prefetch pattern.
 
         Optimized to use ONE query instead of N queries when computing for multiple records.
-        Pattern: Similar to hr_attendance._update_overtime batch processing.
         """
         if not self:
             return
@@ -238,7 +237,7 @@ class HrAttendanceExtra(models.Model):
         # Group by (employee_id, date) in memory - O(N) complexity
         counts = defaultdict(int)
         for att in all_attendances:
-            att_date = att.employee_id._working_day_of(att.check_in)
+            att_date = att.employee_id._working_day_of(att._whole_stay().check_in)
             key = (att.employee_id.id, att_date)
             counts[key] += 1
 
@@ -255,7 +254,7 @@ class HrAttendanceExtra(models.Model):
         self.ensure_one()
         domain = [
             ('employee_id', '=', self.employee_id.id),
-            ('id', 'in', self.employee_id._stays_of_working_day(self.for_date).ids),
+            ('id', 'in', self.employee_id._stays_of_working_day(self.for_date)._parts_of_the_stays().ids),
         ]
         res = self.env['ir.actions.act_window']._for_xml_id('hr_attendance.hr_attendance_action')
         res.update(

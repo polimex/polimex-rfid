@@ -9,7 +9,7 @@ import logging
 _logger = logging.getLogger(__name__)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_commands')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_commands')
 class TestCommandQueue(RFIDController, HttpCase):
     """Test command queue lifecycle."""
     _registry_readonly_enabled = False

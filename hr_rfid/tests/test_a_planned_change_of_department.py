@@ -401,7 +401,8 @@ class TestAPlannedChangeOfDepartment(TransactionCase):
         self.assertEqual(self._groups(person), self.store_doors)
 
     def test_an_archived_person_moves_when_they_are_back(self):
-        """Core switches nobody who is archived; the day passes them by."""
+        """Core switches nobody who is archived; the day passes them by. Once
+        they are back they are switched at once, not at its next daily job."""
         person = self._person()
         self._planned(person, department_id=self.store.id)
         person.active = False
@@ -411,7 +412,6 @@ class TestAPlannedChangeOfDepartment(TransactionCase):
 
         with freeze_time(self.the_day):
             person.active = True
-            self._minute()
         self.assertEqual(person.department_id, self.store)
         self.assertEqual(self._groups(person), self.store_doors)
 

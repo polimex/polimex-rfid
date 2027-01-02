@@ -564,8 +564,8 @@ class TestAccessGroupsOfSites(TransactionCase):
 
     def _two_buildings_with_one_person(self):
         """The target was made first, so its group comes first."""
-        self.env["ir.config_parameter"].set_param(
-            "hr_rfid.raise_if_duplicate_doors", "True"
+        self.env["ir.config_parameter"].set_bool(
+            "hr_rfid.raise_if_duplicate_doors", True
         )
         target = self._site("Target", make_access_group=True)
         source = self._site("Source", make_access_group=True)
@@ -608,7 +608,7 @@ class TestAccessGroupsOfSites(TransactionCase):
     def test_a_door_held_twice_does_not_keep_the_other_doors_open(self):
         """Taking doors away is not refused because of an older mistake."""
         parameters = self.env["ir.config_parameter"]
-        parameters.set_param("hr_rfid.raise_if_duplicate_doors", "False")
+        parameters.set_bool("hr_rfid.raise_if_duplicate_doors", False)
         by_hand = self._hand_made(self.spare.site_id, self.lobby)
         self.env["hr.rfid.access.group.contact.rel"].create(
             {
@@ -616,7 +616,7 @@ class TestAccessGroupsOfSites(TransactionCase):
                 "contact_id": self.building_card.contact_id.id,
             }
         )
-        parameters.set_param("hr_rfid.raise_if_duplicate_doors", "True")
+        parameters.set_bool("hr_rfid.raise_if_duplicate_doors", True)
 
         self.floor2.action_archive()
 
@@ -745,8 +745,8 @@ class TestAccessGroupsOfSites(TransactionCase):
         door.site_id = shared
         self.spare.site_id = shared
         person = self._card_with(group, "0831100099").contact_id
-        self.env["ir.config_parameter"].set_param(
-            "hr_rfid.raise_if_duplicate_doors", "False"
+        self.env["ir.config_parameter"].set_bool(
+            "hr_rfid.raise_if_duplicate_doors", False
         )
         self.env["hr.rfid.access.group.contact.rel"].create(
             {
@@ -754,8 +754,8 @@ class TestAccessGroupsOfSites(TransactionCase):
                 "contact_id": person.id,
             }
         )
-        self.env["ir.config_parameter"].set_param(
-            "hr_rfid.raise_if_duplicate_doors", "True"
+        self.env["ir.config_parameter"].set_bool(
+            "hr_rfid.raise_if_duplicate_doors", True
         )
         before = group.message_ids
 
@@ -770,8 +770,8 @@ class TestAccessGroupsOfSites(TransactionCase):
     def test_a_door_put_on_a_site_is_refused_for_a_person_with_a_door_twice(self):
         """Whoever arranges the sites sees the person and may correct it."""
         group = self.floor1.access_group_ids
-        self.env["ir.config_parameter"].set_param(
-            "hr_rfid.raise_if_duplicate_doors", "False"
+        self.env["ir.config_parameter"].set_bool(
+            "hr_rfid.raise_if_duplicate_doors", False
         )
         self.env["hr.rfid.access.group.contact.rel"].create(
             {
@@ -779,8 +779,8 @@ class TestAccessGroupsOfSites(TransactionCase):
                 "contact_id": self.floor1_card.contact_id.id,
             }
         )
-        self.env["ir.config_parameter"].set_param(
-            "hr_rfid.raise_if_duplicate_doors", "True"
+        self.env["ir.config_parameter"].set_bool(
+            "hr_rfid.raise_if_duplicate_doors", True
         )
 
         with self.assertRaises(ValidationError):
@@ -1002,7 +1002,7 @@ class TestAccessGroupsOfSites(TransactionCase):
                     self.building.with_context(lang="en_US").write(
                         {"parent_id": below.id}
                     )
-                self.assertIn("Recursion Detected", str(caught.exception))
+                self.assertIn("You are creating a loop", str(caught.exception))
 
     # -- who may do it --------------------------------------------------------------
 

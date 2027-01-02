@@ -31,7 +31,7 @@ RFID Refresh Views adds automatic refresh capabilities to RFID-related views in 
 
 ## 📋 Requirements
 
-- Odoo 18.0+
+- Odoo 20.0
 - hr_rfid module
 - refresh_mixin module
 - Modern web browser with JavaScript

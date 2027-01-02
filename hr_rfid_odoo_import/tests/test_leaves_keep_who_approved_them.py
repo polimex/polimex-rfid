@@ -104,7 +104,7 @@ class TestLeavesKeepWhoApprovedThem(TransactionCase):
         return self.env["hr.leave"].search([("employee_id", "=", self.person.id)])
 
     def _type(self):
-        return self.env["hr.leave.type"].search([("name", "=", "Carried Leave")])
+        return self.env["hr.work.entry.type"].search([("name", "=", "Carried Leave")])
 
     def _note_of(self, results, model):
         return " ".join(

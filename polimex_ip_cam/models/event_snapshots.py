@@ -67,7 +67,7 @@ def snapshot_to_keep(camera, picture, plate, moment):
     quality = _quality(camera.env) if image.original_format == "JPEG" else 0
     try:
         image.resize(SNAPSHOT_MAX_SIZE, SNAPSHOT_MAX_SIZE)
-        return base64.b64encode(image.image_quality(quality=quality))
+        return base64.b64encode(image.image_quality(quality=quality)).decode()
     except Exception as error:  # pylint: disable=broad-except
         reason = error
     try:
@@ -103,7 +103,7 @@ def _log_without_picture(camera, plate, moment):
 
 
 def _quality(env):
-    value = env["ir.config_parameter"].sudo().get_param(QUALITY_PARAMETER)
+    value = env["ir.config_parameter"].sudo().get_str(QUALITY_PARAMETER)
     if not value:
         return QUALITY_DEFAULT
     try:

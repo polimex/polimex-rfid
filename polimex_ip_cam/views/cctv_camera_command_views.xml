@@ -68,7 +68,7 @@
                             ('create_date', '&gt;=', (datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc()).strftime('%Y-%m-%d %H:%M:%S'))]"/>
 
                     <searchpanel>
-                        <field name="state" select="multi" enable_counters="1" icon="fa-list-alt"/>
+                        <field name="state" select="multi" enable_counters="1" icon="list_alt"/>
                     </searchpanel>
                 </search>
             </field>

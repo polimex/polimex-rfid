@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo>
-    <data noupdate="1">
+<odoo noupdate="1">
 
-        <record id="holiday_status_f76_1" model="hr.leave.type">
+        <record id="holiday_status_f76_1" model="hr.work.entry.type">
             <field name="name">Платен годишен отпуск</field>
+            <field name="code">F76_1</field>
+            <field name="count_as">absence</field>
+            <field name="unit_of_measure">day</field>
             <field name="requires_allocation">True</field>
             <field name="employee_requests">False</field>
             <field name="leave_validation_type">both</field>
             <field name="allocation_validation_type">hr</field>
             <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave"/>
             <field name="allocation_notif_subtype_id" ref="hr_holidays.mt_leave_allocation"/>
-            <field name="responsible_ids" eval="[(4, ref('base.user_admin'))]" />
-            <field name="icon_id" ref="hr_holidays.icon_14"/>
             <field name="color">2</field>
             <field name="form76_code">О</field>
             <field name="form76_law_reason">чл. 155, ал. 1 от Кодекса на труда</field>
@@ -24,13 +24,14 @@
             </field>
         </record>
 
-        <record id="holiday_status_f76_2" model="hr.leave.type">
+        <record id="holiday_status_f76_2" model="hr.work.entry.type">
             <field name="name">Отпуск при временна неработоспособност</field>
+            <field name="code">F76_2</field>
+            <field name="count_as">absence</field>
+            <field name="unit_of_measure">day</field>
             <field name="requires_allocation">False</field>
             <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave_sick"/>
-            <field name="responsible_ids" eval="[(4, ref('base.user_admin'))]" />
             <field name="support_document">True</field>
-            <field name="icon_id" ref="hr_holidays.icon_21"/>
             <field name="color">3</field>
             <field name="form76_code">Б</field>
             <field name="form76_law_reason">чл. 162 от Кодекса на труда</field>
@@ -40,15 +41,16 @@
             </field>
         </record>
 
-        <record id="holiday_status_f76_3" model="hr.leave.type">
+        <record id="holiday_status_f76_3" model="hr.work.entry.type">
             <field name="name">Неплатен отпуск</field>
+            <field name="code">F76_3</field>
+            <field name="count_as">absence</field>
+            <field name="unit_of_measure">day</field>
             <field name="requires_allocation">False</field>
             <field name="leave_validation_type">both</field>
             <field name="allocation_validation_type">hr</field>
             <field name="unpaid" eval="True"/>
             <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave_unpaid"/>
-            <field name="responsible_ids" eval="[(4, ref('base.user_admin'))]" />
-            <field name="icon_id" ref="hr_holidays.icon_28"/>
             <field name="color">5</field>
             <field name="form76_code">А</field>
             <field name="form76_law_reason">чл. 160, ал.1 от Кодекса на труда</field>
@@ -58,15 +60,16 @@
             </field>
         </record>
 
-        <record id="holiday_status_f76_4" model="hr.leave.type">
+        <record id="holiday_status_f76_4" model="hr.work.entry.type">
             <field name="name">Дни компенсация</field>
+            <field name="code">F76_4</field>
+            <field name="count_as">absence</field>
+            <field name="unit_of_measure">day</field>
             <field name="requires_allocation">True</field>
             <field name="employee_requests">True</field>
             <field name="leave_validation_type">manager</field>
             <field name="allocation_validation_type">hr</field>
             <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave"/>
-            <field name="responsible_ids" eval="[(4, ref('base.user_admin'))]" />
-            <field name="icon_id" ref="hr_holidays.icon_4"/>
             <field name="color">4</field>
             <field name="form76_code">А</field>
             <field name="form76_law_reason">преценка на работодателя</field>
@@ -75,13 +78,14 @@
             </field>
         </record>
 
-        <record id="holiday_status_f76_5" model="hr.leave.type">
+        <record id="holiday_status_f76_5" model="hr.work.entry.type">
             <field name="name">Отпуск за изпълнение на граждански и обществени задължения</field>
+            <field name="code">F76_5</field>
+            <field name="count_as">absence</field>
+            <field name="unit_of_measure">day</field>
             <field name="requires_allocation">False</field>
             <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave_sick"/>
-            <field name="responsible_ids" eval="[(4, ref('base.user_admin'))]" />
             <field name="support_document">True</field>
-            <field name="icon_id" ref="hr_holidays.icon_21"/>
             <field name="color">3</field>
             <field name="form76_code">Д</field>
             <field name="form76_law_reason">чл. 157 от Кодекса на труда</field>
@@ -100,15 +104,16 @@
             </field>
         </record>
 
-        <record id="holiday_status_f76_6" model="hr.leave.type">
+        <record id="holiday_status_f76_6" model="hr.work.entry.type">
             <field name="name">Служебни и творчески отпуски</field>
+            <field name="code">F76_6</field>
+            <field name="count_as">absence</field>
+            <field name="unit_of_measure">day</field>
             <field name="requires_allocation">False</field>
             <field name="leave_validation_type">both</field>
             <field name="allocation_validation_type">hr</field>
             <field name="unpaid" eval="True"/>
             <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave_unpaid"/>
-            <field name="responsible_ids" eval="[(4, ref('base.user_admin'))]" />
-            <field name="icon_id" ref="hr_holidays.icon_28"/>
             <field name="color">5</field>
             <field name="form76_code">А</field>
             <field name="form76_law_reason">чл. 161 от Кодекса на труда</field>
@@ -120,13 +125,14 @@
             </field>
         </record>
 
-        <record id="holiday_status_f76_7" model="hr.leave.type">
+        <record id="holiday_status_f76_7" model="hr.work.entry.type">
             <field name="name">Отпуск по време на активна служба в доброволния резерв</field>
+            <field name="code">F76_7</field>
+            <field name="count_as">absence</field>
+            <field name="unit_of_measure">day</field>
             <field name="requires_allocation">False</field>
             <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave_sick"/>
-            <field name="responsible_ids" eval="[(4, ref('base.user_admin'))]" />
             <field name="support_document">True</field>
-            <field name="icon_id" ref="hr_holidays.icon_21"/>
             <field name="color">3</field>
             <field name="form76_code">Д</field>
             <field name="form76_law_reason">чл. 158 от Кодекса на труда</field>
@@ -139,16 +145,17 @@
             </field>
         </record>
 
-        <record id="holiday_status_f76_8" model="hr.leave.type">
+        <record id="holiday_status_f76_8" model="hr.work.entry.type">
             <field name="name">Отпуск на синдикални дейци</field>
+            <field name="code">F76_8</field>
+            <field name="count_as">absence</field>
+            <field name="unit_of_measure">day</field>
             <field name="requires_allocation">True</field>
             <field name="employee_requests">False</field>
             <field name="leave_validation_type">both</field>
             <field name="allocation_validation_type">hr</field>
             <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave"/>
             <field name="allocation_notif_subtype_id" ref="hr_holidays.mt_leave_allocation"/>
-            <field name="responsible_ids" eval="[(4, ref('base.user_admin'))]" />
-            <field name="icon_id" ref="hr_holidays.icon_14"/>
             <field name="color">2</field>
             <field name="form76_code">Д</field>
             <field name="form76_law_reason">чл. 159 от Кодекса на труда</field>
@@ -158,13 +165,14 @@
             </field>
         </record>
 
-        <record id="holiday_status_f76_9" model="hr.leave.type">
+        <record id="holiday_status_f76_9" model="hr.work.entry.type">
             <field name="name">Отпуск за бременност, раждане и отглеждане на дете до 2 годишната му възраст</field>
+            <field name="code">F76_9</field>
+            <field name="count_as">absence</field>
+            <field name="unit_of_measure">day</field>
             <field name="requires_allocation">False</field>
             <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave_sick"/>
-            <field name="responsible_ids" eval="[(4, ref('base.user_admin'))]" />
             <field name="support_document">True</field>
-            <field name="icon_id" ref="hr_holidays.icon_21"/>
             <field name="color">3</field>
             <field name="form76_code">М</field>
             <field name="form76_law_reason">чл. 163-168 от Кодекса на труда</field>
@@ -182,13 +190,14 @@
             </field>
         </record>
 
-        <record id="holiday_status_f76_10" model="hr.leave.type">
+        <record id="holiday_status_f76_10" model="hr.work.entry.type">
             <field name="name">Отпуски за обучение</field>
+            <field name="code">F76_10</field>
+            <field name="count_as">absence</field>
+            <field name="unit_of_measure">day</field>
             <field name="requires_allocation">False</field>
             <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave_sick"/>
-            <field name="responsible_ids" eval="[(4, ref('base.user_admin'))]" />
             <field name="support_document">True</field>
-            <field name="icon_id" ref="hr_holidays.icon_21"/>
             <field name="color">3</field>
             <field name="form76_code">А</field>
             <field name="form76_law_reason">чл. 169-171а от Кодекса на труда</field>
@@ -200,15 +209,16 @@
             </field>
         </record>
 
-        <record id="holiday_status_f76_11" model="hr.leave.type">
+        <record id="holiday_status_f76_11" model="hr.work.entry.type">
             <field name="name">Неплатен отпуск на учащи се</field>
+            <field name="code">F76_11</field>
+            <field name="count_as">absence</field>
+            <field name="unit_of_measure">day</field>
             <field name="requires_allocation">False</field>
             <field name="leave_validation_type">both</field>
             <field name="allocation_validation_type">hr</field>
             <field name="unpaid" eval="True"/>
             <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave_unpaid"/>
-            <field name="responsible_ids" eval="[(4, ref('base.user_admin'))]" />
-            <field name="icon_id" ref="hr_holidays.icon_28"/>
             <field name="color">5</field>
             <field name="form76_code">А</field>
             <field name="form76_law_reason">чл. 171 от Кодекса на труда</field>
@@ -218,13 +228,14 @@
             </field>
         </record>
 
-        <record id="holiday_status_f76_12" model="hr.leave.type">
+        <record id="holiday_status_f76_12" model="hr.work.entry.type">
             <field name="name">Отпуск за приемен изпит в учебно заведение</field>
+            <field name="code">F76_12</field>
+            <field name="count_as">absence</field>
+            <field name="unit_of_measure">day</field>
             <field name="requires_allocation">False</field>
             <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave_sick"/>
-            <field name="responsible_ids" eval="[(4, ref('base.user_admin'))]" />
             <field name="support_document">True</field>
-            <field name="icon_id" ref="hr_holidays.icon_21"/>
             <field name="color">3</field>
             <field name="form76_code">А</field>
             <field name="form76_law_reason">чл. 170 от Кодекса на труда</field>
@@ -240,5 +251,4 @@
         </record>
 
 
-    </data>
 </odoo>

@@ -77,7 +77,7 @@
                                 invisible="state != 'done'"
                                 confirm="Every module this survey created here will be told to report to THIS server from now on; modules that were already registered here are not touched. This is the only change the survey ever makes on a device. Continue?"/>
                         <button name="action_open_export" type="object" string="Export what was read"
-                                icon="fa-download" invisible="not read_at"/>
+                                icon="download" invisible="not read_at"/>
                         <button name="action_download_report" type="object" string="Download the report"
                                 invisible="state in ('draft', 'discovering')"/>
                         <field name="state" widget="statusbar"
@@ -85,7 +85,7 @@
                     </header>
                     <sheet>
                         <div name="button_box" class="oe_button_box">
-                            <button name="action_open_cmd_log" type="object" class="oe_stat_button" icon="fa-list-alt"
+                            <button name="action_open_cmd_log" type="object" class="oe_stat_button" icon="list_alt"
                                     invisible="cmd_log_count == 0">
                                 <field name="cmd_log_count" widget="statinfo" string="Commands sent"/>
                             </button>
@@ -164,7 +164,7 @@
                                     it holds. Rename groups here, or merge several into one.
                                 </p>
                                 <button name="action_open_group_merge" type="object" string="Merge groups..."
-                                        class="btn-secondary mb-2" icon="fa-compress"
+                                        class="btn-secondary mb-2" icon="close_fullscreen"
                                         invisible="state != 'grouping'"/>
                                 <field name="group_ids" nolabel="1" readonly="state != 'grouping'"/>
                             </page>

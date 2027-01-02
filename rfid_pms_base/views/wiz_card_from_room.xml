@@ -37,7 +37,7 @@
                         <button name="write_card" string="Encode Card"
                                 help="Encode card"
                                 type="object"
-                                class="oe_highlight" icon="fa-bolt"/>
+                                class="oe_highlight" icon="flash_on"/>
                         <button string="Done" class="oe_link" special="cancel"/>
                     </footer>
                 </form>

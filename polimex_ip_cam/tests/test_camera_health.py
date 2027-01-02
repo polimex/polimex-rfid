@@ -1,9 +1,9 @@
 # Copyright 2026 Polimex Holding Ltd.
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from datetime import timedelta
+from datetime import timedelta, timezone
 from unittest.mock import MagicMock, patch
+from zoneinfo import ZoneInfo
 
-import pytz
 import requests
 
 from odoo import fields
@@ -99,8 +99,8 @@ class TestHeartbeatClockSync(HttpCase):
 
     @staticmethod
     def _sofia_wall():
-        cam_tz = pytz.timezone("Europe/Sofia")
-        return pytz.utc.localize(fields.Datetime.now()).astimezone(cam_tz)
+        cam_tz = ZoneInfo("Europe/Sofia")
+        return fields.Datetime.now().replace(tzinfo=timezone.utc).astimezone(cam_tz)
 
     def test_inverted_offset_heartbeat_does_not_loop_set_time(self):
         cam = self._make_camera()
@@ -120,3 +120,28 @@ class TestHeartbeatClockSync(HttpCase):
         self.assertTrue(
             self._set_time_cmds(cam),
             "a genuine >5 min drift must still queue a set_time command")
+
+    def test_a_camera_without_a_time_zone_is_compared_in_utc(self):
+        cam = self._make_camera()
+        cam.tz = False
+        now = fields.Datetime.now()
+        self._post_heartbeat(now.strftime('%Y-%m-%dT%H:%M:%S'))
+        self.assertFalse(self._set_time_cmds(cam))
+        self._post_heartbeat((now - timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%S'))
+        self.assertTrue(self._set_time_cmds(cam))
+
+    def test_the_camera_gets_its_clock_once_the_report_is_answered(self):
+        """The order goes out after the request has ended and closed its cursor.
+
+        Nothing is called by hand here: what reaches the camera was sent by the
+        request itself, and its answer is kept on the command."""
+        cam = self._make_camera()
+        drifted = (self._sofia_wall() - timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%S')
+        with patch.object(
+            HikvisionCamera, "set_time_config",
+            return_value={"status": "success", "response": "OK"},
+        ) as sent:
+            self._post_heartbeat(drifted)
+        self.assertEqual(sent.call_count, 1)
+        self.env.invalidate_all()
+        self.assertEqual(self._set_time_cmds(cam).mapped("state"), ["done"])

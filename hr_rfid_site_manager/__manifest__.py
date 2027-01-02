@@ -11,7 +11,7 @@
 
     # for the full list
     'category': 'Administration',
-    'version': '19.0.1.5.15',
+    'version': '20.0.1.5.15',
     'license': 'AGPL-3',
 
     # any module necessary for this one to work correctly
@@ -20,8 +20,6 @@
     # always loaded
     'data': [
         'security/hr_rfid_site_security.xml',
-        'security/hr_rfid_multi_company.xml',
-        'security/ir.model.access.csv',
         'views/hr_rfid_access_group.xml',
         'views/hr_rfid_ctrl_alarm_line.xml',
         'views/hr_rfid_door.xml',
@@ -30,6 +28,7 @@
         'views/hr_rfid_event_user.xml',
         'views/hr_rfid_site.xml',
         'views/res_partner_views.xml',
+        'security/ir.access.csv',
     ],
     # 'images': ['static/images/main_screenshot.png'],
     # only loaded in demonstration mode

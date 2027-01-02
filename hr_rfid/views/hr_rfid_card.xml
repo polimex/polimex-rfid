@@ -61,7 +61,7 @@
                     <sheet>
                         <field name="door_ids" invisible="1"/>
                         <div class="oe_button_box" name="button_box" modifiers="{}">
-                            <button name="return_action_doors" type="object" class="oe_stat_button" icon="fa-info"
+                            <button name="return_action_doors" type="object" class="oe_stat_button" icon="info"
                                     context="{'xml_id':'hr_rfid_ctrl_action'}"
                                     help="List Controller"
                                     invisible="not door_ids or not id">
@@ -170,7 +170,7 @@
                                 context="{'group_by':'deactivate_on'}"/>
                     </group>
                     <searchpanel>
-                        <field name="card_type" string="Card Type" icon="fa-info-circle" color="#875A7B"/>
+                        <field name="card_type" string="Card Type" icon="info" icon_class="oi-filled" color="#875A7B"/>
                     </searchpanel>
 
                 </search>
@@ -185,7 +185,7 @@
                     <sheet string="Card type">
                         <div class="oe_button_box" name="button_box">
                             <button name="list_cards_from_this_type" string="Card list" type="object"
-                                    class="oe_stat_button" icon="fa-list-alt"/>
+                                    class="oe_stat_button" icon="list_alt"/>
                         </div>
                         <div class="oe_title" modifiers="{}">
                             <h1>

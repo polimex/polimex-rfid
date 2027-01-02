@@ -20,7 +20,7 @@ ALL_DOORS = 15
 SWITCHED_ON = 64
 
 
-@tagged("standard", "at_install", "rfid_events")
+@tagged("standard", "post_install", "-at_install", "rfid_events")
 class TestDoorsOpenedWithoutACard(HttpCase):
     # The endpoint writes records; HttpCase is read-only by default from 18.
     _registry_readonly_enabled = False

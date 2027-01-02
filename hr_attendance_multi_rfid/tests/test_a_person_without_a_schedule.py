@@ -26,6 +26,14 @@ class TestAPersonWithoutASchedule(AZoneThatCountsAttendance):
             "hour_from": 8,
             "hour_to": 16,
         }
+        no_fixed_hours = self.env["resource.calendar"].create(
+            {
+                "name": "No fixed hours",
+                "calendar_type": "undefined",
+                "hours_per_week": 0.0,
+                "hours_per_day": 0.0,
+            }
+        )
         now = self.employee.version_id
         self.employee.create_version(
             {
@@ -38,15 +46,15 @@ class TestAPersonWithoutASchedule(AZoneThatCountsAttendance):
                         "name": "One day a week",
                         "attendance_ids": [
                             Command.clear(),
-                            Command.create({"name": "Work", **hours}),
+                            Command.create(hours),
                         ],
                     }
                 )
                 .id,
             }
         )
-        now.resource_calendar_id = False
-        self.assertFalse(self.employee.resource_calendar_id)
+        now.resource_calendar_id = no_fixed_hours
+        self.assertTrue(self.employee.resource_calendar_id._is_fully_flexible())
         other = self.env["hr.employee"].create(
             {"name": "At fixed hours", "company_id": self.company.id}
         )

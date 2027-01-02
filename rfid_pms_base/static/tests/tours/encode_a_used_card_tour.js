@@ -1,7 +1,7 @@
 import { registry } from "@web/core/registry";
 
 /**
- * The receptionist opens a reservation for "Room 101" and scans a card.
+ * The receptionist opens a reservation for "Room T-101" and scans a card.
  * The first one is with a guest who is still in: the message says with whom,
  * and the form stays open with what was typed. The second one is the card of a
  * guest who has left: it is encoded.
@@ -11,7 +11,7 @@ registry.category("web_tour.tours").add("rfid_pms_base_encode_a_used_card", {
     steps: () => [
         {
             content: "New reservation for the room",
-            trigger: ".o_kanban_record:contains(Room 101) button:contains(New)",
+            trigger: ".o_kanban_record:contains(Room T-101) button:contains(New)",
             run: "click",
         },
         {
@@ -48,7 +48,7 @@ registry.category("web_tour.tours").add("rfid_pms_base_encode_a_used_card", {
         {
             content: "The form is closed: the card is encoded",
             // The checklist above the rooms has a hidden .modal of its own.
-            trigger: "body:not(:has(.o_dialog)) .o_kanban_record:contains(Room 101)",
+            trigger: "body:not(:has(.o_dialog)) .o_kanban_record:contains(Room T-101)",
         },
     ],
 });

@@ -22,7 +22,7 @@ class HrRFIDSite(models.Model):
     # whole path ("North Building / Floor 2"): the stored full path is searched,
     # as core does for product categories and stock locations. The name stays
     # too, so an exact lookup by the site's own name (an import) still finds it.
-    _rec_names_search = ['complete_name', 'name']
+    _rec_names_search = ('complete_name', 'name')
     _parent_store = True
 
     name = fields.Char(
@@ -338,7 +338,7 @@ Useful for: Building access, department access, or hierarchical permissions."""
         # Checked for the user, then written with sudo (the groups come with
         # it): the card of a holder the user does not see must follow as well.
         self._check_access_groups_may_change(
-            self.env['hr.rfid.access.group'].sudo().union(*(change[0] for change in differences)), 'write')
+            self.env['hr.rfid.access.group'].sudo().union(change[0] for change in differences), 'write')
         # First every group lets go: a person may hold both the group a door
         # leaves and the group it joins, and may not have the door twice.
         for group, _missing, extra in differences:

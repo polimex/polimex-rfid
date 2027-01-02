@@ -47,39 +47,39 @@
                             <button string="IO Table" name="%(hr_rfid_controller_io_table_wiz_action)d"
                                     id="hr_rfid_view_modify_io_table_btn" type="action"
                                     groups="hr_rfid.hr_rfid_group_manager" class="oe_stat_button"
-                                    icon="fa-table"/>
-                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
+                                    icon="table_chart"/>
+                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="format_list_bulleted"
                                     context="{'xml_id':'hr_rfid_reader_action'}"
                                     help="List readers"
                                     invisible="reader_ids==[]">
                                 <field name="readers_count" widget="statinfo" string="Readers"/>
                             </button>
-                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
+                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="format_list_bulleted"
                                     context="{'xml_id':'hr_rfid_door_action'}"
                                     help="List Doors"
                                     invisible="door_ids==[]">
                                 <field name="doors_count" widget="statinfo" string="Doors"/>
                             </button>
-                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
+                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="format_list_bulleted"
                                     context="{'xml_id':'hr_rfid_ctrl_alarm_action'}"
                                     help="Alarm lines"
                                     invisible="alarm_line_ids==[]">
                                 <field name="alarm_line_count" widget="statinfo" string="Alarm Lines"/>
                             </button>
-                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
+                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="format_list_bulleted"
                                     context="{'xml_id':'hr_rfid_command_action'}"
                                     help="List Commands"
                                     groups="hr_rfid.hr_rfid_group_officer"
                                     invisible="commands_count==0">
                                 <field name="commands_count" widget="statinfo" string="Commands"/>
                             </button>
-                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
+                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="format_list_bulleted"
                                     context="{'xml_id':'hr_rfid_event_system_action'}"
                                     help="List System Events"
                                     invisible="system_event_count==0">
                                 <field name="system_event_count" widget="statinfo" string="System Events"/>
                             </button>
-                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="fa-list"
+                            <button name="return_action_to_open" type="object" class="oe_stat_button" icon="format_list_bulleted"
                                     context="{'xml_id':'hr_rfid_event_user_action'}"
                                     help="List User Events"
                                     invisible="user_event_count==0">
@@ -278,10 +278,16 @@
                                         <field name="alarm_lines" readonly="1"/>
                                         <field name="alarm_line_states" readonly="1"/>
                                         <field name="alarm_lines_setup" readonly="1"/>
-                                        <field name="siren_state" widget="boolean_toggle"
-                                               groups="hr_rfid.hr_rfid_view_door_arm_disarm"/>
-                                        <field name="siren_state" readonly="1"
-                                               groups="!hr_rfid.hr_rfid_view_door_arm_disarm"/>
+                                        <label for="siren_state"/>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <field name="siren_state" readonly="1"/>
+                                            <button name="siren_on" type="object" string="Turn on the siren"
+                                                    class="btn-secondary btn-sm" invisible="siren_state"
+                                                    groups="hr_rfid.hr_rfid_view_door_arm_disarm"/>
+                                            <button name="siren_off" type="object" string="Turn off the siren"
+                                                    class="btn-secondary btn-sm" invisible="not siren_state"
+                                                    groups="hr_rfid.hr_rfid_view_door_arm_disarm"/>
+                                        </div>
                                         <field name="io_table_lines" readonly="1"/>
                                     </group>
                                 </group>
@@ -326,11 +332,11 @@
                                 <div class="oe_kanban_details">
                                     <div class="position-absolute top-0 end-0 mt-2 me-2">
                                         <span t-if="record.siren_state.raw_value and record.alarm_line_count.raw_value > 0"
-                                              class="fa fa-bell text-danger me-1" title="Siren On"/>
+                                              class="oi oi-filled text-danger me-1" data-icon="notifications" title="Siren On"/>
                                         <span t-if="record.emergency_state.raw_value == 'soft'"
-                                              class="fa fa-free-code-camp text-danger" title="Software Emergency"/>
+                                              class="oi text-danger" data-icon="oi_free-code-camp" title="Software Emergency"/>
                                         <span t-if="record.emergency_state.raw_value == 'hard'"
-                                              class="fa fa-fire text-danger" title="Hardware Emergency"/>
+                                              class="oi text-danger" data-icon="whatshot" title="Hardware Emergency"/>
                                     </div>
                                     <div class="o_kanban_record_top mb-2">
                                         <div class="o_kanban_record_headings">
@@ -348,10 +354,10 @@
                                             <span class="ms-1 text-muted">ID:</span> <field name="ctrl_id"/>
                                         </li>
                                         <li t-if="record.temperature.raw_value">
-                                            <i class="fa fa-thermometer-full text-info me-1" title="Temperature"/>
+                                            <i class="oi text-info me-1" data-icon="device_thermostat" title="Temperature"/>
                                             <field name="temperature"/>℃
                                             <span class="ms-2">
-                                                <i class="fa fa-tint text-info me-1" title="Humidity"/>
+                                                <i class="oi text-info me-1" data-icon="water_drop" title="Humidity"/>
                                                 <field name="humidity"/>%
                                             </span>
                                         </li>
@@ -364,39 +370,39 @@
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_door_action'}"
                                                    invisible="not door_ids" class="text-reset text-decoration-none">
-                                                    <i class="fa fa-sign-in" title="Doors"/> <t t-esc="record.doors_count.value"/>
+                                                    <i class="oi" data-icon="login" title="Doors"/> <t t-out="record.doors_count.value"/>
                                                 </a>
                                             </span>
                                             <span t-if="record.readers_count.raw_value > 0" class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_reader_action'}"
                                                    invisible="not reader_ids" class="text-reset text-decoration-none">
-                                                    <i class="fa fa-rss" title="Readers"/> <t t-esc="record.readers_count.value"/>
+                                                    <i class="oi" data-icon="rss_feed" title="Readers"/> <t t-out="record.readers_count.value"/>
                                                 </a>
                                             </span>
                                             <span t-if="record.alarm_line_count.raw_value > 0" class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_ctrl_alarm_action'}"
                                                    invisible="not alarm_line_ids" class="text-reset text-decoration-none">
-                                                    <i class="fa fa-shield" title="Alarm Lines"/> <t t-esc="record.alarm_line_count.value"/>
+                                                    <i class="oi" data-icon="security" title="Alarm Lines"/> <t t-out="record.alarm_line_count.value"/>
                                                 </a>
                                             </span>
                                             <span t-if="record.user_event_count.raw_value > 0" class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_event_user_action'}" class="text-reset text-decoration-none">
-                                                    <i class="fa fa-list" title="User Events"/> <t t-esc="record.user_event_count.value"/>
+                                                    <i class="oi" data-icon="format_list_bulleted" title="User Events"/> <t t-out="record.user_event_count.value"/>
                                                 </a>
                                             </span>
                                             <span t-if="record.system_event_count.raw_value > 0" class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_event_system_action'}" class="text-reset text-decoration-none">
-                                                    <i class="fa fa-list" title="System Events"/> <t t-esc="record.system_event_count.value"/>
+                                                    <i class="oi" data-icon="format_list_bulleted" title="System Events"/> <t t-out="record.system_event_count.value"/>
                                                 </a>
                                             </span>
                                             <span t-if="record.commands_count.raw_value > 0" class="badge rounded-pill me-1">
                                                 <a name="return_action_to_open" type="object"
                                                    context="{'xml_id':'hr_rfid_command_action'}" class="text-reset text-decoration-none">
-                                                    <i class="fa fa-list" title="Commands"/> <t t-esc="record.commands_count.value"/>
+                                                    <i class="oi" data-icon="format_list_bulleted" title="Commands"/> <t t-out="record.commands_count.value"/>
                                                 </a>
                                             </span>
                                         </div>
@@ -430,7 +436,7 @@
                                 <div class="text-muted">
                                     <span>Serial: </span><field name="serial_number"/>
                                     <div t-if="record.temperature.raw_value">
-                                        <i class="fa fa-thermometer-full me-1" title="Temperature"/>
+                                        <i class="oi me-1" data-icon="device_thermostat" title="Temperature"/>
                                         <field name="temperature"/>℃
                                     </div>
                                 </div>
@@ -467,7 +473,7 @@
                     <field name="hw_version"/>
                     <field name="sw_version"/>
                     <searchpanel>
-                        <field name="webstack_id" icon="fa-info-circle" color="#875A7B"/>
+                        <field name="webstack_id" icon="info" icon_class="oi-filled" color="#875A7B"/>
                     </searchpanel>
                 </search>
             </field>

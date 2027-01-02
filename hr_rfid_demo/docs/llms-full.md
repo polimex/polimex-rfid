@@ -2,8 +2,8 @@
 id: hr_rfid_demo
 title: RFID Demo Data
 module: hr_rfid_demo
-module_version: 19.0.1.2.8
-odoo_version: '19.0'
+module_version: 20.0.1.2.8
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -13,7 +13,7 @@ companion_doc: llms.txt
 summary: 'A demo company that keeps working: passages, attendance, lateness and overtime for the RFID
   set, day after day'
 last_updated: '2027-01-01'
-source_digest: sha256:55e44a901b670431c83fce600e18f65f4cf413b224e8f751981006737d38ca47
+source_digest: sha256:92616a6307de433ee688409e887914973431c028bdcd3b624eee64136d0f3b3b
 depends:
 - hr_rfid
 - hr_attendance_multi_rfid
@@ -70,7 +70,7 @@ chunking:
 ---
 
 
-# RFID Demo Data - `hr_rfid_demo` v19.0.1.2.8
+# RFID Demo Data - `hr_rfid_demo` v20.0.1.2.8
 
 A demo company that keeps working: passages, attendance, lateness and overtime for the RFID set, day after day
 
@@ -82,7 +82,7 @@ A demo company that keeps working: passages, attendance, lateness and overtime f
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_demo`
-- **Version**: `19.0.1.2.8`
+- **Version**: `20.0.1.2.8`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -217,7 +217,7 @@ Installation requirements and configuration entry points. Use this section to an
 Each model below is an atomic concept: one H3 per model. Inherited models (extending core) are marked explicitly.
 
 ### `hr.rfid.demo` <a id='model-hr-rfid-demo'></a>
-Python class `HrRfidDemo` in `models/hr_rfid_demo.py:101`.  AbstractModel.  Description: *RFID demo simulation*.
+Python class `HrRfidDemo` in `models/hr_rfid_demo.py:102`.  AbstractModel.  Description: *RFID demo simulation*.
 
 #### Notable methods
 
@@ -279,10 +279,10 @@ Python class `HrRfidDemo` in `models/hr_rfid_demo.py:101`.  AbstractModel.  Desc
 - *11 more not listed*
 
 ### `hr.employee` <a id='model-hr-employee'></a>
-Python class `HrEmployee` in `models/hr_rfid_demo.py:943`.  Model.  Inherits: `hr.employee`.
+Python class `HrEmployee` in `models/hr_rfid_demo.py:950`.  Model.  Inherits: `hr.employee`.
 
 ### `hr.rfid.command` <a id='model-hr-rfid-command'></a>
-Python class `HrRfidCommand` in `models/hr_rfid_demo.py:990`.  Model.  Inherits: `hr.rfid.command`.
+Python class `HrRfidCommand` in `models/hr_rfid_demo.py:997`.  Model.  Inherits: `hr.rfid.command`.
 
 #### Notable methods
 
@@ -299,37 +299,37 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_demo.py`
 
-- **`BACKFILL_DAYS`** *(scalar)* = `45`  - line 32
-- **`SIMULATED_UNTIL`** *(scalar)* = `'hr_rfid_demo.simulated_until'`  - line 34
-- **`ALSO_SIMULATED_UNTIL`** *(scalar)* = `'hr_rfid_demo.vending_and_portal_simulated_until'`  - line 36
-- **`DEMO_WEBSTACK`** *(scalar)* = `'hr_rfid.demo_module'`  - line 38
-- **`ENTRANCE_CTRL`** *(scalar)* = `'hr_rfid.demo_ctrl_icon110'`  - line 39
-- **`INNER_CTRL`** *(scalar)* = `'hr_rfid.demo_ctrl_icon115'`  - line 40
-- **`DAY_WORKERS`** *(collection)* = `('hr.employee_admin', 'hr.employee_ngh', 'hr.employee_chs', 'hr.employee_mit', 'hr.employee_niv', 'hr.employee_stw', 'hr.employee_fme', 'hr.employee_fpi', 'hr.employee_jth', 'hr.employee_vad', 'hr.employee_han', 'hr.employee_jve', 'hr.emplo  # ...truncated`  - line 44
-- **`NIGHT_WORKERS`** *(collection)* = `('hr.employee_jod', 'hr.employee_jgo')`  - line 61
-- **`SATURDAY_WORKERS`** *(collection)* = `('hr.employee_han', 'hr.employee_jve')`  - line 62
-- **`VISITOR_CARD`** *(scalar)* = `'hr_rfid.demo_card_2'`  - line 63
-- **`PORTAL_GUEST_CARD`** *(scalar)* = `'hr_rfid_portal.demo_portal_card'`  - line 66
-- **`SERVICE_CUSTOMER`** *(scalar)* = `'base.partner_demo'`  - line 70
-- **`SERVICE_BADGE`** *(scalar)* = `'rfid_service_portal.demo_portal_service_card'`  - line 71
-- **`SERVICE_SOLD`** *(scalar)* = `'rfid_service_base.demo_service_gym_combo'`  - line 72
-- **`VENDING_MACHINE`** *(scalar)* = `'hr_rfid_vending.demo_ctrl_vending'`  - line 74
-- **`SENSOR`** *(scalar)* = `'hr_rfid.demo_th_sensor_server_room'`  - line 75
-- **`GRANTED`** *(scalar)* = `3`  - line 77
-- **`DENIED`** *(scalar)* = `4`  - line 78
-- **`EXIT_BUTTON`** *(scalar)* = `21`  - line 79
-- **`DOOR_HELD_OPEN`** *(scalar)* = `25`  - line 80
-- **`DOOR_FORCED`** *(scalar)* = `26`  - line 81
-- **`POWER_ON`** *(scalar)* = `30`  - line 82
-- **`CREDIT_REQUEST`** *(scalar)* = `64`  - line 83
-- **`SALE`** *(scalar)* = `47`  - line 84
-- **`EVENT_MEMORY_PLACES`** *(scalar)* = `3000`  - line 87
-- **`CREDIT_RETURNED`** *(scalar)* = `49`  - line 88
-- **`NO_DATA`** *(scalar)* = `'00000000000000'`  - line 90
-- **`VENDING_STARTING_CREDIT`** *(scalar)* = `30.0`  - line 93
-- **`WAY_IN`** *(scalar)* = `1`  - line 96
-- **`WAY_OUT`** *(scalar)* = `2`  - line 97
-- **`SEED`** *(scalar)* = `20261113`  - line 98
+- **`BACKFILL_DAYS`** *(scalar)* = `45`  - line 33
+- **`SIMULATED_UNTIL`** *(scalar)* = `'hr_rfid_demo.simulated_until'`  - line 35
+- **`ALSO_SIMULATED_UNTIL`** *(scalar)* = `'hr_rfid_demo.vending_and_portal_simulated_until'`  - line 37
+- **`DEMO_WEBSTACK`** *(scalar)* = `'hr_rfid.demo_module'`  - line 39
+- **`ENTRANCE_CTRL`** *(scalar)* = `'hr_rfid.demo_ctrl_icon110'`  - line 40
+- **`INNER_CTRL`** *(scalar)* = `'hr_rfid.demo_ctrl_icon115'`  - line 41
+- **`DAY_WORKERS`** *(collection)* = `('hr.employee_admin', 'hr.employee_ngh', 'hr.employee_chs', 'hr.employee_mit', 'hr.employee_niv', 'hr.employee_stw', 'hr.employee_fme', 'hr.employee_fpi', 'hr.employee_jth', 'hr.employee_vad', 'hr.employee_han', 'hr.employee_jve', 'hr.emplo  # ...truncated`  - line 45
+- **`NIGHT_WORKERS`** *(collection)* = `('hr.employee_jod', 'hr.employee_jgo')`  - line 62
+- **`SATURDAY_WORKERS`** *(collection)* = `('hr.employee_han', 'hr.employee_jve')`  - line 63
+- **`VISITOR_CARD`** *(scalar)* = `'hr_rfid.demo_card_2'`  - line 64
+- **`PORTAL_GUEST_CARD`** *(scalar)* = `'hr_rfid_portal.demo_portal_card'`  - line 67
+- **`SERVICE_CUSTOMER`** *(scalar)* = `'base.partner_demo'`  - line 71
+- **`SERVICE_BADGE`** *(scalar)* = `'rfid_service_portal.demo_portal_service_card'`  - line 72
+- **`SERVICE_SOLD`** *(scalar)* = `'rfid_service_base.demo_service_gym_combo'`  - line 73
+- **`VENDING_MACHINE`** *(scalar)* = `'hr_rfid_vending.demo_ctrl_vending'`  - line 75
+- **`SENSOR`** *(scalar)* = `'hr_rfid.demo_th_sensor_server_room'`  - line 76
+- **`GRANTED`** *(scalar)* = `3`  - line 78
+- **`DENIED`** *(scalar)* = `4`  - line 79
+- **`EXIT_BUTTON`** *(scalar)* = `21`  - line 80
+- **`DOOR_HELD_OPEN`** *(scalar)* = `25`  - line 81
+- **`DOOR_FORCED`** *(scalar)* = `26`  - line 82
+- **`POWER_ON`** *(scalar)* = `30`  - line 83
+- **`CREDIT_REQUEST`** *(scalar)* = `64`  - line 84
+- **`SALE`** *(scalar)* = `47`  - line 85
+- **`EVENT_MEMORY_PLACES`** *(scalar)* = `3000`  - line 88
+- **`CREDIT_RETURNED`** *(scalar)* = `49`  - line 89
+- **`NO_DATA`** *(scalar)* = `'00000000000000'`  - line 91
+- **`VENDING_STARTING_CREDIT`** *(scalar)* = `30.0`  - line 94
+- **`WAY_IN`** *(scalar)* = `1`  - line 97
+- **`WAY_OUT`** *(scalar)* = `2`  - line 98
+- **`SEED`** *(scalar)* = `20261113`  - line 99
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -358,9 +358,9 @@ XML records seeded at install and scheduled actions.
 
 ### Data records summary
 
+- `hr.employee`: 17 record(s)
 - `hr.rfid.card`: 14 record(s)
 - `resource.calendar`: 2 record(s)
-- `hr.employee`: 2 record(s)
 - `ir.cron`: 1 record(s)
 
 
@@ -399,6 +399,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_demo`
-- Source digest: `sha256:55e44a901b670431c83fce600e18f65f4cf413b224e8f751981006737d38ca47`
-- Generated at: `2027-01-01T17:34:18+00:00`
+- Source digest: `sha256:92616a6307de433ee688409e887914973431c028bdcd3b624eee64136d0f3b3b`
+- Generated at: `2027-01-01T23:06:53+00:00`
 - Generator: `polimex_module_knowledge`

@@ -20,7 +20,7 @@
                                         groups="hr_rfid.hr_rfid_view_emergency_on_off"
                                         invisible="not can_switch_on"
                                         confirm="Are you sure to turn Emergency mode for the group"
-                                        class="oe_stat_button" icon="fa-free-code-camp">
+                                        class="oe_stat_button" icon="oi_free-code-camp">
                                     Turn Emergency Mode On
                                 </button>
                                 <button name="emergency_off"
@@ -28,7 +28,7 @@
                                         groups="hr_rfid.hr_rfid_view_emergency_on_off"
                                         invisible="not can_switch_off"
                                         confirm="Are you sure to turn Emergency mode off for the group"
-                                        class="oe_stat_button" icon="fa-fire">
+                                        class="oe_stat_button" icon="whatshot">
                                     Turn Emergency Mode Off
                                 </button>
                             </div>
@@ -86,9 +86,9 @@
                                 <div class="oe_kanban_details">
                                     <div class="position-absolute top-0 end-0 mt-2 me-2">
                                         <span t-if="record.state.raw_value == 'emergency'"
-                                              class="fa fa-fire text-danger" title="Emergency"/>
+                                              class="oi text-danger" data-icon="whatshot" title="Emergency"/>
                                         <span t-if="record.state.raw_value == 'normal'"
-                                              class="fa fa-free-code-camp text-success" title="Normal"/>
+                                              class="oi text-success" data-icon="oi_free-code-camp" title="Normal"/>
                                     </div>
                                     <div class="o_kanban_record_top mb-2">
                                         <div class="o_kanban_record_headings">
@@ -105,7 +105,7 @@
                                                    decoration-danger="state == 'emergency'"/>
                                         </li>
                                         <li t-if="record.controller_ids.raw_value.length > 0">
-                                            <i class="fa fa-microchip me-1"/> <t t-esc="record.controller_ids.raw_value.length"/> controller(s)
+                                            <i class="oi me-1" data-icon="memory"/> <t t-out="record.controller_ids.raw_value.length"/> controller(s)
                                         </li>
                                     </ul>
                                 </div>
@@ -115,12 +115,12 @@
                                             <button name="emergency_on" type="object" title="Activate emergency mode"
                                                     groups="hr_rfid.hr_rfid_view_emergency_on_off"
                                                     class="btn btn-link btn-sm ps-0 pe-1">
-                                                <i class="fa fa-fire text-danger"/>
+                                                <i class="oi text-danger" data-icon="whatshot"/>
                                             </button>
                                             <button name="emergency_off" type="object" title="Deactivate emergency mode"
                                                     groups="hr_rfid.hr_rfid_view_emergency_on_off"
                                                     class="btn btn-link btn-sm ps-0 pe-1">
-                                                <i class="fa fa-free-code-camp text-success"/>
+                                                <i class="oi text-success" data-icon="oi_free-code-camp"/>
                                             </button>
                                         </div>
                                     </div>
@@ -146,7 +146,7 @@
                                 <div class="text-muted">
                                     <span>State: </span><field name="state"/>
                                     <div t-if="record.controller_ids.raw_value.length > 0">
-                                        <span>Controllers: </span><t t-esc="record.controller_ids.raw_value.length"/>
+                                        <span>Controllers: </span><t t-out="record.controller_ids.raw_value.length"/>
                                     </div>
                                 </div>
                             </div>

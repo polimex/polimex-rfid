@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 from odoo import api, fields, models
+from odoo.tools.date_utils import localized
 from odoo.tools.intervals import Intervals
-from datetime import datetime, timedelta, time
+from datetime import UTC, datetime, timedelta, time
 from functools import wraps
 from itertools import pairwise, zip_longest
-from pytz import timezone, UTC
+from zoneinfo import ZoneInfo
 import logging
 
 from odoo.addons.hr_attendance_multi_rfid.models.hr_attendance import (
@@ -211,7 +212,7 @@ class HrEmployee(models.Model):
             return super()._shift_running_at_the_start_of(day, calendar)
         evening = day - timedelta(days=1)
         calendar = calendar or self._calendar_in_force(evening)
-        if not calendar.daily_ranges_are_shifts or calendar.flexible_hours:
+        if not calendar.daily_ranges_are_shifts or calendar._is_flexible():
             return self._night_shift_through(day, calendar)
         evening_begins, next_midnight = self._local_days_bounds(evening, day)
         midnight = self._local_days_bounds(day, day)[0]
@@ -233,9 +234,15 @@ class HrEmployee(models.Model):
         """
         self.ensure_one()
         calendar = self._calendar_in_force(day)
-        if not calendar or calendar.flexible_hours:
+        if not calendar or calendar._is_flexible():
             return []
         return self._schedule_rows(calendar, *self._local_days_bounds(day, day))
+
+    def _schedule_breaks(self, calendar, begins, ends, **kwargs):
+        """None where every row is a shift: between two of them nobody is on a break."""
+        if calendar.daily_ranges_are_shifts:
+            return []
+        return super()._schedule_breaks(calendar, begins, ends, **kwargs)
 
     def _shifts_of_the_working_day(self, day):
         """The rows of a day of the daily figures as shifts, a night one whole.
@@ -387,7 +394,7 @@ class HrEmployee(models.Model):
         left = [("check_out", ">", began)]
         if still_here:
             left = ["|", ("check_out", "=", False), *left]
-        return self.env["hr.attendance"].search(
+        parts = self.env["hr.attendance"].search(
             [
                 ("employee_id", "=", self.id),
                 *self.env["hr.attendance"]._of_a_person_domain(),
@@ -396,6 +403,7 @@ class HrEmployee(models.Model):
             ],
             order="check_in",
         )
+        return parts._whole_stays()
 
     @api.model
     def _was_there_most(self, stays, began, moment):
@@ -413,13 +421,14 @@ class HrEmployee(models.Model):
         """
         there = []
         for stay in stays:
-            until = min(stay.check_out or moment, moment)
+            left = stay._left_at()
+            until = min(left or moment, moment)
             # A stay begun and over within the shift cannot have outlasted a
             # day. Asking about such a one would ask about each before it
             # again: twice the questions with every stay of a night.
             if stay.forgotten_badge or stay.check_in < began:
                 until = stay._measured_until(until)[0]
-            if until and not stay.check_out:
+            if until and not left:
                 until = min(until, self._there_at_the_latest(stay.check_in) or until)
             if until and until > began:
                 there.append((max(stay.check_in, began), until))
@@ -448,7 +457,7 @@ class HrEmployee(models.Model):
         if ANSWERS_SO_FAR not in self.env.context:
             self = self.with_context(**{ANSWERS_SO_FAR: Answers()})
         return stays.sorted("check_in").filtered(
-            lambda stay: surely(stay) or self._working_day_of(stay.check_in) == day)
+            lambda stay: surely(stay) or self._working_day_of(stay._whole_stay().check_in) == day)
 
     @asked_once
     def _working_day_of(self, moment, leaving=False):
@@ -490,10 +499,11 @@ class HrEmployee(models.Model):
         # Nearer than the beginning of the night is the next shift of the day,
         # where there is one.
         later = [row[0] for row in self._shifts_of_the_day(day) if row[0] >= night.ends]
-        return day if later and later[0] - UTC.localize(moment) < moment - begins else evening
+        return day if later and later[0] - localized(moment) < moment - begins else evening
 
     def _stays_of_working_day(self, for_date, working_day=None):
-        """The attendances a row of the daily figures is made of, in order.
+        """The stays a row of the daily figures is made of, in order, each by the
+        record it began with (hr.attendance._parts_of_the_stay).
 
         :param working_day: _working_day() of that day, when the caller has it
         """
@@ -505,6 +515,7 @@ class HrEmployee(models.Model):
             [
                 ("employee_id", "=", self.id),
                 *self.env["hr.attendance"]._of_a_person_domain(),
+                ("source_attendance_id", "=", False),
                 ("check_in", ">=", midnight - EARLY_FOR_MIDNIGHT),
                 ("check_in", "<", closes),
             ],
@@ -524,10 +535,9 @@ class HrEmployee(models.Model):
         theoretical schedule is exactly what the rest of Odoo considers
         working time:
 
-        * lunch rows (``day_period='lunch'``) are excluded - an 8-12 / 12-13
-          break / 13-17 calendar plans 8 hours, not 9;
-        * two-week calendars are honoured, and the day is read in the zone
-          given - the person's own (hr.employee._local_tz), as core reads
+        * only work is planned - an 8-12 / 13-17 calendar plans 8 hours, not 9;
+        * schedules of more than one week are honoured, and the day is read in
+          the zone given - the person's own (hr.employee._local_tz), as core reads
           the hours a day is worth.
 
         Two questions are asked of the same day, and they are NOT the same:
@@ -549,7 +559,7 @@ class HrEmployee(models.Model):
 
         :param calendar: resource.calendar to read (may be empty)
         :param for_date: the local calendar day (date)
-        :param tz: pytz timezone the day is read in - the person's own
+        :param tz: ZoneInfo the day is read in - the person's own
         :param owed: also take this person's own validated time off off the
                      day (what they owed), instead of only the company-wide
                      holidays (whether it is a working day at all)
@@ -581,15 +591,15 @@ class HrEmployee(models.Model):
                          holiday taken off it
         """
         self.ensure_one()
-        tz = timezone(self._local_tz())
+        tz = ZoneInfo(self._local_tz())
         # A resource-less leave is one that belongs to nobody in particular -
         # the shape core's Time Off -> Public Holidays creates
         # (resource_calendar_leaves.py:47-49). Restricting the domain to those
         # keeps a person's own leave out of the answer.
         leaves_domain = None if owed else [('resource_id', '=', False)]
         intervals = calendar._work_intervals_batch(
-            UTC.localize(start).astimezone(tz), UTC.localize(stop).astimezone(tz),
-            resources=self.resource_id, tz=tz,
+            localized(start).astimezone(tz), localized(stop).astimezone(tz),
+            resources_per_tz={tz: self.resource_id},
             domain=leaves_domain, compute_leaves=days_off,
         )[self.resource_id.id]
         return sorted(
@@ -653,8 +663,8 @@ class HrEmployee(models.Model):
             start_time_local = datetime.combine(for_date, day_period[0])
             end_time_local = datetime.combine(for_date, day_period[1])
 
-            start_time_utc = tz.localize(start_time_local).astimezone(UTC)
-            end_time_utc = tz.localize(end_time_local).astimezone(UTC)
+            start_time_utc = start_time_local.replace(tzinfo=tz).astimezone(UTC)
+            end_time_utc = end_time_local.replace(tzinfo=tz).astimezone(UTC)
 
             day_period_utc = (start_time_utc.time(), end_time_utc.time())
             return day_period_utc
@@ -668,7 +678,7 @@ class HrEmployee(models.Model):
             # The person's own zone (_local_tz): the schedule, the day and the
             # night boundary are all read in it, as core reads the hours a
             # day is worth (hr_employee.py, _get_expected_attendances).
-            tz = timezone(e._local_tz())
+            tz = ZoneInfo(e._local_tz())
             while current_date <= to_datetime:
                 # The schedule the person was on that day, as core chooses it:
                 # a past day measured again keeps its own.
@@ -678,8 +688,8 @@ class HrEmployee(models.Model):
                 # extra_time at the rest-day/holiday premium. There is nothing to
                 # be late against, so no daily measurement rows are produced -
                 # core's auto check-out cron excludes these people for the same
-                # reason (hr_attendance.py:594).
-                if calendar.flexible_hours:
+                # reason (hr_attendance.py, _cron_auto_check_out_tolerance).
+                if calendar._is_flexible():
                     current_date += timedelta(days=1)
                     continue
                 attendance_extra_id = self.env['hr.attendance.extra'].sudo().search([
@@ -721,9 +731,9 @@ class HrEmployee(models.Model):
                 
                 for att in attendances:
                     check_in = att.check_in
-                    if att.check_out:
+                    check_out = att._left_at()
+                    if check_out:
                         # Normal case - has check_out
-                        check_out = att.check_out
                         # Validate check_out is after check_in
                         if check_out < check_in:
                             _logger.warning('Invalid attendance found: check_out (%s) before check_in (%s) for %s on %s. Skipping.',
@@ -746,7 +756,8 @@ class HrEmployee(models.Model):
                     check_out, never_badged_out = att._measured_until(check_out)
                     if not check_out:
                         continue
-                    attendance_ranges.append((check_in, check_out))
+                    there = att._there_until(check_out)
+                    attendance_ranges += there
                     # Nor overtime for what the system estimated: such a stay
                     # earns nothing past the end of the schedule the person
                     # came in under (owner's decision, 16.11.2026). Credited
@@ -764,7 +775,7 @@ class HrEmployee(models.Model):
                     # day), and they are scheduled work that must not fall off
                     # the row.
                     if not never_badged_out or att._end_of_the_schedule_ahead():
-                        overtime_ranges.append((check_in, check_out))
+                        overtime_ranges += there
 
                 # Scheduled work ranges for the day (empty on a non-working
                 # day). Built on the core calendar intervals so lunch breaks
@@ -901,8 +912,8 @@ class HrEmployee(models.Model):
                     # at" columns clients expect on working-time reports. Added
                     # AFTER the record-creation gate above so they never change
                     # which days produce a record.
-                    first_in_dt = UTC.localize(min(r[0] for r in attendance_ranges)).astimezone(tz)
-                    last_out_dt = UTC.localize(max(r[1] for r in attendance_ranges)).astimezone(tz)
+                    first_in_dt = localized(min(r[0] for r in attendance_ranges)).astimezone(tz)
+                    last_out_dt = localized(max(r[1] for r in attendance_ranges)).astimezone(tz)
                     att_extra_vals['first_in'] = (first_in_dt.hour + first_in_dt.minute / 60.0
                                                   + first_in_dt.second / 3600.0)
                     att_extra_vals['last_out'] = (last_out_dt.hour + last_out_dt.minute / 60.0
@@ -919,6 +930,9 @@ class HrEmployee(models.Model):
                 current_date += timedelta(days=1)
             if days_off:
                 e._remember_days_off(days_off)
+        # Counted from the attendances each time it is read: nothing else tells
+        # a row already read in this request that they have changed.
+        self.env['hr.attendance.extra'].invalidate_model(['attendance_count'])
         return not_measured
 
     @api.model

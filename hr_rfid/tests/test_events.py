@@ -13,7 +13,7 @@ import logging
 _logger = logging.getLogger(__name__)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_events')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_events')
 class TestUserEventsICON50(RFIDController, HttpCase):
     """Test user events on iCON50 (single reader controller)."""
     _registry_readonly_enabled = False
@@ -48,7 +48,7 @@ class TestUserEventsICON50(RFIDController, HttpCase):
         self._test_R_event(self.c_50, 1)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_events')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_events')
 class TestUserEventsICON110(RFIDController, HttpCase):
     """Test user events on iCON110 (2 reader controller)."""
     _registry_readonly_enabled = False
@@ -69,7 +69,7 @@ class TestUserEventsICON110(RFIDController, HttpCase):
         self._test_Duress(self.c_110)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_events')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_events')
 class TestUserEventsICON130(RFIDController, HttpCase):
     """Test user events on iCON130 (4 reader controller)."""
     _registry_readonly_enabled = False
@@ -80,7 +80,7 @@ class TestUserEventsICON130(RFIDController, HttpCase):
         self._test_R1R2R3R4(self.c_130)
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_events')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_events')
 class TestSystemEvents(RFIDController, HttpCase):
     """Test system events: emergency, exit, overtime, force open, power on, external."""
     _registry_readonly_enabled = False
@@ -122,7 +122,7 @@ class TestSystemEvents(RFIDController, HttpCase):
         self._check_no_commands()
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_events')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_events')
 class TestEvent64CloudCard(RFIDController, HttpCase):
     """Test event 64 - cloud card (external database) requests.
     Tests the full ev64 flow: denied (no doors) → granted (doors added) → denied (delay).
@@ -162,7 +162,7 @@ class TestEvent64CloudCard(RFIDController, HttpCase):
         self._check_no_commands()
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_events')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_events')
 class TestTurnstileSpecialEvents(RFIDController, HttpCase):
     """Test turnstile-specific events including reader 65."""
     _registry_readonly_enabled = False

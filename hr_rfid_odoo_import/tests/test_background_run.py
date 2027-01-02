@@ -104,7 +104,7 @@ class TestBackgroundRun(TransactionCase):
         Изключен крон не тръгва дори когато го събудим - условието за
         готовност изисква active, и провалът е напълно безмълвен.
         """
-        if self.env['ir.config_parameter'].sudo().get_param('database.is_neutralized'):
+        if self.env['ir.config_parameter'].sudo().get_bool('database.is_neutralized'):
             # A neutralized copy has every job switched off on purpose (core
             # marks it, ir_cron.py:725) - the delivered state is not here.
             self.skipTest('a neutralized copy keeps every scheduled job off')

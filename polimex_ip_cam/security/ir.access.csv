@@ -1,0 +1,10 @@
+id,name,model_id,group_id/id,operation,domain
+access_cctv_camera_user,cctv.camera user,cctv.camera,polimex_ip_cam.group_cctv_user,r,
+access_cctv_camera_manager,cctv.camera manager,cctv.camera,polimex_ip_cam.group_cctv_manager,crud,
+access_cctv_camera_rfid_rel_user,cctv.camera.rfid.rel user,cctv.camera.rfid.rel,polimex_ip_cam.group_cctv_user,r,
+access_cctv_camera_rfid_rel_manager,cctv.camera.rfid.rel manager,cctv.camera.rfid.rel,polimex_ip_cam.group_cctv_manager,crud,
+access_cctv_camera_command_user,access.cctv.camera.command user,cctv.camera.command,polimex_ip_cam.group_cctv_user,r,
+access_cctv_camera_command_manager,access.cctv.camera.command manager,cctv.camera.command,polimex_ip_cam.group_cctv_manager,rud,
+access_cctv_camera_discovery_manager,cctv.camera.discovery manager,cctv.camera.discovery,polimex_ip_cam.group_cctv_manager,crud,
+access_cctv_camera_discovery_line_manager,cctv.camera.discovery.line manager,cctv.camera.discovery.line,polimex_ip_cam.group_cctv_manager,crud,
+access_cctv_camera_diagnostic_manager,cctv.camera.diagnostic manager,cctv.camera.diagnostic,polimex_ip_cam.group_cctv_manager,crud,

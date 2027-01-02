@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2026-12-26 03:01\n"
+"PO-Revision-Date: 2027-01-02 01:02\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -232,6 +232,44 @@ msgstr ""
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s kind(s) of leave belong to a country no company here is in: "
+"%(which)s. These companies have no country filled in: %(companies)s. Fill it"
+" in, and they are offered the kinds of leave of their country."
+msgstr ""
+"Είδη άδειας που ανήκουν σε χώρα στην οποία δεν βρίσκεται καμία εταιρεία εδώ:"
+" %(count)s (%(which)s). Εταιρείες χωρίς συμπληρωμένη χώρα: %(companies)s. "
+"Συμπληρώστε τη χώρα τους, για να τους προσφέρονται τα είδη άδειας της χώρας "
+"τους."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s kind(s) of leave can now be chosen in more companies than in the "
+"other system, because a time type belongs to a country here and not to a "
+"company: %(which)s."
+msgstr ""
+"Είδη άδειας που μπορούν πλέον να επιλεγούν σε περισσότερες εταιρείες από "
+"ό,τι στο άλλο σύστημα, επειδή εδώ ο τύπος χρόνου ανήκει σε χώρα και όχι σε "
+"εταιρεία (πλήθος: %(count)s): %(which)s."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid ""
+"%(count)s kind(s) of leave cannot be chosen in some companies: %(which)s. "
+"The country of such a company has time types of its own, and Odoo offers "
+"only those there. Duplicate the kind and give the copy that country."
+msgstr ""
+"Είδη άδειας που δεν μπορούν να επιλεγούν σε ορισμένες εταιρείες (πλήθος: "
+"%(count)s): %(which)s. Η χώρα μιας τέτοιας εταιρείας έχει δικούς της τύπους "
+"χρόνου και το Odoo προσφέρει εκεί μόνο αυτούς. Δημιουργήστε αντίγραφο του "
+"είδους και ορίστε αυτή τη χώρα στο αντίγραφο."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/core_importer.py:0
 msgid ""
 "%(count)s left out by the operator's decision, and with them all that hangs "
@@ -416,6 +454,12 @@ msgstr ""
 #: code:addons/hr_rfid_odoo_import/models/importers/base_importer.py:0
 msgid "%(first)s and %(more)s more"
 msgstr "%(first)s και %(more)s ακόμη"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/leave_importer.py:0
+msgid "%(kind)s (%(companies)s)"
+msgstr "%(kind)s (%(companies)s)"
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
@@ -704,57 +748,57 @@ msgstr "+%(count)s ακόμη tenant/s"
 #. module: hr_rfid_odoo_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
 msgid ""
-"<i class=\"fa fa-exclamation-triangle\"/> Module "
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
+"                                Records that are already here are recognised\n"
+"                                and will not be duplicated."
+msgstr ""
+"<i class=\"oi\" data-icon=\"lightbulb\" role=\"img\"/>\n"
+"                                Οι εγγραφές που υπάρχουν ήδη εδώ αναγνωρίζονται\n"
+"                                και δεν θα δημιουργηθούν εκ νέου."
+
+#. module: hr_rfid_odoo_import
+#: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
+msgid ""
+"<i class=\"oi\" data-icon=\"warning\"/> Module "
 "<strong>hr_attendance_late</strong> is installed on source but NOT on "
 "target. Install it to import attendance extra data."
 msgstr ""
-"<i class=\"fa fa-exclamation-triangle\"/> Το άρθρωμα "
+"<i class=\"oi\" data-icon=\"warning\"/> Το άρθρωμα "
 "<strong>hr_attendance_late</strong> είναι εγκατεστημένο στην πηγή αλλά ΟΧΙ "
 "στον στόχο. Εγκαταστήστε το για πρόσθετα δεδομένα παρουσίας."
 
 #. module: hr_rfid_odoo_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
 msgid ""
-"<i class=\"fa fa-exclamation-triangle\"/> Module "
+"<i class=\"oi\" data-icon=\"warning\"/> Module "
 "<strong>hr_attendance_multi_rfid</strong> is installed on source but NOT on "
 "target. Install it to import attendance data."
 msgstr ""
-"<i class=\"fa fa-exclamation-triangle\"/> Το άρθρωμα "
+"<i class=\"oi\" data-icon=\"warning\"/> Το άρθρωμα "
 "<strong>hr_attendance_multi_rfid</strong> είναι εγκατεστημένο στην πηγή αλλά"
 " ΟΧΙ στον στόχο. Εγκαταστήστε το για δεδομένα παρουσίας."
 
 #. module: hr_rfid_odoo_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
 msgid ""
-"<i class=\"fa fa-exclamation-triangle\"/> Module "
+"<i class=\"oi\" data-icon=\"warning\"/> Module "
 "<strong>hr_rfid_vending</strong> is installed on source but NOT on target. "
 "Install it to import vending data."
 msgstr ""
-"<i class=\"fa fa-exclamation-triangle\"/> Το άρθρωμα "
+"<i class=\"oi\" data-icon=\"warning\"/> Το άρθρωμα "
 "<strong>hr_rfid_vending</strong> είναι εγκατεστημένο στην πηγή αλλά ΟΧΙ στον"
 " στόχο. Εγκαταστήστε το για δεδομένα πώλησης."
 
 #. module: hr_rfid_odoo_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
 msgid ""
-"<i class=\"fa fa-exclamation-triangle\"/> Module "
+"<i class=\"oi\" data-icon=\"warning\"/> Module "
 "<strong>rfid_service_base</strong> is installed on source but NOT on target."
 " Install it to import service data."
 msgstr ""
-"<i class=\"fa fa-exclamation-triangle\"/> Το άρθρωμα "
+"<i class=\"oi\" data-icon=\"warning\"/> Το άρθρωμα "
 "<strong>rfid_service_base</strong> είναι εγκατεστημένο στην πηγή αλλά ΟΧΙ "
 "στον στόχο. Εγκαταστήστε το για δεδομένα υπηρεσίας."
-
-#. module: hr_rfid_odoo_import
-#: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
-msgid ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
-"                                Records that are already here are recognised\n"
-"                                and will not be duplicated."
-msgstr ""
-"<i class=\"fa fa-lightbulb-o\" role=\"img\"/>\n"
-"                                Οι εγγραφές που υπάρχουν ήδη εδώ αναγνωρίζονται\n"
-"                                και δεν θα δημιουργηθούν εκ νέου."
 
 #. module: hr_rfid_odoo_import
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
@@ -1434,6 +1478,7 @@ msgstr "Εάν είναι επιλεγμένο, νέα μηνύματα απαι
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__message_has_error
+#: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Εάν είναι επιλεγμένο, κάποια μηνύματα έχουν σφάλμα παράδοσης."
 
@@ -1467,6 +1512,13 @@ msgstr "Εισαγωγή ατόμων"
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_wiz_form
 msgid "Import RFID Data from Odoo"
 msgstr "Εισαγωγή δεδομένων RFID από Odoo"
+
+#. module: hr_rfid_odoo_import
+#: model:ir.module.module,summary:base.module_hr_rfid_odoo_import
+msgid "Import RFID access control data from older Odoo instances (v14-v19)"
+msgstr ""
+"Εισαγωγή δεδομένων του Έλεγχου πρόσβασης RFID από παλαιότερες εγκαταστάσεις "
+"Odoo (v14-v19)"
 
 #. module: hr_rfid_odoo_import
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_wiz__import_all_employees
@@ -2282,6 +2334,11 @@ msgstr ""
 "μεταφορά."
 
 #. module: hr_rfid_odoo_import
+#: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Σφάλμα παράδοσης SMS"
+
+#. module: hr_rfid_odoo_import
 #: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__name
 msgid "Short label of this transfer, built from the source it reads."
 msgstr ""
@@ -3081,16 +3138,6 @@ msgid "Warnings"
 msgstr "Προειδοποιήσεις"
 
 #. module: hr_rfid_odoo_import
-#: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__website_message_ids
-msgid "Website Messages"
-msgstr "Μηνύματα Ιστότοπου"
-
-#. module: hr_rfid_odoo_import
-#: model:ir.model.fields,help:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__website_message_ids
-msgid "Website communication history"
-msgstr "Ιστορικό επικοινωνίας ιστότοπου"
-
-#. module: hr_rfid_odoo_import
 #: model:ir.model.fields,field_description:hr_rfid_odoo_import.field_hr_rfid_odoo_import_run__log_ids
 #: model_terms:ir.ui.view,arch_db:hr_rfid_odoo_import.hr_rfid_odoo_import_run_form
 msgid "What happened"
@@ -3691,6 +3738,16 @@ msgstr ""
 
 #. module: hr_rfid_odoo_import
 #. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/people_importer.py:0
+msgid ""
+"the leaving is kept here only with both its day and its reason - enter it by"
+" hand"
+msgstr ""
+"η αποχώρηση διατηρείται εδώ μόνο όταν υπάρχουν και η ημέρα και ο λόγος της -"
+" καταχωρίστε την χειροκίνητα"
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
 #: code:addons/hr_rfid_odoo_import/models/importers/camera_importer.py:0
 msgid ""
 "the notification address of %(count)s camera(s) was re-aimed from the old "
@@ -3808,14 +3865,7 @@ msgstr "| UID:"
 msgid "№%(num)s"
 msgstr "№%(num)s"
 
-#. module: base
+#. module: hr_rfid_odoo_import
 #: model:ir.module.module,shortdesc:base.module_hr_rfid_odoo_import
 msgid "RFID Odoo Data Import"
 msgstr "Εισαγωγή δεδομένων RFID από Odoo"
-
-#. module: base
-#: model:ir.module.module,summary:base.module_hr_rfid_odoo_import
-msgid "Import RFID access control data from older Odoo instances (v14-v18)"
-msgstr ""
-"Εισαγωγή δεδομένων ελέγχου πρόσβασης RFID από παλαιότερες εγκαταστάσεις Odoo"
-" (v14-v18)"

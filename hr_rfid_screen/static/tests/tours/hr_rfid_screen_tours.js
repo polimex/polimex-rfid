@@ -131,7 +131,7 @@ tours.add("hr_rfid_screen_notes_are_kept_tour", {
         {
             content: "One note is for one person, so no contact is asked for",
             trigger: `${form}:not(:has(div[name='contact_id'])) div[name='text'] input`,
-            run: "edit Come to the office",
+            run: "edit Come to the office && press Tab",
         },
         fitsTheScreen("The note is not wider than the screen", `${form} div[name='text'] input`),
         ...stepUtils.saveForm(),
@@ -142,7 +142,11 @@ tours.add("hr_rfid_screen_notes_are_kept_tour", {
         {
             content: "Change it",
             trigger: `${form} div[name='text'] input`,
-            run: "edit Come to the office at noon",
+            run: "edit Come to the office at noon && press Tab",
+        },
+        {
+            content: "The change is seen",
+            trigger: ".o_form_dirty",
         },
         ...stepUtils.saveForm(),
     ],
@@ -171,6 +175,13 @@ const writeANote = (text) => [
         content: "Write it",
         trigger: `${dialog} div[name='text'] input`,
         run: `edit ${text}`,
+    },
+    {
+        content: "The window has come to its place",
+        trigger: ".modal .modal-content",
+        async run() {
+            await Promise.all(this.anchor.getAnimations().map((animation) => animation.finished));
+        },
     },
     fitsTheScreen("The note is not wider than the screen", `${dialog} div[name='text'] input`),
 ];

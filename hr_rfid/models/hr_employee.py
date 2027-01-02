@@ -1,18 +1,19 @@
 # -*- coding: utf-8 -*-
 import itertools
-
-from pytz import timezone, utc
+from datetime import UTC
+from zoneinfo import ZoneInfo
 
 from odoo import api, fields, models, exceptions, _
 from odoo.tools import SQL
 
+from .cut_char import CutChar
 from .each_by_itself import each_by_itself
 
 
 class HrEmployee(models.Model):
     _inherit = 'hr.employee'
 
-    hr_rfid_pin_code = fields.Char(
+    hr_rfid_pin_code = CutChar(
         string='User pin code',
         help="4-digit PIN code for secure door access. Used in combination with RFID cards for two-factor authentication. "
              "Default '0000' means no PIN required. The PIN must be entered on door readers when accessing restricted areas.",
@@ -422,6 +423,12 @@ class HrEmployee(models.Model):
 
             super(HrEmployee, employee).write(vals)
 
+            if user.active and not old_active:
+                # Core switches the version of the day once a day and passes by
+                # the archived: until then the person who is back would open
+                # the doors of a department they have left.
+                user._compute_current_version_id()
+
             new_pin_code = user.hr_rfid_pin_code
             new_dep = user.department_id
             new_active = user.active
@@ -450,15 +457,9 @@ class HrEmployee(models.Model):
     def _local_tz(self):
         """The zone this person's days are read in: their own.
 
-        Core 19 is of two minds here. It dates an attendance record in the
-        zone of the working hours first (hr_attendance.py:90, _compute_date
-        through _get_tz), but cuts the days of its overtime, and reads the
-        hours a day is worth, in the person's own zone (hr_attendance.py:686,
-        _get_localized_times, whose version.tz is the employee's;
-        hr_employee.py:1792, _get_expected_attendances). Odoo 20 settles it
-        on the person's own zone everywhere - working hours lose their zone
-        (odoo20 hr/models/hr_employee.py:1991, _get_tz). Every daily figure
-        of the set reads the day that way.
+        Core does the same: working hours have no zone, the person has
+        (hr/models/hr_employee.py, _get_tz). Every daily figure of the set
+        reads the day that way.
         """
         self.ensure_one()
         return self.tz or 'UTC'
@@ -476,7 +477,7 @@ class HrEmployee(models.Model):
         :return: date
         """
         self.ensure_one()
-        return utc.localize(moment).astimezone(timezone(self._local_tz())).date()
+        return moment.replace(tzinfo=UTC).astimezone(ZoneInfo(self._local_tz())).date()
 
     def _department_at(self, moment):
         """The department the person was in at this moment, by the day it was

@@ -11,12 +11,12 @@
                             type="object"
                             invisible="employee_event_count == 0"
                             groups="hr_rfid.hr_rfid_group_officer"
-                            class="oe_stat_button" icon="fa-list-alt"
+                            class="oe_stat_button" icon="list_alt"
                             help="View all RFID access events for this employee including entries, exits, and denials">
                         <field name="employee_event_count" widget="statinfo" string="Events"/>
                     </button>
                     <button name="button_doors_list" title="Accessible doors"
-                            type="object" class="oe_stat_button" icon="fa-list-alt"
+                            type="object" class="oe_stat_button" icon="list_alt"
                             groups="hr_rfid.hr_rfid_group_officer"
                             invisible="employee_doors_count == 0"
                             help="View all doors this employee can access based on their access groups">

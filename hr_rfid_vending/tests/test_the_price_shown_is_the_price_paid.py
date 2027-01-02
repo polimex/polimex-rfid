@@ -62,7 +62,7 @@ class TestThePriceShownIsThePricePaid(VendingMoneyCase):
         off the balance. Save used to fail, and the sale took 1.20."""
         self._slots(self._a_product("Coffee", 1.20))
         self.machine.pricelist_id = self._price_list(
-            compute_price="percentage", percent_price=50
+            compute_price="discount", price_discount=50
         )
         self._balances(5, 0)
 
@@ -139,7 +139,7 @@ class TestThePriceShownIsThePricePaid(VendingMoneyCase):
     def test_a_price_is_whole_cents(self):
         """A third off 1.00 is 0.67, not 0.66666."""
         self.machine.pricelist_id = self._price_list(
-            compute_price="percentage", percent_price=33.333
+            compute_price="discount", price_discount=33.33
         )
 
         price = self.machine._vending_item_price(self._a_product("Tea", 1))
@@ -150,7 +150,7 @@ class TestThePriceShownIsThePricePaid(VendingMoneyCase):
         """The machine was sent 0.60 and still sells at the old 1.20: 0.60 is
         charged and the operator reads both numbers."""
         self.machine.pricelist_id = self._price_list(
-            compute_price="percentage", percent_price=50
+            compute_price="discount", price_discount=50
         )
         self._on_sale(self._a_product("Coffee", 1.20))
         self._balances(5, 0)

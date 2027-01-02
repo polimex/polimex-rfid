@@ -179,8 +179,8 @@ class TestTheDateOfAReportIsReadAsWritten(ConversationCase):
         """A module with a wrong key hands over old passages again and again: the
         row says when Odoo refused it. Where all reports are kept, the date of
         the passage is in the report."""
-        self.env["ir.config_parameter"].set_param(
-            "hr_rfid.save_webstack_communications", "True"
+        self.env["ir.config_parameter"].set_bool(
+            "hr_rfid.save_webstack_communications", True
         )
         before = fields.Datetime.now()
         self._passage_written(

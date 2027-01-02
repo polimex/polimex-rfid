@@ -2,7 +2,7 @@
 # noinspection PyStatementEffect
 {
     'name': 'RFID Vending Control',
-    'version': '19.0.1.8.18',
+    'version': '20.0.1.8.18',
     'category': 'Vending',
     'summary': 'Manage EXECUTIVE based vending machines',
     'author': 'Polimex Dev Team',
@@ -16,8 +16,6 @@
         'data/hr_rfid_vending_cron_jobs.xml',
         'data/hr_rfid_vending_sequence.xml',
         'security/hr_rfid_vending_security.xml',
-        'security/hr_rfid_multi_company.xml',
-        'security/ir.model.access.csv',
         'views/hr_employee_views.xml',
         'views/ctrl_cash_collect_wizard.xml',
         'views/ctrl_cash_collect_log.xml',
@@ -30,6 +28,7 @@
         'views/vending_menus.xml',
         'views/digest_views.xml',
         'views/res_company.xml',
+        'security/ir.access.csv',
     ],
 
     'demo': [

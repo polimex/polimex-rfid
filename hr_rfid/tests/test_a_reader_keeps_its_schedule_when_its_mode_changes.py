@@ -10,7 +10,7 @@ from odoo.tests.common import HttpCase, tagged
 REPLY = '010402' '010100' '000000' '000000'
 
 
-@tagged('standard', 'at_install', 'rfid', 'rfid_hardware')
+@tagged('standard', 'post_install', '-at_install', 'rfid', 'rfid_hardware')
 class TestAReaderKeepsItsScheduleWhenItsModeChanges(RFIDController, HttpCase):
     """The installer sets on the controller's own web page that a reader works
     differently by a time schedule (e.g. card and PIN at night). Changing the

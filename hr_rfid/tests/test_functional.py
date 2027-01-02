@@ -1,18 +1,20 @@
 # Copyright 2022 Polimex Holding Ltd..
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+import logging
+from datetime import datetime
+
 from dateutil.relativedelta import relativedelta
 
-from odoo.addons.hr_rfid.tests.controller import RFIDController
-from odoo.tests.common import HttpCase, tagged
 from odoo import fields
+from odoo.tests.common import HttpCase, tagged
 
-import logging
+from odoo.addons.hr_rfid.tests.controller import RFIDController
 
 _logger = logging.getLogger(__name__)
 
 
 # @tagged('post_install', '-at_install', 'migration')
-@tagged('standard', 'at_install', 'migration')
+@tagged('standard', 'post_install', '-at_install', 'migration')
 class RFIDTests(RFIDController, HttpCase):
     _registry_readonly_enabled = False
     def setUp(self):
@@ -56,7 +58,7 @@ class RFIDTests(RFIDController, HttpCase):
         self._check_no_commands()
 
         _logger.info('Start tests for iCON180 ')
-        self._add_iCon180()
+        self._add_iCon180(id=None)
         self._test_R1R2R3R4(self.c_180)
         self._test_add_remove_card_partner(self.c_180)
         self._test_add_remove_card_employee(self.c_180)
@@ -279,7 +281,16 @@ class RFIDTests(RFIDController, HttpCase):
         self._check_cmd_add_card_and_remove(self.c_turnstile, count=1, rights=0, mask=64)
 
         # Make event with card on entrance on first door
-        response = self._make_event(self.c_turnstile, reader=1, event_code=63)
+        # The doors above were given to the group of the partner.
+        # The card passed here already at the time the tests speak of: a report
+        # of the same second is the same passage told again.
+        later = datetime.strptime(self.test_time_10_3, '%H:%M:%S') + relativedelta(seconds=1)
+        # This turnstile reports the passage itself (the events of reader 65
+        # above), so the card alone is a permission, not a passage.
+        for reader in (1, 65):
+            response = self._make_event(
+                self.c_turnstile, card=self.test_card_partner.number, reader=reader, event_code=3,
+                time=later.strftime('%H:%M:%S'))
         # Check if new command generated for APB flag change and clear it
         self._check_cmd_add_card_and_remove(self.c_110, count=1, rights=64, mask=64)
         self._check_cmd_add_card_and_remove(self.c_115, count=1, rights=64, mask=64)
@@ -290,5 +301,4 @@ class RFIDTests(RFIDController, HttpCase):
         self._check_no_cmd(self.c_130)
         self._check_no_cmd(self.c_turnstile)
 
-        self.assertTrue(test_apb_zone.employee_ids.ids == self.test_employee_id.ids)
-        pass
+        self.assertEqual(test_apb_zone.contact_ids, self.test_partner)

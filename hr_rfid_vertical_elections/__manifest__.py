@@ -7,7 +7,7 @@
     'author': "Polimex Dev Team",
     'website': "https://polimex.co",
     'category': 'Human Resources',
-    'version': '19.0.1.8.11',
+    'version': '20.0.1.8.11',
     'license': 'AGPL-3',
     'depends': ['hr_rfid', 'bus', 'onboarding'],
     'data': [
@@ -20,9 +20,8 @@
         'views/vote_menus.xml',
         'views/voting_display_templates_frontend.xml',
         'reports/voting_session_reports.xml',
-        'security/ir.model.access.csv',
-        'security/ir_rule.xml',
         'data/onboarding_data.xml',
+        'security/ir.access.csv',
     ],
     'demo': [
         'demo/hr_rfid_vertical_elections_demo_showcase.xml',
@@ -46,8 +45,7 @@
             'web/static/lib/bootstrap/scss/_variables-dark.scss',
             'web/static/lib/bootstrap/scss/_maps.scss',
             ('include', 'web._assets_bootstrap_backend'),
-            "web/static/src/libs/fontawesome/css/font-awesome.css",
-            "web/static/lib/odoo_ui_icons/*",
+            ('include', 'web.icons_fonts'),
             'web/static/src/scss/base_frontend.scss',
 
             # Display's specific assets

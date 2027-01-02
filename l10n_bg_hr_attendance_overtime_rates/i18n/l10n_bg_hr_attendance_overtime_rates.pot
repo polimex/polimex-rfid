@@ -35,10 +35,6 @@ msgstr ""
 
 #. module: l10n_bg_hr_attendance_overtime_rates
 #: model:ir.model,name:l10n_bg_hr_attendance_overtime_rates.model_res_company
-msgid "Companies"
-msgstr ""
-
-#. module: l10n_bg_hr_attendance_overtime_rates
 #: model:ir.model.fields,field_description:l10n_bg_hr_attendance_overtime_rates.field_l10n_bg_generate_holidays_wizard__company_id
 msgid "Company"
 msgstr ""
@@ -120,12 +116,18 @@ msgstr ""
 msgid "Year"
 msgstr ""
 
-#. module: base
+#. module: l10n_bg_hr_attendance_overtime_rates
 #: model:ir.module.module,shortdesc:base.module_l10n_bg_hr_attendance_overtime_rates
 msgid "Bulgaria — Attendance Overtime Rates"
 msgstr ""
 
-#. module: base
+#. module: l10n_bg_hr_attendance_overtime_rates
 #: model:ir.module.module,summary:base.module_l10n_bg_hr_attendance_overtime_rates
 msgid "Bulgarian statutory overtime/night coefficients and public holidays"
+msgstr ""
+
+#. module: l10n_bg_hr_attendance_overtime_rates
+#. odoo-python
+#: code:addons/l10n_bg_hr_attendance_overtime_rates/tests/test_public_holidays.py:0
+msgid "the time off on it does not fit any more"
 msgstr ""

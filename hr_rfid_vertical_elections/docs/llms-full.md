@@ -2,8 +2,8 @@
 id: hr_rfid_vertical_elections
 title: RFID Elections
 module: hr_rfid_vertical_elections
-module_version: 19.0.1.8.10
-odoo_version: '19.0'
+module_version: 20.0.1.8.11
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -12,7 +12,7 @@ audience:
 companion_doc: llms.txt
 summary: HR RFID Vertical Elections
 last_updated: '2027-01-01'
-source_digest: sha256:52779af98439a0f52e25a1c9c26ea760ad866033b47c69fb6873678504b187ae
+source_digest: sha256:f4d2b86060992ffd4935c461caeefa02bba6574cd5bd356ece3d94ea974eea1d
 depends:
 - hr_rfid
 - bus
@@ -49,7 +49,7 @@ auto_install: false
 counts:
   models: 10
   views: 14
-  access_rules: 11
+  access_rules: 10
   record_rules: 5
   crons: 0
   images: 2
@@ -72,7 +72,7 @@ chunking:
 ---
 
 
-# RFID Elections - `hr_rfid_vertical_elections` v19.0.1.8.10
+# RFID Elections - `hr_rfid_vertical_elections` v20.0.1.8.11
 
 HR RFID Vertical Elections
 
@@ -84,7 +84,7 @@ HR RFID Vertical Elections
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_vertical_elections`
-- **Version**: `19.0.1.8.10`
+- **Version**: `20.0.1.8.11`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
@@ -446,41 +446,43 @@ Who can do what. Answer access-related questions from this section.
 **Groups defined**: `group_operator`, `group_manager`
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `hr_rfid_vertical_elections.access_voting_item` | `hr_rfid_vertical_elections.model_voting_item` | `hr_rfid_vertical_elections.group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `voting.item`
 
-| `hr_rfid_vertical_elections.access_voting_participants` | `hr_rfid_vertical_elections.model_voting_participants` | `hr_rfid_vertical_elections.group_manager` | ✓ | ✓ | ✓ | ✓ |
+- **Grant** to `hr_rfid_vertical_elections.group_manager`: create, read, update, delete, all records (`access_voting_item`)
+- **Grant** to `hr_rfid_vertical_elections.group_operator`: read, all records (`access_voting_item_operator`)
+- **Restriction** for everyone: create, read, update, delete, condition `['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]` (`voting_item_multi_company_rule`)
 
-| `hr_rfid_vertical_elections.access_voting_session` | `hr_rfid_vertical_elections.model_voting_session` | `hr_rfid_vertical_elections.group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `voting.participants`
 
-| `hr_rfid_vertical_elections.access_voting_vote` | `hr_rfid_vertical_elections.model_voting_vote` | `hr_rfid_vertical_elections.group_manager` | ✓ |  |  |  |
+- **Grant** to `hr_rfid_vertical_elections.group_manager`: create, read, update, delete, all records (`access_voting_participants`)
+- **Grant** to `hr_rfid_vertical_elections.group_operator`: read, all records (`access_voting_participants_operator`)
+- **Restriction** for everyone: create, read, update, delete, condition `['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]` (`voting_participants_multi_company_rule`)
 
-| `hr_rfid_vertical_elections.access_voting_display` | `hr_rfid_vertical_elections.model_voting_display` | `hr_rfid_vertical_elections.group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `voting.session`
 
-| `hr_rfid_vertical_elections.access_voting_item_operator` | `hr_rfid_vertical_elections.model_voting_item` | `hr_rfid_vertical_elections.group_operator` | ✓ |  |  |  |
+- **Grant** to `hr_rfid_vertical_elections.group_manager`: create, read, update, delete, all records (`access_voting_session`)
+- **Grant** to `hr_rfid_vertical_elections.group_operator`: create, read, update, all records (`access_voting_session_operator`)
+- **Restriction** for everyone: create, read, update, delete, condition `['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]` (`voting_session_multi_company_rule`)
 
-| `hr_rfid_vertical_elections.access_voting_participants_operator` | `hr_rfid_vertical_elections.model_voting_participants` | `hr_rfid_vertical_elections.group_operator` | ✓ |  |  |  |
+#### `voting.vote`
 
-| `hr_rfid_vertical_elections.access_voting_session_operator` | `hr_rfid_vertical_elections.model_voting_session` | `hr_rfid_vertical_elections.group_operator` | ✓ | ✓ | ✓ |  |
+- **Grant** to `hr_rfid_vertical_elections.group_operator`: read, all records (`access_voting_vote_operator`)
+- **Restriction** for everyone: create, read, update, delete, condition `['|', ('voting_session_id.company_id', '=', False), ('voting_session_id.company_id', 'in', company_ids)]` (`voting_vote_multi_company_rule`)
 
-| `hr_rfid_vertical_elections.access_voting_vote_operator` | `hr_rfid_vertical_elections.model_voting_vote` | `hr_rfid_vertical_elections.group_operator` | ✓ |  |  |  |
+#### `voting.display`
 
-| `hr_rfid_vertical_elections.access_voting_display_operator` | `hr_rfid_vertical_elections.model_voting_display` | `hr_rfid_vertical_elections.group_operator` | ✓ |  |  |  |
+- **Grant** to `hr_rfid_vertical_elections.group_manager`: create, read, update, delete, all records (`access_voting_display`)
+- **Grant** to `hr_rfid_vertical_elections.group_operator`: read, all records (`access_voting_display_operator`)
+- **Restriction** for everyone: create, read, update, delete, condition `['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]` (`voting_display_multi_company_rule`)
 
-| `hr_rfid_vertical_elections.access_door_operator` | `hr_rfid.model_hr_rfid_door` | `hr_rfid_vertical_elections.group_operator` | ✓ |  |  |  |
+#### `hr.rfid.door`
 
+- **Grant** to `hr_rfid_vertical_elections.group_operator`: read, all records (`access_door_operator`)
 
-### Record rules (ir.rule)
-
-- **`voting_display_multi_company_rule`** on `model_voting_display` - perms=`RWCD`, groups=`global`, domain=`['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]`
-- **`voting_item_multi_company_rule`** on `model_voting_item` - perms=`RWCD`, groups=`global`, domain=`['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]`
-- **`voting_participants_multi_company_rule`** on `model_voting_participants` - perms=`RWCD`, groups=`global`, domain=`['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]`
-- **`voting_session_multi_company_rule`** on `model_voting_session` - perms=`RWCD`, groups=`global`, domain=`['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]`
-- **`voting_vote_multi_company_rule`** on `model_voting_vote` - perms=`RWCD`, groups=`global`, domain=`['|', ('voting_session_id.company_id', '=', False), ('voting_session_id.company_id', 'in', company_ids)]`
 
 
 ## Data & Automation <a id='data'></a>
@@ -624,6 +626,6 @@ Commit `6e49a3ef0c` (2024-09-09): fix license
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_vertical_elections`
-- Source digest: `sha256:52779af98439a0f52e25a1c9c26ea760ad866033b47c69fb6873678504b187ae`
-- Generated at: `2027-01-01T17:34:25+00:00`
+- Source digest: `sha256:f4d2b86060992ffd4935c461caeefa02bba6574cd5bd356ece3d94ea974eea1d`
+- Generated at: `2027-01-01T23:06:59+00:00`
 - Generator: `polimex_module_knowledge`

@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-14 13:55+0000\n"
-"PO-Revision-Date: 2026-12-25 19:59\n"
+"PO-Revision-Date: 2027-01-02 00:28\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -223,6 +223,11 @@ msgid "Attendance records"
 msgstr "Registros de asistencia"
 
 #. module: hr_attendance_multi_rfid
+#: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance__break_by_schedule
+msgid "Break By Schedule"
+msgstr "Descanso según el horario"
+
+#. module: hr_attendance_multi_rfid
 #: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.view_hr_attendance_records_recompute_wizard
 msgid "Cancel"
 msgstr "Cancelar"
@@ -276,10 +281,6 @@ msgstr "Eliminado, nada vuelto a generar"
 
 #. module: hr_attendance_multi_rfid
 #: model:ir.model,name:hr_attendance_multi_rfid.model_res_company
-msgid "Companies"
-msgstr "Compañías"
-
-#. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_log__company_id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__company_id
 msgid "Company"
@@ -352,11 +353,6 @@ msgid "Department"
 msgstr "Departamento"
 
 #. module: hr_attendance_multi_rfid
-#: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.hr_attendance_view_filter_inherit
-msgid "Departments"
-msgstr "Departamentos"
-
-#. module: hr_attendance_multi_rfid
 #: model:ir.model.fields.selection,name:hr_attendance_multi_rfid.selection__hr_rfid_event_user__no_attendance_reason__direction_unknown
 msgid "Direction unknown"
 msgstr "Dirección desconocida"
@@ -367,13 +363,19 @@ msgstr "Dirección desconocida"
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_wizard__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_door__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_event_user__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_zone__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_res_company__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_resource_calendar__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
+
+#. module: hr_attendance_multi_rfid
+#: model:ir.model,name:hr_attendance_multi_rfid.model_hr_rfid_door
+msgid "Door"
+msgstr "Puerta"
 
 #. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_log__event_count
@@ -500,6 +502,20 @@ msgid "Hours for a Forgotten Badge"
 msgstr "Horas por tarjeta olvidada"
 
 #. module: hr_attendance_multi_rfid
+#: model:ir.model.fields,help:hr_attendance_multi_rfid.field_hr_attendance__break_by_schedule
+msgid ""
+"Hours of unpaid break the person's working schedule holds between the check-"
+"in and the check-out, e.g. 1 for a lunch hour. Calculated, not saved. While "
+"somebody edits the times, a break that differs from it was entered by them "
+"and is left as it is."
+msgstr ""
+"Horas de descanso no remunerado que el horario laboral de la persona "
+"contiene entre la entrada y la salida, p. ej., 1 para una hora de almuerzo. "
+"Se calcula, no se guarda. Mientras alguien edita las horas, un descanso que "
+"difiera de este valor fue introducido por esa persona y se deja tal como "
+"está."
+
+#. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,help:hr_attendance_multi_rfid.field_res_company__forgotten_badge_penalty_hours
 #: model:ir.model.fields,help:hr_attendance_multi_rfid.field_res_config_settings__forgotten_badge_penalty_hours
 msgid ""
@@ -565,6 +581,7 @@ msgstr "Cuántas personas abarca esta reconstrucción."
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_wizard__id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_employee__id
+#: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_door__id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_event_user__id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_rfid_zone__id
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_res_company__id
@@ -580,6 +597,7 @@ msgstr "Si está marcado, los nuevos mensajes requieren su atención."
 
 #. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,help:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__message_has_error
+#: model:ir.model.fields,help:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Si está marcado, algunos mensajes tienen un error de entrega."
 
@@ -952,6 +970,11 @@ msgid "Run"
 msgstr "Ejecutar"
 
 #. module: hr_attendance_multi_rfid
+#: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Error en la entrega del SMS"
+
+#. module: hr_attendance_multi_rfid
 #: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.view_hr_attendance_records_recompute_wizard
 msgid "Select Date Range"
 msgstr "Seleccionar rango de fechas"
@@ -1266,16 +1289,6 @@ msgid "Waiting to start"
 msgstr "Esperando para iniciar"
 
 #. module: hr_attendance_multi_rfid
-#: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__website_message_ids
-msgid "Website Messages"
-msgstr "Mensajes del sitio web"
-
-#. module: hr_attendance_multi_rfid
-#: model:ir.model.fields,help:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__website_message_ids
-msgid "Website communication history"
-msgstr "Historial de comunicación del sitio web"
-
-#. module: hr_attendance_multi_rfid
 #: model:ir.model.fields,field_description:hr_attendance_multi_rfid.field_hr_attendance_recalc_run__log_ids
 #: model_terms:ir.ui.view,arch_db:hr_attendance_multi_rfid.hr_attendance_recalc_run_form
 msgid "What happened"
@@ -1387,12 +1400,12 @@ msgstr "Procesando a"
 msgid "Zone"
 msgstr "Zona"
 
-#. module: base
+#. module: hr_attendance_multi_rfid
 #: model:ir.module.module,shortdesc:base.module_hr_attendance_multi_rfid
 msgid "RFID Attendance"
 msgstr "Asistencia RFID"
 
-#. module: base
+#. module: hr_attendance_multi_rfid
 #: model:ir.module.module,summary:base.module_hr_attendance_multi_rfid
 msgid "Manage employee attendance"
 msgstr "Gestionar las asistencias de los empleados"

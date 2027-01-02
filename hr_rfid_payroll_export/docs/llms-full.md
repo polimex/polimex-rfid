@@ -2,8 +2,8 @@
 id: hr_rfid_payroll_export
 title: RFID Payroll Export
 module: hr_rfid_payroll_export
-module_version: 19.0.1.0.4
-odoo_version: '19.0'
+module_version: 20.0.1.0.4
+odoo_version: '20.0'
 odoo_edition: custom
 doc_type: technical_reference
 audience:
@@ -13,10 +13,11 @@ companion_doc: llms.txt
 summary: Hand the passes through the doors or the attendance of each day to a payroll system as a file
   - kept for download, written to a folder or sent over SFTP, by hand or every day at a set hour
 last_updated: '2027-01-01'
-source_digest: sha256:ae320ddb4ff0d86a2e0dd03d5f54a70adc7d32354e3ecdd7cdb5c13299775731
+source_digest: sha256:36b1cd02c7b2834a103ec4f0a764647a0c22c0629d3ed7c74b05591c1a27f516
 depends:
 - hr_rfid
 - hr_attendance_multi_rfid
+- mail_tracking
 entities:
   primary: hr.rfid.payroll.export
   related:
@@ -74,7 +75,7 @@ chunking:
 ---
 
 
-# RFID Payroll Export - `hr_rfid_payroll_export` v19.0.1.0.4
+# RFID Payroll Export - `hr_rfid_payroll_export` v20.0.1.0.4
 
 Hand the passes through the doors or the attendance of each day to a payroll system as a file - kept for download, written to a folder or sent over SFTP, by hand or every day at a set hour
 
@@ -86,14 +87,14 @@ Hand the passes through the doors or the attendance of each day to a payroll sys
 Technical overview - module identity, license, dependencies and entry points. The matching end-user guide lives in `llms.txt`; anything below this section is sysadmin / developer territory.
 
 - **Technical name**: `hr_rfid_payroll_export`
-- **Version**: `19.0.1.0.4`
+- **Version**: `20.0.1.0.4`
 - **Category**: Human Resources
 - **License**: AGPL-3
 - **Author**: Polimex Dev Team
 - **Application**: no
 - **Auto-install**: no
 - **Installable**: yes
-- **Depends on**: `hr_rfid`, `hr_attendance_multi_rfid`
+- **Depends on**: `hr_rfid`, `hr_attendance_multi_rfid`, `mail_tracking`
 
 ### README (verbatim)
 
@@ -133,8 +134,8 @@ Configuration
      export asks for another choice;
    - *Days back*: how many full days before today the file holds, together
      with today until the moment it is made - from 1 to 366;
-   - *Run every day* and the hour, in the company's time zone: the time zone
-     of the company's working hours, else of the company's own contact, else
+   - *Run every day* and the hour, in the company's time zone: its own
+     zone, else the one of the company's own contact, else
      UTC - never the zone of the person who presses a button;
    - *Where the file goes*: kept for download only, a folder on the Odoo
      server, or an SFTP server.
@@ -373,7 +374,7 @@ Python class `HrRfidPayrollExport` in `models/hr_rfid_payroll_export.py:133`.  M
   - touches: `ir.cron`
 
 ### `hr.rfid.payroll.export.run` <a id='model-hr-rfid-payroll-export-run'></a>
-Python class `HrRfidPayrollExportRun` in `models/hr_rfid_payroll_export_run.py:18`.  Model.  Description: *Payroll export run*.  Default order: `started desc, id desc`.
+Python class `HrRfidPayrollExportRun` in `models/hr_rfid_payroll_export_run.py:17`.  Model.  Description: *Payroll export run*.  Default order: `started desc, id desc`.
 
 #### Fields
 
@@ -422,7 +423,7 @@ UPPER_CASE module-level assignments - rates, mappings, priority tables, status m
 
 ### `models/hr_rfid_payroll_export_run.py`
 
-- **`FILE_RETENTION_DAYS`** *(scalar)* = `90`  - line 15
+- **`FILE_RETENTION_DAYS`** *(scalar)* = `90`  - line 14
 
 
 ## Module Helpers & Hooks <a id='helpers'></a>
@@ -474,20 +475,20 @@ List of `ir.ui.view` records created or extended by this module.
 Who can do what. Answer access-related questions from this section.
 
 
-### Access rights (ir.model.access; v20: ir.access rows with a group)
+### Access (ir.access)
 
-| CSV id | Model | Group | R | W | C | D |
-|---|---|---|---|---|---|---|
+A grant allows the operations to a group, on the records its condition matches; several grants add up. A restriction applies to everyone on top of the grants and gives no right by itself: the operations stay possible only on the records its condition matches.
 
-| `access_hr_rfid_payroll_export_manager` | `model_hr_rfid_payroll_export` | `hr_rfid.hr_rfid_group_manager` | ✓ | ✓ | ✓ | ✓ |
+#### `hr.rfid.payroll.export`
 
-| `access_hr_rfid_payroll_export_run_manager` | `model_hr_rfid_payroll_export_run` | `hr_rfid.hr_rfid_group_manager` | ✓ |  |  |  |
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: create, read, update, delete, all records (`access_hr_rfid_payroll_export_manager`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_payroll_export_multi_company`)
 
+#### `hr.rfid.payroll.export.run`
 
-### Record rules (ir.rule)
+- **Grant** to `hr_rfid.hr_rfid_group_manager`: read, all records (`access_hr_rfid_payroll_export_run_manager`)
+- **Restriction** for everyone: create, read, update, delete, condition `[('company_id', 'in', company_ids)]` (`ir_rule_hr_rfid_payroll_export_run_multi_company`)
 
-- **`ir_rule_hr_rfid_payroll_export_multi_company`** on `model_hr_rfid_payroll_export` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
-- **`ir_rule_hr_rfid_payroll_export_run_multi_company`** on `model_hr_rfid_payroll_export_run` - perms=`RWCD`, groups=`global`, domain=`[('company_id', 'in', company_ids)]`
 
 
 ## Data & Automation <a id='data'></a>
@@ -540,6 +541,6 @@ No FAQ candidates have been mined yet. Run the skill with the `chat_history` min
 ## Source provenance <a id='provenance'></a>
 
 - Module: `hr_rfid_payroll_export`
-- Source digest: `sha256:ae320ddb4ff0d86a2e0dd03d5f54a70adc7d32354e3ecdd7cdb5c13299775731`
-- Generated at: `2027-01-01T17:34:22+00:00`
+- Source digest: `sha256:36b1cd02c7b2834a103ec4f0a764647a0c22c0629d3ed7c74b05591c1a27f516`
+- Generated at: `2027-01-01T23:06:57+00:00`
 - Generator: `polimex_module_knowledge`

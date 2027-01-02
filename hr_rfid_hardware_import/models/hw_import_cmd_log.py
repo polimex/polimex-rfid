@@ -1,5 +1,7 @@
 from odoo import api, fields, models
 
+from odoo.addons.hr_rfid.models.cut_char import CutChar
+
 #: Lines older than this are removed by the daily vacuum once their survey has
 #: ended; the survey rows keep the raw replies themselves, so nothing the
 #: report needs is lost. A survey still being worked on keeps its whole log.
@@ -31,7 +33,7 @@ class HwImportCmdLog(models.Model):
         string="Controller address",
         help="Controller address on the module's bus the command was sent to.",
     )
-    opcode = fields.Char(
+    opcode = CutChar(
         string="Command",
         size=2,
         index=True,

@@ -6,17 +6,18 @@ Counted on the day the clock showed, an ordinary shift of eight hours was
 overtime of the day before, and the day it was worked on was an absence.
 """
 
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from itertools import product
 from unittest.mock import patch
-
-from pytz import UTC, timezone
+from zoneinfo import ZoneInfo
 
 from odoo import Command
 from odoo.tests.common import TransactionCase, tagged
 
+from odoo.addons.hr_attendance_multi_rfid.tests.common import set_core_extra_hours_aside
+
 MONDAY = date(2026, 11, 9)
-SOFIA = timezone("Europe/Sofia")
+SOFIA = ZoneInfo("Europe/Sofia")
 WEEKDAYS = range(5)
 EVERY_DAY = range(7)
 THREE_SHIFTS = ((0, 8), (8, 16), (16, 24))
@@ -28,8 +29,13 @@ class TestEarlyForAShiftFromMidnight(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        set_core_extra_hours_aside(cls.env)
         cls.worker = cls.env["hr.employee"].create(
-            {"name": "Early Worker", "tz": "Europe/Sofia"}
+            {
+                "name": "Early Worker",
+                "tz": "Europe/Sofia",
+                "date_version": date(2026, 1, 1),
+            }
         )
         cls._works((0, 8))
 
@@ -38,17 +44,14 @@ class TestEarlyForAShiftFromMidnight(TransactionCase):
         return cls.env["resource.calendar"].create(
             {
                 "name": "From midnight",
-                "tz": "Europe/Sofia",
                 "attendance_ids": [
                     Command.clear(),
                     *(
                         Command.create(
                             {
-                                "name": "%s %s" % (day, start),
                                 "dayofweek": str(day),
                                 "hour_from": start,
                                 "hour_to": stop,
-                                "day_period": "morning" if start < 12 else "afternoon",
                             }
                         )
                         for day in days
@@ -57,6 +60,12 @@ class TestEarlyForAShiftFromMidnight(TransactionCase):
                 ],
                 **values,
             }
+        )
+
+    @classmethod
+    def _undefined(cls, **values):
+        return cls.env["resource.calendar"].create(
+            {"name": "No fixed hours", "calendar_type": "undefined", **values}
         )
 
     @classmethod
@@ -69,7 +78,7 @@ class TestEarlyForAShiftFromMidnight(TransactionCase):
     def _at(self, day, hour, minute=0, second=0):
         """That hour on the wall in Sofia, the day counted from Monday."""
         on_the_wall = datetime(2026, 11, 9, hour, minute, second) + timedelta(days=day)
-        return SOFIA.localize(on_the_wall).astimezone(UTC).replace(tzinfo=None)
+        return on_the_wall.replace(tzinfo=SOFIA).astimezone(UTC).replace(tzinfo=None)
 
     def _stay(self, check_in, check_out):
         return self.env["hr.attendance"].create(
@@ -244,7 +253,6 @@ class TestEarlyForAShiftFromMidnight(TransactionCase):
 
     def test_the_schedule_is_the_one_of_the_day_of_the_shift(self):
         """Moved to the shift from midnight as of Tuesday, from an office, an evening or none."""
-        self.env.company.resource_calendar_id = False
         for before in ((8, 16), (16, 24), None):
             with self.subTest(before=before):
                 worker = self.env["hr.employee"].create(
@@ -253,7 +261,11 @@ class TestEarlyForAShiftFromMidnight(TransactionCase):
                         "tz": "Europe/Sofia",
                         "date_version": date(2026, 1, 1),
                         "contract_date_start": date(2026, 1, 1),
-                        "resource_calendar_id": before and self._calendar(before).id,
+                        "resource_calendar_id": (
+                            self._calendar(before)
+                            if before
+                            else self._undefined(hours_per_week=0.0)
+                        ).id,
                     }
                 )
                 worker.create_version(
@@ -412,33 +424,36 @@ class TestEarlyForAShiftFromMidnight(TransactionCase):
         self._works((0.5, 8))
         self.assertEqual(self._day_of(0, 23, 50), 0, "from half past midnight")
 
-        self._works((0, 8))
-        calendar = self.worker.resource_calendar_id
-        calendar.two_weeks_calendar = True
-        this_week = self.env["resource.calendar.attendance"].get_week_type(MONDAY)
-        calendar.attendance_ids.unlink()
-        calendar.attendance_ids = [
-            Command.create(
-                {
-                    "name": "Tuesday",
-                    "dayofweek": "1",
-                    "week_type": str(this_week),
-                    "hour_from": 0,
-                    "hour_to": 8,
-                    "day_period": "morning",
-                }
-            )
-        ]
+        self.worker.resource_calendar_id = self.env["resource.calendar"].create(
+            {
+                "name": "Every other Tuesday",
+                "calendar_type": "variable",
+                "attendance_ids": [
+                    Command.create(
+                        {
+                            "date": MONDAY + timedelta(days=1),
+                            "hour_from": 0,
+                            "hour_to": 8,
+                            "recurrency": True,
+                            "recurrency_type": "weeks",
+                            "recurrency_interval": 2,
+                            "recurrency_end_type": "forever",
+                        }
+                    )
+                ],
+            }
+        )
         self.assertEqual(self._day_of(0, 23, 50), 1, "this week")
         self.assertEqual(self._day_of(7, 23, 50), 7, "the other week")
 
     def test_without_fixed_hours_a_stay_is_of_the_day_the_clock_shows(self):
         """NEGATIVE: flexible hours, and a person on no schedule at all."""
-        self.worker.resource_calendar_id.flexible_hours = True
+        self.worker.company_id.resource_calendar_id = self._calendar((0, 8))
+        self.worker.resource_calendar_id = self._undefined(hours_per_week=40.0)
         self.assertEqual(self._day_of(0, 23, 50), 0, "flexible hours")
 
-        self.worker.company_id.resource_calendar_id = self._calendar((0, 8))
-        self.worker.resource_calendar_id = False
+        # A person always has a schedule in Odoo 20: this one says nothing.
+        self.worker.resource_calendar_id = self._undefined(hours_per_week=0.0)
         self.assertEqual(self._day_of(0, 23, 50), 0, "no schedule")
 
     def test_most_stays_cost_no_query(self):

@@ -177,7 +177,7 @@ registry.category("web_tour.tours").add("hr_rfid_a_module_without_a_password_is_
         },
         {
             content: "Open the search on a narrow screen, or its menu on a wide one",
-            trigger: ".o_searchview_dropdown_toggler, .o_control_panel button:has(.oi-search), .o_control_panel button:has(.fa-search)",
+            trigger: ".o_searchview_dropdown_toggler, .o_control_panel button:has([data-icon='search'])",
             run: "click",
         },
         {
