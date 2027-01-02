@@ -1,4 +1,5 @@
 from odoo import fields, models, api
+from odoo.addons.hr_rfid.models.copy_without import copy_data_without, not_seen
 
 
 class ResPartner(models.Model):
@@ -33,6 +34,10 @@ This affects which access groups are available for assignment."""
         if not self.env['hr.rfid.site'].has_access('read'):
             fields = [name for name in fields if name != 'site_ids']
         return super().default_get(fields)
+
+    def copy_data(self, default=None):
+        """The copy gets the sites when whoever makes it works with sites."""
+        return copy_data_without(super().copy_data, default, not_seen(self, ('site_ids',)))
 
     @api.onchange('site_ids')
     def onchange_site_ids(self):

@@ -2,6 +2,22 @@
 from odoo import api, fields, models, _
 from datetime import timedelta, datetime, time
 from decimal import Decimal
+from odoo.addons.hr_rfid.models.copy_without import copy_data_without, not_seen
+
+# What a person has and may spend at the machines.
+VENDING_FIELDS = (
+    'hr_rfid_vending_balance',
+    'hr_rfid_vending_recharge_balance',
+    'hr_rfid_vending_negative_balance',
+    'hr_rfid_vending_limit',
+    'hr_rfid_vending_in_attendance',
+    'hr_rfid_vending_daily_limit',
+    'daily_limit_type',
+    'hr_rfid_vending_auto_refill',
+    'hr_rfid_vending_refill_amount',
+    'hr_rfid_vending_refill_type',
+    'hr_rfid_vending_refill_max',
+)
 
 
 class HrEmployee(models.Model):
@@ -18,6 +34,7 @@ class HrEmployee(models.Model):
         
 This balance represents company funds available to the employee for vending purchases.""",
         default=0.0,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -32,6 +49,7 @@ This balance represents company funds available to the employee for vending purc
         
 This represents the employee's personal money available for vending purchases.""",
         default=0.0,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -46,6 +64,7 @@ This represents the employee's personal money available for vending purchases.""
         
 Useful for employees with payment arrangements or trusted staff members.""",
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -62,6 +81,7 @@ Useful for employees with payment arrangements or trusted staff members.""",
 Set to 0 for unlimited credit (not recommended).""",
         default=0.0,
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -76,6 +96,7 @@ Set to 0 for unlimited credit (not recommended).""",
         
 Useful for companies that want to limit vending access to working hours.""",
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -91,6 +112,7 @@ Useful for companies that want to limit vending access to working hours.""",
         
 Helps manage employee spending habits and company vending costs.""",
         default=0.0,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -107,6 +129,7 @@ Helps manage employee spending habits and company vending costs.""",
         
 Choose based on your organization's preferred spending control method.""",
         default='day',
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
     hr_rfid_vending_spent_today = fields.Monetary(
@@ -138,6 +161,7 @@ Choose based on your organization's preferred spending control method.""",
 Useful for providing regular employee refreshment allowances.""",
         default=False,
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -153,6 +177,7 @@ Useful for providing regular employee refreshment allowances.""",
 Set the monthly allowance amount for this employee.""",
         default=0.0,
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -169,6 +194,7 @@ Set the monthly allowance amount for this employee.""",
 Choose based on whether you want fixed allowances or balance limits.""",
         default='fixed',
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -183,6 +209,7 @@ Choose based on whether you want fixed allowances or balance limits.""",
         
 Prevents over-funding employee vending accounts.""",
         default=0.0,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -194,6 +221,10 @@ Prevents over-funding employee vending accounts.""",
              "manual adjustments, and auto-refills for this employee.",
         groups="hr_rfid_vending.group_customer",
     )
+
+    def copy_data(self, default=None):
+        """The copy gets what whoever makes it may see."""
+        return copy_data_without(super().copy_data, default, not_seen(self, VENDING_FIELDS))
 
     def employee_vending_balance_history_action(self):
         self.ensure_one()

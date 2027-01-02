@@ -39,3 +39,4 @@ from . import test_a_module_is_added_once
 from . import test_access_given_through_the_api
 from . import test_what_a_direct_command_leaves
 from . import test_the_filters_of_the_cards
+from . import test_a_copy_needs_no_access_rights
