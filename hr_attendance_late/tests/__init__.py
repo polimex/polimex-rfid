@@ -22,3 +22,4 @@ from . import test_a_shift_begins_before_its_hour
 from . import test_a_part_of_the_day_off_is_not_lateness
 from . import test_time_off_decided_afterwards_measures_the_day_again
 from . import test_whoever_keeps_the_attendances_corrects_them
+from . import test_a_department_is_duplicated

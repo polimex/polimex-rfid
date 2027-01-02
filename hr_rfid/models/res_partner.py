@@ -64,6 +64,7 @@ class ResPartner(models.Model):
              'Change this to add an extra security layer.',
         size=4,
         default='0000',
+        copy=False,
         tracking=True,
         groups="hr_rfid.hr_rfid_group_officer",
     )
