@@ -59,6 +59,19 @@ class TestABadgedExitIsPaidWhole(RoundTheClockCase):
             (self.shifts, [((1, 16), (2, 8))]),
         )
 
+    def test_the_hours_between_two_shifts_are_no_break(self):
+        """Only where the rows are shifts; elsewhere the same gap is the break."""
+        two = (("morning", 6.0, 12.0), ("afternoon", 14.0, 20.0))
+        self.worker.resource_calendar_id = self._in_shifts("Two shifts", {"01234": two})
+        stay = self._stay(self._on(1, 6), self._on(1, 20))
+        self.assertEqual((stay.break_duration, stay.worked_hours), (0.0, 14.0))
+
+        self.worker.resource_calendar_id = self._weekly_calendar(
+            "A day with a long break", {"01234": two}, hours_per_day=12.0
+        )
+        stay = self._stay(self._on(2, 6), self._on(2, 20))
+        self.assertEqual((stay.break_duration, stay.worked_hours), (2.0, 12.0))
+
     def test_one_shift_and_two_in_a_row_are_paid_whole(self):
         for calendar, stays in self._worked():
             with self.subTest(calendar=calendar.name, stays=stays):

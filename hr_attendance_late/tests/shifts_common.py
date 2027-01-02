@@ -14,10 +14,7 @@ from odoo.addons.hr_attendance_multi_rfid.models.hr_attendance import (
 from odoo.addons.hr_attendance_multi_rfid.models.hr_employee import (
     HrEmployee as EmployeeOfTheDoors,
 )
-from odoo.addons.hr_attendance_multi_rfid.tests.common import (
-    in_sofia,
-    set_public_holidays_aside,
-)
+from odoo.addons.hr_attendance_multi_rfid.tests.common import in_sofia
 from odoo.addons.hr_attendance_multi_rfid.tests.test_a_new_entry_after_a_forgotten_badge import (
     ForgottenBadgeCase,
 )
@@ -58,7 +55,6 @@ class ShiftsCase(ForgottenBadgeCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        set_public_holidays_aside(cls.env)
         cls.env["hr.attendance"].search([]).unlink()
         cls.shifts = cls._in_shifts("Three shifts", {"01234": THREE_SHIFTS})
         cls.worker = cls._person("Shift Worker", cls.shifts)

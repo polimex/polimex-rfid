@@ -6,6 +6,7 @@ from . import test_events
 from . import test_constraints
 from . import test_security
 from . import test_multi_company_rules
+from . import test_anybody_opens_a_contact
 from . import test_apb_zones
 from . import test_public_holidays_have_their_own_hours
 from . import test_time_schedules
