@@ -132,7 +132,9 @@ class ResPartner(models.Model):
     def _compute_is_employee(self):
         # empl_partners = self.env['resource.resource'].search([('user_id', '!=', False)]).mapped('user_id.partner_id.id')
         for p in self:
-            p.is_employee = p.employees_count != 0
+            # sudo: the count is a field of HR, and whoever opens a contact
+            # needs only the answer. Core counts in the companies of the user.
+            p.is_employee = p.sudo().employees_count != 0
 
     def button_partner_events(self):
         self.ensure_one()
