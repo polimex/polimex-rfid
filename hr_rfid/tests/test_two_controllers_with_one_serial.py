@@ -150,7 +150,7 @@ class TestTwoControllersWithOneSerial(RFIDController, HttpCase):
         self._known(self.first_module, 31)
         working = self._known(self.second_module, 33, serial="700")
         working.with_context(from_controller=True).write(
-            {"inputs": 5, "inputs_known": True}
+            {"inputs": 5, "inputs_known": True, "outputs_known": True}
         )
         working.input_mask_ids._generate_input_masks(working, 0x1F)
         working.with_context(rfid_only_queue=True).write_input_masks_cmd()

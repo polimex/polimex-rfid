@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 18:16+0000\n"
-"PO-Revision-Date: 2027-01-02 00:33\n"
+"PO-Revision-Date: 2027-01-02 04:46\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -11612,9 +11612,23 @@ msgstr ""
 "                                        изпраща веднага щом той отговори."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"The controller has not said yet how its outputs are set. A change of an input is\n"
+"                                        sent as soon as it answers."
+msgstr ""
+"Контролерът все още не е съобщил как са настроени изходите му. Промяната на вход се\n"
+"                                        изпраща веднага щом той отговори."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__inputs_known
 msgid "The controller has said how its inputs are set. Until then a change of an input waits for its answer: all inputs are written together, and one written without knowing it could open the doors."
 msgstr "Контролерът е съобщил как са настроени входовете му. Дотогава промяната на вход изчаква неговия отговор: всички входове се записват заедно и ако някой бъде записан, без да е известна настройката му, вратите може да се отворят."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__outputs_known
+msgid "The controller has said which of its outputs are turned over. Until then a change of an input waits for its answer: the two are written together."
+msgstr "Контролерът е съобщил кои от изходите му са обърнати. Дотогава промяната на вход чака неговия отговор: двете се записват заедно."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12328,6 +12342,11 @@ msgstr "Номерът, който модулът дава на екрана."
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_outputs
 msgid "The outputs of the module and of the devices connected to it, as it last reported them: on means that the relay is switched on, no answer that the device of this output does not answer the module. Computed from the last report of the module, not stored."
 msgstr "Изходите на модула и на свързаните към него устройства, както ги е последно докладвал: включен означава, че релето е включено, няма отговор - че устройството на този изход не отговаря на модула. Изчислява се от последно докладвания отчет на модула и не се съхранява."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__outputs_turned
+msgid "The outputs the controller works the other way round: on when they should be off. One bit for each output, the lowest for output 1. Set with another program and read from the controller, so that a change of its inputs, which carries the outputs too, leaves them as they are."
+msgstr "Изходите, които контролерът управлява обратно: включени, когато трябва да са изключени. По един бит за всеки изход, като най-младшият е за изход 1. Задават се с друга програма и се прочитат от контролера, така че промяната на входовете му, която пренася и изходите, да ги остави непроменени."
 
 #. module: hr_rfid
 #. odoo-python

@@ -235,6 +235,11 @@
                                         The controller has not said yet how its inputs are set. A change made here is
                                         sent as soon as it answers.
                                     </div>
+                                    <div class="alert alert-info" role="status" colspan="2"
+                                         invisible="not inputs_known or outputs_known or hw_version in ['30', '31', '32']">
+                                        The controller has not said yet how its outputs are set. A change of an input is
+                                        sent as soon as it answers.
+                                    </div>
                                     <div class="alert alert-warning" role="alert" colspan="2"
                                          invisible="not emergency_input_when_open or not inputs_known">
                                         Input <field name="emergency_input" class="oe_inline"/> is the emergency input, and
