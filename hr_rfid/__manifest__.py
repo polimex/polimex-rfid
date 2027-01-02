@@ -3,7 +3,7 @@
 
 {
     'name': 'RFID Access Control',
-    'version': '15.0.2.5.35',
+    'version': '15.0.2.5.36',
     'category': 'Human Resources',
     'summary': 'Manage employee access control',
     'company': 'Polimex Holding Ltd',

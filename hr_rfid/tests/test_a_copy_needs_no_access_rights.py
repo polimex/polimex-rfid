@@ -73,3 +73,30 @@ class TestACopyNeedsNoAccessRights(TransactionCase):
             },
         )
         self.assertEqual(made.hr_rfid_default_access_group, other)
+
+    def _keeper_of_groups(self, login, groups="", **values):
+        return new_test_user(
+            self.env,
+            login=login,
+            groups="base.group_user,hr_rfid.hr_rfid_group_manager" + groups,
+            **values,
+        )
+
+    def test_an_emergency_group_is_duplicated_where_companies_are_not_shown(self):
+        group = self.env["hr.rfid.ctrl.emergency.group"].create({"name": "Floor 1"})
+        made = self._copy(group, self._keeper_of_groups("one_company"))
+        self.assertIn("Floor 1", made.name)
+        self.assertEqual(made.company_id, self.env.company)
+
+    def test_an_emergency_group_is_duplicated_in_its_own_company(self):
+        other = self.env["res.company"].create({"name": "Other company"})
+        group = self.env["hr.rfid.ctrl.emergency.group"].create(
+            {"name": "Floor 1", "company_id": other.id}
+        )
+        keeper = self._keeper_of_groups(
+            "two_companies",
+            ",base.group_multi_company",
+            company_id=self.env.company.id,
+            company_ids=[(6, 0, (self.env.company | other).ids)],
+        )
+        self.assertEqual(self._copy(group, keeper).company_id, other)
