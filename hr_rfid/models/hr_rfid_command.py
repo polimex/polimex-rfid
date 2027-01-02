@@ -1477,6 +1477,7 @@ class HrRfidCommands(models.Model):
                 'hotel_readers': 0,
                 'hotel_readers_card_presence': 0,
                 'hotel_readers_buttons_pressed': 0,
+                'inputs_mask': 0,
             })
         other_firmware = ctrl_already_existed and self.controller_id.sw_version != sw_ver
         if other_firmware or (self.controller_id.hw_version, self.controller_id.serial_number) != (hw_ver, serial_num):

@@ -1510,6 +1510,8 @@ class HrRfidController(models.Model):
                 continue
             m = c._input_masks_on_the_screen() if masks is None else masks
             cmd_masks = [int(m >> (i * polimex.INPUTS_IN_A_MASK_BYTE)) & 0x7F for i in range(polimex.INPUT_MASK_BYTES)]
+            if c.hw_version in polimex.TURNED_OUTPUTS_IN_SECOND_BYTE_HW_VERSIONS:
+                cmd_masks[1] = cmd_masks[2]
             cmd_data = ''.join(['%02X' % d for d in cmd_masks])
             result += c._base_command('DD', cmd_data)
             c.inputs_mask = m
@@ -1551,6 +1553,12 @@ class HrRfidController(models.Model):
         self.ensure_one()
         asked = polimex.input_masks_from_bytes(bytes.fromhex(cmd_data or ''))
         now = self._input_masks_on_the_screen()
+        if self.hw_version in polimex.TURNED_OUTPUTS_IN_SECOND_BYTE_HW_VERSIONS:
+            # Its outputs are in the second byte.
+            asked &= 0x7F
+        elif self.hw_version in polimex.VENDING_HW_VERSIONS:
+            asked &= ~polimex.OUTPUT_EIGHT
+            now &= ~polimex.OUTPUT_EIGHT
         if asked <= 0x7F:
             now &= 0x7F
         return asked == now
@@ -1572,7 +1580,10 @@ class HrRfidController(models.Model):
             rows = self.env['hr.rfid.ctrl.input.mask'].with_context(from_controller=True)
             rows._generate_input_masks(c, masks)
             waiting = c.input_mask_ids.filtered('waits_to_be_sent')
-            c.write({'inputs_mask': masks, 'inputs_known': True})
+            reported = masks
+            if c.hw_version in polimex.VENDING_HW_VERSIONS and masks & polimex.INPUT_EIGHT:
+                reported = masks & ~polimex.OUTPUT_EIGHT | c.inputs_mask & polimex.OUTPUT_EIGHT
+            c.write({'inputs_mask': reported, 'inputs_known': True})
             waiting.write({'waits_to_be_sent': False})
             if waiting:
                 c.write_input_masks_cmd()

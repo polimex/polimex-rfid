@@ -30,6 +30,14 @@ EMERGENCY_INPUT_BY_HW_VERSION = {'9': (9, 747), '10': (10, 747), '11': (5, 746),
 # factory.
 INPUTS_IN_A_MASK_BYTE = 7
 INPUT_MASK_BYTES = 4
+# These (iCON110, iCON111) say which outputs are turned over in the third byte as
+# the others do, but are told it in the second (RFL110_742_3.asm:7638, :8823).
+TURNED_OUTPUTS_IN_SECOND_BYTE_HW_VERSIONS = ('6', '8')
+# A vending machine answers for output 8 what it has just answered for input 8
+# (VEND_mbd_19.asm:9452-9468): with a 1 there nothing is said of the output.
+VENDING_HW_VERSIONS = ('16',)
+INPUT_EIGHT = 1 << 7
+OUTPUT_EIGHT = 1 << 21
 TURNSTILE_COUNTING_OUTPUT = 3
 # iCON180 and the hotel RF189 keep the state of their alarm lines in Out5 - Out8 of
 # these two rows of the I/O table; Out1 - Out4 are the delays to leave and to
