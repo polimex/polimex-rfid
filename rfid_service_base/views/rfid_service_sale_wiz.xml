@@ -51,10 +51,12 @@
                             <group id="time_group">
                                 <field name="offered_start_date" invisible="1"/>
                                 <field name="offered_end_date" invisible="1"/>
-                                <!-- Required here only: a sale with an emptied date is refused by name
-                                     when it is registered (_write_card), also through the API. -->
+                                <!-- required on the screen only: an emptied date is refused by name when
+                                     the sale is registered (_write_card), also through the API -->
                                 <field name="start_date" readonly="0" required="1"/>
                                 <field name="fixed_time" invisible="1"/>
+                                <!-- required on the screen only: an emptied date is refused by name when
+                                     the sale is registered (_write_card), also through the API -->
                                 <field name="end_date" readonly="fixed_time" required="1"/>
                                 <field name="visits"/>
                             </group>
