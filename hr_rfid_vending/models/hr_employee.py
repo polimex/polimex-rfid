@@ -2,6 +2,22 @@
 from odoo import api, fields, models, _
 from datetime import timedelta, datetime, time
 from decimal import Decimal
+from odoo.addons.hr_rfid.models.copy_without import copy_data_without, not_seen
+
+# What a person has and may spend at the machines.
+VENDING_FIELDS = (
+    'hr_rfid_vending_balance',
+    'hr_rfid_vending_recharge_balance',
+    'hr_rfid_vending_negative_balance',
+    'hr_rfid_vending_limit',
+    'hr_rfid_vending_in_attendance',
+    'hr_rfid_vending_daily_limit',
+    'daily_limit_type',
+    'hr_rfid_vending_auto_refill',
+    'hr_rfid_vending_refill_amount',
+    'hr_rfid_vending_refill_type',
+    'hr_rfid_vending_refill_max',
+)
 
 
 class HrEmployee(models.Model):
@@ -11,6 +27,7 @@ class HrEmployee(models.Model):
         string='Vending Balance',
         help='Amount of money an employee can spend on the vending machine',
         default=0.0,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -18,6 +35,7 @@ class HrEmployee(models.Model):
         string='Self Recharge Balance',
         help='Amount of self charged money the employee can spend on the vending machine',
         default=0.0,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -25,6 +43,7 @@ class HrEmployee(models.Model):
         string='Negative Balance',
         help='Whether the user is allowed to have a negative balance or not',
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -34,6 +53,7 @@ class HrEmployee(models.Model):
         help='User cannot go in more debt than this value',
         default=0.0,
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -41,6 +61,7 @@ class HrEmployee(models.Model):
         string='Only while attending',
         help='Only allow the user to perform vending transactions while attending',
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -48,6 +69,7 @@ class HrEmployee(models.Model):
         string='Daily Limit',
         help='Maximum amount of funds allowed for the employee to spend each day. No limit if set to 0.',
         default=0.0,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -57,6 +79,7 @@ class HrEmployee(models.Model):
             ('day', 'Current Calendar day'),
         ],
         default='day',
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
     hr_rfid_vending_spent_today = fields.Monetary(
@@ -78,6 +101,7 @@ class HrEmployee(models.Model):
         help='Automatically refill balance monthly',
         default=False,
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -86,6 +110,7 @@ class HrEmployee(models.Model):
         help="How much money to be added to the person's balance",
         default=0.0,
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -95,6 +120,7 @@ class HrEmployee(models.Model):
         help="Fixed type just adds the refill amount to the user's balance every month. Up To type adds to the user's balance every month with a maximum the auto refill will never go over.",
         default='fixed',
         tracking=True,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -102,6 +128,7 @@ class HrEmployee(models.Model):
         string='Refill Max',
         help='The limit of cash the auto refill should never go over',
         default=0.0,
+        copy=True,
         groups="hr_rfid_vending.group_customer",
     )
 
@@ -111,6 +138,10 @@ class HrEmployee(models.Model):
         string='Balance History',
         groups="hr_rfid_vending.group_customer",
     )
+
+    def copy_data(self, default=None):
+        """The copy gets what whoever makes it may see."""
+        return copy_data_without(super().copy_data, default, not_seen(self, VENDING_FIELDS))
 
     def employee_vending_balance_history_action(self):
         self.ensure_one()

@@ -59,6 +59,7 @@ class ResPartner(models.Model):
         help="Pin code for this contact, four zeroes means that the contact has no pin code.",
         size=4,
         default='0000',
+        copy=False,
         tracking=True,
         groups="hr_rfid.hr_rfid_group_officer",
     )

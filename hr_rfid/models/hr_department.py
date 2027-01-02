@@ -2,6 +2,8 @@
 from odoo import api, fields, models, exceptions
 import logging
 
+from .copy_without import copy_data_without, not_seen
+
 _logger = logging.getLogger(__name__)
 
 
@@ -13,6 +15,7 @@ class HrDepartment(models.Model):
         string='Default Access Group',
         help='Every user added to this department gets this access group by default',
         ondelete='set null',
+        copy=True,
         tracking=True,
         groups="hr_rfid.hr_rfid_group_officer"
     )
@@ -22,6 +25,7 @@ class HrDepartment(models.Model):
         string='Available Access Groups',
         help='Available access groups for employees in this department',
         ondelete='cascade',
+        copy=True,
         groups="hr_rfid.hr_rfid_group_officer"
     )
 
@@ -40,6 +44,11 @@ class HrDepartment(models.Model):
         cur_acc_gr = self.hr_rfid_default_access_group
         if len(cur_acc_gr) != 0 and cur_acc_gr not in self.hr_rfid_allowed_access_groups:
             self.hr_rfid_default_access_group = None
+
+    def copy_data(self, default=None):
+        """The copy gets the access groups when whoever makes it may see them."""
+        return copy_data_without(super().copy_data, default, not_seen(
+            self, ('hr_rfid_default_access_group', 'hr_rfid_allowed_access_groups')))
 
     def write(self, vals):
         ret = super(HrDepartment, self).write(vals)
