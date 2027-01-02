@@ -3958,6 +3958,15 @@ controllers - for whoever maintains or supports this module.
   before that change. A failed DD sent again is made from the inputs as they
   are set now; when they are no longer as it asked, it is not sent and the
   screen says so.
+- **Outputs turned over** (`outputs_turned`, `outputs_known`): the last two
+  bytes say which outputs the controller works the other way round. They are set
+  with another program, kept from FB and written back with every change of an
+  input; before 19.0.2.38.43 Odoo wrote zeros there and the output went back to
+  normal. iCON110 and iCON111 report them in the third byte and are told in the
+  second. The upgrade to that version asks (FB) every controller read before it;
+  a change of an input waits for the answer. A vending machine does not say
+  output 8 while its input 8 is active when closed: what was known of it stays.
+  On a relay controller the relay output setting decides.
 - **Upgrade to 19.0.2.37.8**: controllers with more than 7 inputs and relay
   controllers are asked again. One whose emergency input was already turned over
   shows the warning on its form after it answers - check the input there.

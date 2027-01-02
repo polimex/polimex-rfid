@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-16 13:31+0000\n"
-"PO-Revision-Date: 2027-01-01 18:35\n"
+"PO-Revision-Date: 2027-01-02 04:39\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: el_GR\n"
@@ -11569,9 +11569,23 @@ msgstr ""
 "                                        θα σταλεί μόλις απαντήσει."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"The controller has not said yet how its outputs are set. A change of an input is\n"
+"                                        sent as soon as it answers."
+msgstr ""
+"Ο ελεγκτής δεν έχει αναφέρει ακόμη πώς είναι ρυθμισμένες οι έξοδοί του. Η αλλαγή μιας εισόδου\n"
+"                                        αποστέλλεται μόλις απαντήσει."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__inputs_known
 msgid "The controller has said how its inputs are set. Until then a change of an input waits for its answer: all inputs are written together, and one written without knowing it could open the doors."
 msgstr "Ο ελεγκτής έχει αναφέρει πώς είναι ρυθμισμένες οι είσοδοί του. Μέχρι τότε, η αλλαγή μιας εισόδου αναμένει την απάντησή του: όλες οι είσοδοι εγγράφονται μαζί και μια εγγραφή χωρίς να είναι γνωστή η ρύθμισή τους θα μπορούσε να ανοίξει τις πόρτες."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__outputs_known
+msgid "The controller has said which of its outputs are turned over. Until then a change of an input waits for its answer: the two are written together."
+msgstr "Ο ελεγκτής έχει αναφέρει ποιες από τις εξόδους του είναι αντεστραμμένες. Μέχρι τότε η αλλαγή μιας εισόδου περιμένει την απάντησή του: τα δύο εγγράφονται μαζί."
 
 #. module: hr_rfid
 #. odoo-python
@@ -12284,6 +12298,11 @@ msgstr "Ο αριθμός που δίνει η μονάδα στην οθόνη.
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_webstack__io_outputs
 msgid "The outputs of the module and of the devices connected to it, as it last reported them: on means that the relay is switched on, no answer that the device of this output does not answer the module. Computed from the last report of the module, not stored."
 msgstr "Οι έξοδοι της μονάδας και των συσκευών που είναι συνδεδεμένες σε αυτήν, όπως ήταν στην τελευταία αναφορά της: «ενεργή» σημαίνει ότι το ρελέ είναι ενεργοποιημένο, «καμία απάντηση» ότι η συσκευή αυτής της εξόδου δεν απαντά στη μονάδα. Υπολογίζονται από την τελευταία αναφορά της μονάδας και δεν αποθηκεύονται."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__outputs_turned
+msgid "The outputs the controller works the other way round: on when they should be off. One bit for each output, the lowest for output 1. Set with another program and read from the controller, so that a change of its inputs, which carries the outputs too, leaves them as they are."
+msgstr "Οι έξοδοι που ο ελεγκτής λειτουργεί αντίστροφα: ενεργοποιημένες όταν θα έπρεπε να είναι απενεργοποιημένες. Ένα bit για κάθε έξοδο, με το χαμηλότερο για την έξοδο 1. Ορίζεται με άλλο πρόγραμμα και διαβάζεται από τον ελεγκτή, ώστε μια αλλαγή των εισόδων του, η οποία μεταφέρει και τις εξόδους, να τις αφήνει ως έχουν."
 
 #. module: hr_rfid
 #. odoo-python

@@ -1691,7 +1691,7 @@ class HrRfidCommands(models.Model):
             # All inputs go together: as they are set now, not as they were.
             if not self.controller_id._inputs_still_as_asked(self.cmd_data):
                 return False
-            if not self.controller_id.inputs_known:
+            if not self.controller_id._inputs_can_be_written():
                 self.controller_id._inputs_wait_for_the_answer()
             self.controller_id.write_input_masks_cmd()
             return True
@@ -1767,7 +1767,7 @@ class HrRfidCommands(models.Model):
             or c._what_it_sets(c._as_asked()) is not None
             or c.alarm_delays_asked
             # What was changed on its inputs waits for this answer.
-            or (c.cmd in ('FB', 'F0') and not c.controller_id.inputs_known)
+            or (c.cmd in ('FB', 'F0') and not c.controller_id._inputs_can_be_written())
         )
         for controller in undelivered.controller_id:
             undelivered.filtered(lambda c, moved=controller: c.controller_id == moved).write({
@@ -2277,6 +2277,8 @@ class HrRfidCommands(models.Model):
                 'hotel_readers': 0,
                 'hotel_readers_card_presence': 0,
                 'hotel_readers_buttons_pressed': 0,
+                'outputs_turned': 0,
+                'outputs_known': False,
                 'holidays_written': False,
             })
         misread_before = self.controller_id._misreads_card_schedule()
