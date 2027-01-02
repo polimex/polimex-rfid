@@ -12,10 +12,12 @@ import json
 from unittest.mock import MagicMock, patch
 
 import fdb
+import psycopg2
 
 from odoo.exceptions import AccessError, UserError
 from odoo.service.model import get_public_method
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
+from odoo.tools import mute_logger
 
 from odoo.addons.hr_rfid.tests.common import read_english
 
@@ -135,6 +137,14 @@ class TestWhoMayReadTheOldDatabase(TransactionCase):
         )
         self.assertEqual(proposed.get("db_user"), "sysdba")
         self.assertFalse(proposed.get("db_password"))
+
+    def test_the_window_is_not_kept_without_a_password(self):
+        with (
+            self.assertRaises(psycopg2.errors.NotNullViolation) as refused,
+            mute_logger("odoo.sql_db"),
+        ):
+            self._window(db_password=False)
+        self.assertEqual(refused.exception.diag.column_name, "db_password")
 
     def test_the_password_does_not_go_to_the_next_window(self):
         OldDatabase(self)

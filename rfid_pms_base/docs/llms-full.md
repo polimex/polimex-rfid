@@ -471,7 +471,7 @@ Python class `RfidPmsBaseCardEncodeWiz` in `models/card_encode_wiz.py:8`.  Trans
 
 | Name | Type | Label | Required | Store | Help |
 |---|---|---|---|---|---|
-| `room_id` | Many2one → \`rfid_pms_base.room\` | Room |  | ✓ | The hotel room this card opens. Set automatically from the kanban card you clicked New / Add on. |
+| `room_id` | Many2one → \`rfid_pms_base.room\` | Room | ✓ | ✓ | The hotel room this card opens. Set automatically from the kanban card you clicked New / Add on. |
 | `reservation` | Char | New Reservation Number |  | ✓ | Reservation reference used as the parent partner name (e.g. R002615). Only meaningful in New mode; in Current mode the wizard reuses the existing reservation. |
 | `booked_reservation_id` | Many2one → \`res.partner\` | Reservation |  | ✓ | Whose card this is: of the guests in the room now, or of a reservation for later days. The check-in and the check-out follow it. |
 | `offered_reservation_ids` | Many2many → \`res.partner\` | Offered Reservation |  | - | The reservations of this room that are not over. Worked out for the choice of a reservation, not stored. |

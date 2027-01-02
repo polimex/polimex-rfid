@@ -34,6 +34,7 @@ class AndromedaWelcomeWiz(models.TransientModel):
     )
     db_password = fields.Char(
         string='Password',
+        required=True,
         help="The password of this user of the Andromeda database. Whoever installed or supports Andromeda knows it; it is kept only for this import.",
     )
 

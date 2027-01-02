@@ -71,6 +71,7 @@ class RfidPmsBaseCardEncodeWiz(models.TransientModel):
 
     room_id = fields.Many2one(
         comodel_name='rfid_pms_base.room',
+        required=True,
         default=_get_room_id,
         help="The hotel room this card opens. Set automatically from the kanban card you clicked New / Add on.",
     )

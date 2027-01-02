@@ -390,6 +390,27 @@ class TestPublicHolidaysHaveTheirOwnHours(RFIDController, HttpCase):
         self.assertEqual(self._sent("D3")[-1], "02" + WEEK + SHORT_DAY + "08")
         self.assertEqual(self._sent("D4")[-1], "08" + "2412" + "0" * 124)
 
+    def test_the_list_shows_the_days_the_button_counts(self):
+        """In December the days of January are counted, and seen too."""
+        another = self.env["res.company"].create({"name": "Another company"})
+        part_time = self.env["resource.calendar"].create(
+            {"name": "Part time", "company_id": self.company.id}
+        )
+        ahead = self._holiday("2026-12-24") | self._holiday("2027-01-01")
+        not_counted = (
+            self._holiday("2026-02-02")
+            | self._holiday("2027-06-01")
+            | self._holiday("2026-03-04", calendar_id=part_time.id)
+            | self._holiday("2026-03-09", another)
+        )
+
+        action = self.schedule.action_public_holidays()
+
+        listed = self.env["resource.calendar.leaves"].search(action["domain"])
+        self.assertEqual(listed & (not_counted | ahead), ahead)
+        self.assertFalse(action["context"], "no filter for one year is switched on")
+        self.assertEqual(self.schedule.public_holidays_count, 2)
+
     def test_only_what_is_a_holiday_for_everybody(self):
         resource = self.env["resource.resource"].create(
             {"name": "One person", "company_id": self.company.id}

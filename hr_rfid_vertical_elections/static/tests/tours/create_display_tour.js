@@ -30,6 +30,10 @@ registry.category("web_tour.tours").add("elections_create_display_tour", {
             run: "click",
         },
         {
+            content: "The record is saved",
+            trigger: ".o_form_view .o_form_saved",
+        },
+        {
             content: "Saved — breadcrumb shows the new display name",
             trigger: ".o_form_view .o_breadcrumb:contains(Tour Polling Kiosk)",
         },

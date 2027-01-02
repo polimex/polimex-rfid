@@ -151,7 +151,8 @@ class HrRfidWebstack(models.Model):
     tz = fields.Selection(
         _tz_get,
         string='Timezone',
-        default=lambda self: self.env.context.get('tz'),
+        required=True,
+        default=lambda self: self._timezone_to_offer(self.env.company),
         help='Select the timezone where this module is physically located. This ensures accurate time synchronization between the module and Odoo for access logs and schedules.',
     )
 
@@ -1099,6 +1100,20 @@ class HrRfidWebstack(models.Model):
             if ws.sudo().shared_company_ids:
                 doors = ws.controllers.door_ids | ws.barcode_reader_ids.door_ids
                 doors.card_rel_ids._check_shared_module_card_collision()
+
+    def _timezone_to_offer(self, company):
+        return self.env.context.get('tz') or company.sudo().partner_id.tz or 'GMT'
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        # A module that registers itself does it without a current company: what
+        # is offered is of the company it is written in.
+        companies = self.env['res.company']
+        return super().create([
+            vals if vals.get('tz') else dict(vals, tz=self._timezone_to_offer(
+                companies.browse(vals.get('company_id')) or self.env.company))
+            for vals in vals_list
+        ])
 
     def write(self, vals):
         if 'company_id' in vals or 'shared_company_ids' in vals:

@@ -10,11 +10,13 @@ business.
 
 from datetime import timedelta
 
+import psycopg2
 from freezegun import freeze_time
 
 from odoo.exceptions import UserError
 from odoo.tests import Form, HttpCase
 from odoo.tests.common import tagged
+from odoo.tools import mute_logger
 from odoo.tools.misc import format_datetime
 
 from .test_a_room_card_is_not_taken_from_its_holder import NUMBER, _TheReception
@@ -299,6 +301,16 @@ class TestTwoReservationsForOneRoom(_TheStayBefore):
         self.env.invalidate_all()
 
         self.assertEqual(self.room.reservation, self.following.parent_id)
+
+    def test_a_card_is_always_for_a_room(self):
+        with (
+            self.assertRaises(psycopg2.errors.NotNullViolation) as refused,
+            mute_logger("odoo.sql_db"),
+        ):
+            self.env["rfid_pms_base.card_encode_wiz"].with_context(new=True).create(
+                {"card_number": "0001234588"}
+            )
+        self.assertEqual(refused.exception.diag.column_name, "room_id")
 
     def test_add_gives_a_card_to_the_reservation_that_is_in(self):
         wizard = (

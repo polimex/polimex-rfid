@@ -292,7 +292,7 @@ Python class `AndromedaWelcomeWiz` in `models/welcome_wizard.py:13`.  TransientM
 | `ip_address` | Char | IP address | ✓ | ✓ | IP address of the Windows host running the Andromeda Firebird DB engine. Reachable from this Odoo box on the Firebird port (3050). |
 | `database_path` | Char | Database Path | ✓ | ✓ | Absolute path to the Andromeda.fdb file as seen by the Firebird server (Windows path on a Windows host). Default points to a typical install. |
 | `db_user` | Char | User Name | ✓ | ✓ | The user name of the Andromeda database. On most installations it is the one proposed here. |
-| `db_password` | Char | Password |  | ✓ | The password of this user of the Andromeda database. Whoever installed or supports Andromeda knows it; it is kept only for this import. |
+| `db_password` | Char | Password | ✓ | ✓ | The password of this user of the Andromeda database. Whoever installed or supports Andromeda knows it; it is kept only for this import. |
 | `users_count` | Integer | Users Count |  | ✓ | Number of users discovered in the Andromeda DB after Test Connection - informational, used to size the import. |
 | `company_dict` | Char | Company Dict |  | ✓ | Internal JSON mapping (Andromeda company ID → Odoo res.company ID) populated after Test Connection. Not user-editable. |
 | `ag_dict` | Char | Ag Dict |  | ✓ | Internal JSON mapping (Andromeda access group → Odoo hr.rfid.access.group) populated after Test Connection. Not user-editable. |
