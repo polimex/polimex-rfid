@@ -31,3 +31,4 @@ from . import test_reload_brings_the_camera_in_step
 from . import test_waiting_plates_tour
 from . import test_a_hotel_door_with_cameras_beside_it
 from . import test_pictures_have_their_own_term
+from . import test_a_copied_camera_is_another_camera

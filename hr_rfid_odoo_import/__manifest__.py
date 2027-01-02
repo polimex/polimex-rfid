@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'RFID Odoo Data Import',
-    'version': '20.0.3.1.28',
+    'version': '20.0.3.1.29',
     'category': 'HR',
     'summary': 'Import RFID access control data from older Odoo instances (v14-v19)',
     'author': 'Polimex Dev Team',

@@ -1,6 +1,6 @@
 {
     'name': "IP Camera Management",
-    'version': '20.0.1.21.6',
+    'version': '20.0.1.21.7',
     'summary': "Module for managing IP cameras via manufacturers integration integration",
     'author': "Polimex Dev Team",
     'website': "https://polimex.co",

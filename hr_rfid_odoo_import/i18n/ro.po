@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2027-01-02 01:04\n"
+"PO-Revision-Date: 2027-01-02 17:55\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ro\n"
@@ -2887,6 +2887,18 @@ msgstr ""
 "Aceste grupuri de acces aparțineau amplasamentului lor și au fost șterse din"
 " acest sistem împreună cu opțiunea sa „Creează grup de acces”. Ele nu au "
 "fost aduse din nou: %(groups)s."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/camera_importer.py:0
+msgid ""
+"These cameras were duplicated from another one and came with its serial "
+"number, which was cleared: %(cameras)s. Set the IP address of each one and "
+"check its connection."
+msgstr ""
+"Aceste camere au fost create prin duplicarea altei camere și au preluat "
+"numărul de serie al acesteia, care a fost șters: %(cameras)s. Setați adresa "
+"IP a fiecăreia și verificați conexiunea acesteia."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-10 13:44+0000\n"
-"PO-Revision-Date: 2027-01-02 01:02\n"
+"PO-Revision-Date: 2027-01-02 17:44\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -2909,6 +2909,18 @@ msgstr ""
 "Diese Zutrittsgruppen gehörten zu ihrem Standort und wurden hier zusammen "
 "mit dessen Option „Zutrittsgruppe erstellen“ entfernt. Sie wurden nicht "
 "erneut übernommen: %(groups)s."
+
+#. module: hr_rfid_odoo_import
+#. odoo-python
+#: code:addons/hr_rfid_odoo_import/models/importers/camera_importer.py:0
+msgid ""
+"These cameras were duplicated from another one and came with its serial "
+"number, which was cleared: %(cameras)s. Set the IP address of each one and "
+"check its connection."
+msgstr ""
+"Diese Kameras wurden von einer anderen dupliziert und haben dabei deren "
+"Seriennummer übernommen, die gelöscht wurde: %(cameras)s. Legen Sie für jede"
+" Kamera die IP-Adresse fest und prüfen Sie ihre Verbindung."
 
 #. module: hr_rfid_odoo_import
 #. odoo-python

@@ -140,6 +140,42 @@ class TestConsistencyPhase(TransactionCase):
         self.assertEqual(len(importer.results), said_before + 1,
                          'операторът не разбира, че камерите чакат списъка си')
 
+    def test_a_camera_duplicated_at_the_source_gets_only_its_own_readers(self):
+        first, made = self._camera('ВХОД'), self._camera('ВХОД (копие)')
+        lonely = self._camera('БЕЗ СВОИ ЧЕТЦИ')
+        of_first, own = first.reader_ids, made.reader_ids
+        loose = self.env['hr.rfid.reader'].create({
+            'name': 'На вратата', 'reader_type': '0', 'number': 3})
+        made.reader_ids = lonely.reader_ids = [(5, 0, 0)]
+        self.env['hr.rfid.reader'].search([('camera_id', '=', lonely.id)]).camera_id = False
+        listed = [911, 912, 913, 914, 915]
+        base = _FakeSource(self.env, dict(self.company_map), {}, {'cctv.camera': [
+            {'id': 903, 'reader_ids': listed}, {'id': 904, 'reader_ids': listed[:2]}]})
+        base.id_map['cctv.camera'] = {903: made.id, 904: lonely.id}
+        base.id_map['hr.rfid.reader'] = dict(zip(listed, (of_first + own + loose).ids, strict=True))
+        (first | made).write({'serial_number': 'MODEL S1', 'sub_serial_number': 'S1'})
+        importer = CameraImporter(base)
+        importer._cameras_without_password = 0
+        importer._link_camera_readers()
+        importer._say_what_is_left_to_do()
+        self.assertEqual(first.sub_serial_number, 'S1')
+        self.assertFalse(made.serial_number)
+        self.assertFalse(made.sub_serial_number)
+        self.assertIn(': %s.' % made.name, importer.results[-1]['error'],
+                      'операторът не разбира на коя камера да провери връзката')
+        self.assertEqual(made.reader_ids, own | loose)
+        # Следващото минаване вече не получава списъците от източника.
+        base._data['cctv.camera'] = []
+        made.reader_ids |= of_first
+        importer = CameraImporter(base)
+        importer._cameras_without_password = 0
+        importer._link_camera_readers()
+        importer._say_what_is_left_to_do()
+        self.assertIn(': %s.' % made.name, importer.results[-1]['error'])
+        self.assertEqual(made.reader_ids, own | loose)
+        self.assertEqual(lonely.reader_ids, of_first,
+                         'камера без свои четци остана без списъка от източника')
+
     def test_every_violation_report_names_and_counts_agree(self):
         """Редът казва и броя, и имената - никога само едното."""
         self._camera('Безчетцова').reader_ids = [(5, 0, 0)]

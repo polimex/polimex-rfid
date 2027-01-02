@@ -127,11 +127,11 @@ class CctvCamera(models.Model):
              "ONVIF surface (video, device info) but not the Hikvision-specific "
              "ANPR/plate-list features.")
     model = fields.Char(string='Model', tracking=True,
-                        help="Camera model (obtained via ISAPI)", readonly=True)
+                        help="Camera model (obtained via ISAPI)", readonly=True, copy=False)
     serial_number = fields.Char(string='Serial Number', tracking=True,
-                                help="Camera serial number", readonly=True)
+                                help="Camera serial number", readonly=True, copy=False)
     sub_serial_number = fields.Char(
-        string='Sub-Serial (Device UUID)', tracking=True, index=True, readonly=True,
+        string='Sub-Serial (Device UUID)', tracking=True, index=True, readonly=True, copy=False,
         help="Short device serial the camera reports as 'deviceUUID' in ANPR "
              "events (ISAPI subSerialNumber). A camera that has not used its own "
              "address yet is known by it; afterwards the key in the address says "
@@ -158,7 +158,7 @@ class CctvCamera(models.Model):
              "first refused after the camera had used its address with a key. "
              "Cleared when the camera uses that address again.")
     firmware = fields.Char(string='Firmware', tracking=True,
-                           help="Camera firmware version", readonly=True)
+                           help="Camera firmware version", readonly=True, copy=False)
     description = fields.Text(string='Description',
                               help="Additional camera information")
     server_setup = fields.Text(string="Server Setup",
@@ -166,7 +166,7 @@ class CctvCamera(models.Model):
     entrance_setup = fields.Text(string="Entrance Setup",
                                help="Camera entrance setup configuration (param=value per line)")
     snapshot = fields.Image(
-        string="Snapshot",
+        string="Snapshot", copy=False,
         help="Camera snapshot image (base64 encoded)",
         # default=''   # TODO - set a default image
     )
@@ -192,7 +192,7 @@ class CctvCamera(models.Model):
         ('failed', 'Failed'),  # legacy value, re-classified on next check
     ],
         string='Connection Status',
-        default='unknown',
+        default='unknown', copy=False,
         tracking=True,
         help="Latest connection check result")
     connection_message = fields.Char(
@@ -202,22 +202,23 @@ class CctvCamera(models.Model):
              "what to do about it.")
     last_seen = fields.Datetime(
         string='Last Seen Online',
-        readonly=True,
+        readonly=True, copy=False,
         help="When the camera last answered a connection check successfully.")
     connection_error_detail = fields.Text(
         string='Technical Details',
-        readonly=True,
+        readonly=True, copy=False,
         help="Raw error returned by the last failed connection check "
              "(for support/diagnostics).")
     last_heart_beat = fields.Datetime(
         string='Last Heartbeat',
         help="Last successful received HeartBeat from the camera",
-        readonly=True)
+        readonly=True, copy=False)
     reader_ids = fields.Many2many(
         comodel_name='hr.rfid.reader',
         string='Reader',
         help="RFID reader linked to this camera",
         ondelete='cascade',
+        copy=False,
     )
     door_id = fields.One2many(
         comodel_name='hr.rfid.door',
@@ -393,7 +394,7 @@ class CctvCamera(models.Model):
         [('full', "Full record"),
          ('no_card', "Without the linked card number"),
          ('no_times', "Without validity times")],
-        default='full', required=True,
+        default='full', required=True, copy=False,
         help="What a plate record sent to this camera may contain. Filled in "
              "automatically: when the camera refuses a detail (some firmware "
              "versions do), the record is retried without it and the accepted "
