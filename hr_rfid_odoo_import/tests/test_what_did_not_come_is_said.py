@@ -129,6 +129,8 @@ class TestWhatDidNotComeIsSaid(TransferCase):
 
     def _refusing_approval(self, error, names=None):
         """This system refuses to approve balances (of the people named)."""
+        if ALLOCATIONS not in self.env:
+            self.skipTest("time off is not part of this installation")
         Allocation = type(self.env[ALLOCATIONS])
         write = Allocation.write
 

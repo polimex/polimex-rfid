@@ -42,6 +42,12 @@ TOLERANCES = {
 
 @tagged("post_install", "-at_install", "rfid_odoo_import", "rfid_import_place")
 class TestAPersonKeepsTheirPlace(TransferCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        if "leave_manager_id" not in cls.env["hr.employee"]._fields:
+            raise cls.skipTest(cls, "hr_holidays is not installed")
+
     def _data(self, worker=None, **models):
         """The worker comes first, everybody the worker points at comes later."""
         data = {
