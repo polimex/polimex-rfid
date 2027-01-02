@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-07-19 11:37+0000\n"
-"PO-Revision-Date: 2026-12-31 21:16\n"
+"PO-Revision-Date: 2027-01-02 04:53\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -559,6 +559,11 @@ msgid "<i class=\"fa fa-check-circle me-1\"/>TS is not empty"
 msgstr "<i class=\"fa fa-check-circle me-1\"/>ZP ist nicht leer"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
+msgid "<i class=\"fa fa-door-open me-1\" title=\"Door\"/>"
+msgstr "<i class=\"fa fa-door-open me-1\" title=\"Tür\"/>"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid "<i class=\"fa fa-fw fa-list\" title=\"Commands\"/>"
 msgstr "<i class=\"fa fa-fw fa-list\" title=\"Befehle\"/>"
@@ -677,6 +682,11 @@ msgstr "<i class=\"fa fa-unlock me-2\"/>Unscharfschalten"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
 msgid "<i class=\"fa fa-unlock\"/> Disarm"
 msgstr "<i class=\"fa fa-unlock\"/> Unscharfschalten"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
+msgid "<i class=\"fa fa-users me-1\" title=\"Alarm Group\"/>"
+msgstr "<i class=\"fa fa-users me-1\" title=\"Alarmgruppe\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
@@ -10477,6 +10487,15 @@ msgstr ""
 "                                        gesendet, sobald er antwortet."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"The controller has not said yet how its outputs are set. A change of an input is\n"
+"                                        sent as soon as it answers."
+msgstr ""
+"Die Steuerung hat noch nicht gemeldet, wie ihre Ausgänge eingestellt sind. Eine Änderung eines Eingangs wird\n"
+"                                        gesendet, sobald sie antwortet."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__inputs_known
 msgid ""
 "The controller has said how its inputs are set. Until then a change of an "
@@ -10487,6 +10506,16 @@ msgstr ""
 "wartet die Änderung eines Eingangs auf seine Antwort: Alle Eingänge werden "
 "gemeinsam geschrieben, und wird einer ohne dieses Wissen geschrieben, "
 "könnten sich die Türen öffnen."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__outputs_known
+msgid ""
+"The controller has said which of its outputs are turned over. Until then a "
+"change of an input waits for its answer: the two are written together."
+msgstr ""
+"Die Steuerung hat gemeldet, welche ihrer Ausgänge invertiert sind. Bis dahin"
+" wartet eine Änderung eines Eingangs auf ihre Antwort: Beides wird zusammen "
+"geschrieben."
 
 #. module: hr_rfid
 #. odoo-python
@@ -10872,6 +10901,20 @@ msgstr ""
 "Die Nummer des Eingangs, an den die Brandmeldezentrale an diesem Controller "
 "angeschlossen ist; 0, wenn das Modell keinen hat oder seine Firmware diesen "
 "Eingang nicht invertiert."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__outputs_turned
+msgid ""
+"The outputs the controller works the other way round: on when they should be"
+" off. One bit for each output, the lowest for output 1. Set with another "
+"program and read from the controller, so that a change of its inputs, which "
+"carries the outputs too, leaves them as they are."
+msgstr ""
+"Die Ausgänge, die die Steuerung umgekehrt schaltet: ein, wenn sie aus sein "
+"sollten. Ein Bit je Ausgang, das niedrigste für Ausgang 1. Wird mit einem "
+"anderen Programm eingestellt und aus der Steuerung ausgelesen, damit eine "
+"Änderung ihrer Eingänge, die auch die Ausgänge enthält, diese unverändert "
+"lässt."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__controller_id

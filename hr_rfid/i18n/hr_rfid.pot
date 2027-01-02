@@ -435,6 +435,11 @@ msgid "<i class=\"fa fa-check-circle me-1\"/>TS is not empty"
 msgstr ""
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
+msgid "<i class=\"fa fa-door-open me-1\" title=\"Door\"/>"
+msgstr ""
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid "<i class=\"fa fa-fw fa-list\" title=\"Commands\"/>"
 msgstr ""
@@ -548,6 +553,11 @@ msgstr ""
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
 msgid "<i class=\"fa fa-unlock\"/> Disarm"
+msgstr ""
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
+msgid "<i class=\"fa fa-users me-1\" title=\"Alarm Group\"/>"
 msgstr ""
 
 #. module: hr_rfid
@@ -9253,11 +9263,25 @@ msgid ""
 msgstr ""
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"The controller has not said yet how its outputs are set. A change of an input is\n"
+"                                        sent as soon as it answers."
+msgstr ""
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__inputs_known
 msgid ""
 "The controller has said how its inputs are set. Until then a change of an "
 "input waits for its answer: all inputs are written together, and one written"
 " without knowing it could open the doors."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__outputs_known
+msgid ""
+"The controller has said which of its outputs are turned over. Until then a "
+"change of an input waits for its answer: the two are written together."
 msgstr ""
 
 #. module: hr_rfid
@@ -9557,6 +9581,15 @@ msgstr ""
 msgid ""
 "The number of the input the fire panel is connected to on this controller; 0"
 " when the model has none or its firmware does not turn that input over."
+msgstr ""
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__outputs_turned
+msgid ""
+"The outputs the controller works the other way round: on when they should be"
+" off. One bit for each output, the lowest for output 1. Set with another "
+"program and read from the controller, so that a change of its inputs, which "
+"carries the outputs too, leaves them as they are."
 msgstr ""
 
 #. module: hr_rfid

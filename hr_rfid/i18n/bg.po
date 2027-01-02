@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-06-23 09:57+0000\n"
-"PO-Revision-Date: 2026-12-31 21:09\n"
+"PO-Revision-Date: 2027-01-02 04:52\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg\n"
@@ -559,6 +559,11 @@ msgid "<i class=\"fa fa-check-circle me-1\"/>TS is not empty"
 msgstr "<i class=\"fa fa-check-circle me-1\"/>TS не е празен"
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
+msgid "<i class=\"fa fa-door-open me-1\" title=\"Door\"/>"
+msgstr "<i class=\"fa fa-door-open me-1\" title=\"Врата\"/>"
+
+#. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_webstack_view_kanban
 msgid "<i class=\"fa fa-fw fa-list\" title=\"Commands\"/>"
 msgstr "<i class=\"fa fa-fw fa-list\" title=\"Команди\"/>"
@@ -677,6 +682,11 @@ msgstr "<i class=\"fa fa-unlock me-2\"/>Деактивирай"
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
 msgid "<i class=\"fa fa-unlock\"/> Disarm"
 msgstr "<i class=\"fa fa-unlock\"/> Деактивирай"
+
+#. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_ctrl_alarm_view_kanban
+msgid "<i class=\"fa fa-users me-1\" title=\"Alarm Group\"/>"
+msgstr "<i class=\"fa fa-users me-1\" title=\"Алармена група\"/>"
 
 #. module: hr_rfid
 #: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_door_view_kanban
@@ -10436,6 +10446,15 @@ msgstr ""
 "                                        изпраща веднага щом той отговори."
 
 #. module: hr_rfid
+#: model_terms:ir.ui.view,arch_db:hr_rfid.hr_rfid_controller_view_form
+msgid ""
+"The controller has not said yet how its outputs are set. A change of an input is\n"
+"                                        sent as soon as it answers."
+msgstr ""
+"Контролерът още не е съобщил как са настроени изходите му. Промяната на вход се\n"
+"                                        изпраща веднага щом той отговори."
+
+#. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__inputs_known
 msgid ""
 "The controller has said how its inputs are set. Until then a change of an "
@@ -10445,6 +10464,15 @@ msgstr ""
 "Контролерът е съобщил как са настроени входовете му. Дотогава промяната на "
 "вход изчаква отговора му: всички входове се записват заедно и ако един бъде "
 "записан, без това да е известно, вратите може да се отворят."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__outputs_known
+msgid ""
+"The controller has said which of its outputs are turned over. Until then a "
+"change of an input waits for its answer: the two are written together."
+msgstr ""
+"Контролерът е съобщил кои от изходите му са обърнати. Дотогава промяната на "
+"вход изчаква неговия отговор: двете се записват заедно."
 
 #. module: hr_rfid
 #. odoo-python
@@ -10823,6 +10851,19 @@ msgstr ""
 "Номерът на входа на този контролер, към който е свързан пожароизвестителният"
 " панел; 0, когато моделът няма такъв вход или фърмуерът му не обръща този "
 "вход."
+
+#. module: hr_rfid
+#: model:ir.model.fields,help:hr_rfid.field_hr_rfid_ctrl__outputs_turned
+msgid ""
+"The outputs the controller works the other way round: on when they should be"
+" off. One bit for each output, the lowest for output 1. Set with another "
+"program and read from the controller, so that a change of its inputs, which "
+"carries the outputs too, leaves them as they are."
+msgstr ""
+"Изходите, които контролерът управлява наобратно: включени, когато трябва да "
+"са изключени. По един бит за всеки изход, като най-младшият е за изход 1. "
+"Задава се с друга програма и се прочита от контролера, така че при промяна "
+"на входовете му, която пренася и изходите, те да останат непроменени."
 
 #. module: hr_rfid
 #: model:ir.model.fields,help:hr_rfid.field_hr_rfid_command__controller_id

@@ -122,7 +122,7 @@ class HrRfidCtrlInputMask(models.Model):
     def write(self, vals):
         res = super().write(vals)
         if not self.env.context.get('from_controller', False):
-            self.filtered(lambda im: not im.controller_id.inputs_known).with_context(
+            self.filtered(lambda im: not im.controller_id._inputs_can_be_written()).with_context(
                 from_controller=True).write({'waits_to_be_sent': True})
             self.controller_id.write_input_masks_cmd()
         return res
@@ -186,6 +186,21 @@ class HrRfidController(models.Model):
         copy=False,
         help="The controller has said how its inputs are set. Until then a change of an input waits for its answer: "
              "all inputs are written together, and one written without knowing it could open the doors.",
+    )
+    outputs_turned = fields.Integer(
+        readonly=True,
+        copy=False,
+        export_string_translation=False,
+        help="The outputs the controller works the other way round: on when they should be off. One bit for each "
+             "output, the lowest for output 1. Set with another program and read from the controller, so that a "
+             "change of its inputs, which carries the outputs too, leaves them as they are.",
+    )
+    outputs_known = fields.Boolean(
+        readonly=True,
+        copy=False,
+        export_string_translation=False,
+        help="The controller has said which of its outputs are turned over. Until then a change of an input waits for "
+             "its answer: the two are written together.",
     )
     relay_output_mask_waits = fields.Boolean(
         readonly=True,
@@ -1638,6 +1653,11 @@ class HrRfidController(models.Model):
                 result += c.read_input_masks_cmd()
         return result
 
+    def _inputs_can_be_written(self):
+        """Whether all that is written together with an input is known."""
+        self.ensure_one()
+        return self.inputs_known and (self.outputs_known or self.is_relay_ctrl())
+
     def _input_masks_on_the_screen(self):
         """The mask as the rows of the inputs say it.
 
@@ -1657,17 +1677,23 @@ class HrRfidController(models.Model):
         While the controller has not said how they are (inputs_known) it is
         asked first, and what was changed follows its answer
         (process_input_masks): a zero sent for an input nobody chose turns it
-        over, and an emergency input turned over opens the doors.
+        over, and an emergency input turned over opens the doors. The same
+        command says which outputs are turned over: as the controller has them.
         """
         result = self.env['hr.rfid.command']
         for c in self:
-            if masks is None and not c.inputs_known:
+            if masks is None and not c._inputs_can_be_written():
                 result += c._ask_for_the_inputs()
                 continue
             m = c._input_masks_on_the_screen() if masks is None else masks
-            cmd_masks = [int(m >> (i * polimex.INPUTS_IN_A_MASK_BYTE)) & 0x7F for i in range(4)]
+            inputs, outputs = (
+                [mask >> (i * polimex.INPUTS_IN_A_MASK_BYTE) & 0x7F for i in range(polimex.INPUT_MASK_BYTES)]
+                for mask in (m, c.outputs_turned))
             if c.is_relay_ctrl():
-                cmd_masks[2] = cmd_masks[3] = 0x7F if c.relay_output_mask else 0
+                outputs = [0x7F if c.relay_output_mask else 0] * 2
+            elif c.hw_version in polimex.TURNED_OUTPUTS_IN_SECOND_BYTE_HW_VERSIONS:
+                inputs[1] = outputs[0]
+            cmd_masks = inputs + outputs
             cmd_data = ''.join(['%02X' % d for d in cmd_masks])
             result += c._base_command('DD', cmd_data)
             c.inputs_mask = m
@@ -1712,6 +1738,9 @@ class HrRfidController(models.Model):
         self.ensure_one()
         asked = polimex.input_masks_from_bytes(bytes.fromhex(cmd_data or ''))
         now = self._input_masks_on_the_screen()
+        if self.hw_version in polimex.TURNED_OUTPUTS_IN_SECOND_BYTE_HW_VERSIONS:
+            # Its outputs are in the second byte.
+            asked &= 0x7F
         if asked <= 0x7F:
             now &= 0x7F
         return asked == now
@@ -1751,7 +1780,12 @@ class HrRfidController(models.Model):
             rows._generate_input_masks(c, masks)
             waiting = c.input_mask_ids.filtered('waits_to_be_sent')
             send = waiting or c.relay_output_mask_waits
-            vals = {'inputs_mask': masks, 'inputs_known': True, 'relay_output_mask_waits': False}
+            vals = {
+                'inputs_mask': masks, 'inputs_known': True, 'relay_output_mask_waits': False,
+                'outputs_turned': polimex.turned_outputs_from_bytes(
+                    output_relay_mask or b'', masks, c.hw_version, before=c.outputs_turned),
+                'outputs_known': True,
+            }
             if output_relay_mask and not c.relay_output_mask_waits:
                 vals['relay_output_mask'] = 0x7F in output_relay_mask
             c.write(vals)

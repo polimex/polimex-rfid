@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
         <record id="hr_rfid_ctrl_alarm_list_view" model="ir.ui.view">
             <field name="name">hr.rfid.ctrl.alarm.list.view</field>
             <field name="model">hr.rfid.ctrl.alarm</field>
@@ -131,11 +130,11 @@
                             </div>
                             <!-- Door and Group info -->
                             <div t-if="record.door_id.raw_value" class="text-muted small mt-1">
-                                <i class="fa fa-door-open me-1"/>
+                                <i class="fa fa-door-open me-1" title="Door"/>
                                 <field name="door_id"/>
                             </div>
                             <div t-if="record.alarm_group_id.raw_value" class="text-muted small">
-                                <i class="fa fa-users me-1"/>
+                                <i class="fa fa-users me-1" title="Alarm Group"/>
                                 <field name="alarm_group_id"/>
                             </div>
                             <!-- Footer with actions and counters -->
@@ -241,5 +240,4 @@
             </field>
         </record>
 
-    </data>
 </odoo>

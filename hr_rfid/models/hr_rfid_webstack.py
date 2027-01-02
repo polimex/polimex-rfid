@@ -1270,7 +1270,7 @@ class HrRfidWebstack(models.Model):
         if response['c'] == 'FB':
             byte_data = bytes.fromhex(response['d'] or '')
             input_masks = polimex.input_masks_from_bytes(byte_data)
-            if not controller.inputs_known:
+            if not controller._inputs_can_be_written():
                 # A change made before anything was known of the inputs is not
                 # newer than the answer, it waits for it.
                 controller._hold_back_inputs()
