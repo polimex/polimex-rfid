@@ -581,6 +581,9 @@ class CoreImporter(PhaseImporter):
                 if f not in vals and f in rec and f != 'company_id' and rec[f]:
                     vals[f] = rec[f]
             here = self.b.find_by_external_id(model, rec['id'])
+            if not here:
+                # A module without a timezone works in GMT there.
+                vals.setdefault('tz', 'GMT')
             if here.company_id.id == target_company_id:
                 # Written again it makes the sites bring their access groups
                 # in line (hr_rfid_site_manager), and people would get back

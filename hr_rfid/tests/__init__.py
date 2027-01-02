@@ -131,3 +131,4 @@ from . import test_the_simulator_speaks_as_a_module
 from . import test_hoot
 from . import test_who_may_hold_a_card
 from . import test_a_copy_needs_no_access_rights
+from . import test_a_module_always_has_a_timezone

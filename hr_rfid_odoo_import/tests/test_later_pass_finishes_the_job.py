@@ -19,7 +19,7 @@
 from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 from ..models.importers.access_importer import AccessImporter
-from ..models.importers.core_importer import ZoneImporter
+from ..models.importers.core_importer import CoreImporter, ZoneImporter
 from ..models.importers.site_importer import SiteImporter
 from ..models.importers.vending_importer import VendingImporter
 from .test_company_scope import _FakeSource
@@ -43,6 +43,26 @@ class TestALaterPassFinishesTheJob(TransactionCase):
     def _remember(self, model, source_id, record):
         """Записва това, което ПРЕДИШНИЯТ пас вече е пренесъл."""
         self._source({}).link_existing(model, source_id, record.id)
+
+    def test_a_module_without_a_timezone_keeps_the_time_it_shows(self):
+        """Модул без часова зона е работил в GMT: тук не взема зоната на фирмата."""
+        self.company.partner_id.tz = 'Europe/Sofia'
+        module = {'key': '0000', 'company_id': 101, 'active': True,
+                  'behind_nat': False, 'available': 'u'}
+        data = {'hr.rfid.webstack': [
+            dict(module, id=91, name='No zone', serial='702091', tz=False),
+            dict(module, id=92, name='With a zone', serial='702092', tz='Europe/Rome'),
+        ]}
+        CoreImporter(self._source(data))._import_webstacks()
+        modules = self.env['hr.rfid.webstack'].search([('company_id', '=', self.company.id)])
+        self.assertEqual(
+            {found.serial: found.tz for found in modules},
+            {'702091': 'GMT', '702092': 'Europe/Rome'})
+
+        chosen_here = modules.filtered(lambda found: found.serial == '702091')
+        chosen_here.tz = 'Europe/Sofia'
+        CoreImporter(self._source(data))._import_webstacks()
+        self.assertEqual(chosen_here.tz, 'Europe/Sofia')
 
     # ── Отдели: групата за достъп по подразбиране ──────────────
 

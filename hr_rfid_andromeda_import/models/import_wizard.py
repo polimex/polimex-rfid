@@ -187,6 +187,7 @@ class AndromedaImportWiz(models.TransientModel):
 
     # Typed in the first window and read from there, see _database_window.
     db_user = fields.Char(required=False, default=False)
+    db_password = fields.Char(required=False)
 
     company_list = fields.Selection(
         selection=lambda self: self.get_context_list('company_dict'),

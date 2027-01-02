@@ -148,26 +148,34 @@ class HrRfidTimeSchedule(models.Model):
 
         :return: sorted dates
         """
-        calendar = company.resource_calendar_id
+        noons = self._noons_to_look_at(company, day)
+        leaves = self.env['resource.calendar.leaves'].sudo().search(self._public_holidays_domain(company, noons))
+        return [
+            date for date, noon in noons.items()
+            if any(leave.date_from <= noon <= leave.date_to for leave in leaves)
+        ]
+
+    @api.model
+    def _noons_to_look_at(self, company, day=None):
+        """:return: the noon (UTC) of every day from yesterday to a year ahead, or only of ``day``"""
         tz = ZoneInfo(company.tz or 'UTC')
         yesterday = datetime.now(tz).date() - timedelta(days=1)
         # The controller keeps a day and a month: a year holds each one once.
         days = [day] if day else [yesterday + timedelta(days=ahead) for ahead in range(365)]
-        noons = {
+        return {
             date: datetime.combine(date, time(12), tzinfo=tz).astimezone(UTC).replace(tzinfo=None)
             for date in days
         }
-        leaves = self.env['resource.calendar.leaves'].sudo().search([
+
+    @api.model
+    def _public_holidays_domain(self, company, noons):
+        return [
             ('resource_id', '=', False),
             ('count_as', '=', 'absence'),
             ('company_id', 'in', [company.id, False]),
-            ('calendar_id', 'in', [calendar.id, False]),
-            ('date_to', '>=', min(noons.values())),
-            ('date_from', '<=', max(noons.values())),
-        ])
-        return [
-            date for date, noon in noons.items()
-            if any(leave.date_from <= noon <= leave.date_to for leave in leaves)
+            ('calendar_id', 'in', [company.resource_calendar_id.id, False]),
+            ('date_to', '>=', fields.Datetime.to_string(min(noons.values()))),
+            ('date_from', '<=', fields.Datetime.to_string(max(noons.values()))),
         ]
 
     def _for_the_controller(self, controller):
@@ -206,14 +214,18 @@ class HrRfidTimeSchedule(models.Model):
             controllers._write_schedule(ts)
 
     def action_public_holidays(self):
-        """The list the company keeps its public holidays in."""
+        """The public holidays the button counts, in the list the company keeps them in."""
         self.ensure_one()
+        company = self.company_id or self.env.company
         action = self.env.ref('hr_holidays.open_view_public_holiday', raise_if_not_found=False)
         xmlid = 'hr_holidays.open_view_public_holiday' if action else 'resource.action_resource_calendar_leave_tree'
         return {
             **self.env['ir.actions.act_window']._for_xml_id(xmlid),
             'name': self.env._('Public Holidays'),
-            'domain': [('resource_id', '=', False)],
+            'domain': self._public_holidays_domain(company, self._noons_to_look_at(company)),
+            # The action of Time Off opens on this year alone: in December the
+            # days of January would not be seen.
+            'context': {},
         }
 
     def _get_day(self, day=None):

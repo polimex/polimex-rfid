@@ -46,6 +46,10 @@ registry.category("web_tour.tours").add("hr_rfid_card_assign_tour", {
             run: "click",
         },
         {
+            content: "The record is saved",
+            trigger: ".o_form_view .o_form_saved",
+        },
+        {
             content: "Saved - breadcrumb shows the card number",
             trigger: ".o_form_view .o_breadcrumb:contains(8000000123)",
         },

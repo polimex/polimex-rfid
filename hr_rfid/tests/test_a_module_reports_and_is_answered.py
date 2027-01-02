@@ -490,6 +490,11 @@ class TestWhoIsListenedTo(ConversationCase):
         in the list. It is listened to only once they switch it on.
         """
         self.params.set_bool("hr_rfid.save_new_webstacks", True)
+        administrator = self.env["res.users"].browse(2)
+        # The timezone of an employee cannot be emptied, the one of a user can.
+        administrator.employee_ids.user_id = False
+        administrator.tz = False
+        self.env["res.company"].search([])[0].partner_id.tz = "Europe/Sofia"
 
         reply = self.say("499002", {"FW": "1.44", "heartbeat": 1}, key="E5F6")
 
@@ -499,6 +504,7 @@ class TestWhoIsListenedTo(ConversationCase):
             .search([("serial", "=", "499002")])
         )
         self.assertEqual((module.key, module.active), ("E5F6", False))
+        self.assertEqual(module.tz, "Europe/Sofia")
         self.assertEqual(reply.told["status"], 400)
         self.assertTrue(
             module.ws_enabled, "a 100.1 is set to come up on the real-time connection"

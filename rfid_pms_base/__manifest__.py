@@ -5,7 +5,7 @@
     'website': "https://polimex.co",
     'license': 'AGPL-3',
     'category': "Generic Modules/Property Management System",
-    'version': '20.0.0.12.11',
+    'version': '20.0.0.12.12',
     'depends': ['hr_rfid', 'onboarding'],
     'data': [
         'security/pms_base_security.xml',

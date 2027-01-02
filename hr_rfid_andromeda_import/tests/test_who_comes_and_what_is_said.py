@@ -85,7 +85,9 @@ class OldAndromedaCase:
 
     def _window(self, **values):
         """The second window, opened from the first one."""
-        first = self.env["hr.rfid.andromeda.welcome.wiz"].create(values)
+        first = self.env["hr.rfid.andromeda.welcome.wiz"].create(
+            {"db_password": "typed", **values}
+        )
         action = first.do_check_connection()
         wizard = Form(self.env[action["res_model"]].with_context(**action["context"]))
         return wizard.save()
