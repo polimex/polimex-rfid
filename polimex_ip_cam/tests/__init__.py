@@ -1,3 +1,4 @@
 from . import test_events_are_seen_by_their_company
 from . import test_plates_are_changed_by_their_company
 from . import test_rules_are_given_back_at_uninstall
+from . import test_a_copied_camera_is_another_camera

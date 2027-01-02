@@ -57,11 +57,11 @@ class CctvCamera(models.Model):
     ], string='Brand', required=True, default='hikvision', tracking=True,
         help="Camera brand")
     model = fields.Char(string='Model', tracking=True,
-                        help="Camera model (obtained via ISAPI)", readonly=True)
+                        help="Camera model (obtained via ISAPI)", readonly=True, copy=False)
     serial_number = fields.Char(string='Serial Number', tracking=True,
-                                help="Camera serial number", readonly=True)
+                                help="Camera serial number", readonly=True, copy=False)
     firmware = fields.Char(string='Firmware', tracking=True,
-                           help="Camera firmware version", readonly=True)
+                           help="Camera firmware version", readonly=True, copy=False)
     description = fields.Text(string='Description',
                               help="Additional camera information")
     server_setup = fields.Text(string="Server Setup",
@@ -69,7 +69,7 @@ class CctvCamera(models.Model):
     entrance_setup = fields.Text(string="Entrance Setup",
                                help="Camera entrance setup configuration (param=value per line)")
     snapshot = fields.Image(
-        string="Snapshot",
+        string="Snapshot", copy=False,
         help="Camera snapshot image (base64 encoded)",
         # default=''   # TODO - set a default image
     )
@@ -91,18 +91,19 @@ class CctvCamera(models.Model):
         ('failed', 'Failed'),
     ],
         string='Connection Status',
-        default='unknown',
+        default='unknown', copy=False,
         tracking=True,
         help="Latest connection check result")
     last_heart_beat = fields.Datetime(
         string='Last Heartbeat',
         help="Last successful received HeartBeat from the camera",
-        readonly=True)
+        readonly=True, copy=False)
     reader_ids = fields.Many2many(
         comodel_name='hr.rfid.reader',
         string='Reader',
         help="RFID reader linked to this camera",
         ondelete='cascade',
+        copy=False,
     )
     door_id = fields.One2many(
         comodel_name='hr.rfid.door',
