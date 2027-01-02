@@ -61,7 +61,11 @@ class HrAttendance(models.Model):
         (hr.employee._working_day_of) - not the UTC dates of the two moments.
         """
         employee_dates = defaultdict(set)
-        for attendance in attendances:
+        # sudo: the day is found by the schedule of the person, and whoever
+        # corrects a stay may open neither that nor their contract. Core still
+        # judges the change itself.
+        self = self.sudo()
+        for attendance in attendances.sudo():
             employee = attendance.employee_id
             if not attendance._of_a_person():
                 # Core's mark of a day nobody came, put at its midnight: it is
@@ -72,8 +76,7 @@ class HrAttendance(models.Model):
                 day = employee._working_day_of(attendance.check_in)
                 employee_dates[employee].add(day)
                 entered_on = employee._local_day(attendance.check_in)
-                # sudo: whoever corrects a stay may not read the daily figures.
-                if entered_on != day and self.env['hr.attendance.extra'].sudo().search_count([
+                if entered_on != day and self.env['hr.attendance.extra'].search_count([
                         ('employee_id', '=', employee.id), ('for_date', '=', entered_on)], limit=1):
                     # Of the shift before or after it. An earlier version may
                     # have filed the stay under the day it was entered on.
@@ -329,6 +332,7 @@ class HrAttendance(models.Model):
                 people_by_period[key] = people_by_period.get(key, employee) | employee
         not_measured = []
         for (first, last), people in sorted(people_by_period.items(), key=lambda item: item[0]):
-            not_measured += people.with_context(migration_mode=True).update_extra_attendance_data(
+            # sudo: see _get_employee_dates_for_recalc.
+            not_measured += people.sudo().with_context(migration_mode=True).update_extra_attendance_data(
                 first, last, overwrite_existing=True)
         return not_measured
