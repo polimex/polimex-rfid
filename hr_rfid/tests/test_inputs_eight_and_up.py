@@ -365,6 +365,20 @@ class TestAnotherFirmwareIsAskedAboutItsInputs(RFIDController, HttpCase):
         self.assertEqual(answer["cmd"]["c"], "FB")
         self.assertFalse(ctrl.inputs_known)
 
+    def test_another_device_does_not_take_the_outputs_of_the_old_one(self):
+        self._add_iCon130()
+        ctrl = self.c_130
+        ctrl.with_context(from_controller=True).write(
+            {"inputs_known": True, "outputs_turned": 4, "outputs_known": True}
+        )
+        described = self.default_F0[int(ctrl.hw_version)]
+        serial = ctrl.serial_number
+
+        self._reads_itself(described[:4] + "09080706" + described[12:])
+
+        self.assertNotEqual(ctrl.serial_number, serial)
+        self.assertFalse(ctrl.outputs_turned or ctrl.outputs_known)
+
     def test_an_input_unchecked_meanwhile_stays_unchecked(self):
         """The fire panel wired to a contact that opens, chosen on purpose."""
         self._add_iCon130()

@@ -10,6 +10,7 @@ MAX_DIRECT_EXECUTE_TIME = 5  # last X seconds for counting executed cmds
 # at 99 and turn it over at 98; they count every other number up to 255. At 0
 # they switch it on too, but an opening already running goes on counting. Every
 # other model counts all of 1-255 and keeps the output on at 0.
+VENDING_HW_VERSIONS = ('16',)
 OUTPUT_STAYS_ON_AT_99_HW_VERSIONS = ('6', '8', '12')
 OUTPUT_STAYS_ON = 99
 OUTPUT_TURNS_OVER = 98
@@ -29,6 +30,10 @@ EMERGENCY_INPUT_BY_HW_VERSION = {'9': (9, 747), '10': (10, 747), '11': (5, 746),
 # when closed" from the factory.
 INPUTS_IN_A_MASK_BYTE = 7
 INPUT_MASK_BYTES = 2
+# The two bytes after them say which outputs are turned over (FB, DD). These
+# (iCON110, iCON111) say it in the third byte as the others do, but are told it
+# in the second (RFL110_742_3.asm:7638, :8823).
+TURNED_OUTPUTS_IN_SECOND_BYTE_HW_VERSIONS = ('6', '8')
 TURNSTILE_COUNTING_OUTPUT = 3
 # iCON180 and the hotel RF189 keep the state of their alarm lines in Out5 - Out8 of
 # these two rows of the I/O table; Out1 - Out4 are the delays to leave and to
@@ -623,6 +628,21 @@ def input_masks_from_bytes(data):
     """The first bytes of FB and DD as one number, input 1 in its lowest bit."""
     return sum(
         (byte & 0x7F) << (i * INPUTS_IN_A_MASK_BYTE) for i, byte in enumerate(data[:INPUT_MASK_BYTES]))
+
+
+def turned_outputs_from_bytes(data, inputs_mask, hw_version, before):
+    """Which outputs are turned over, by the last two bytes of FB.
+
+    :param before: what was known of them, for what the answer does not say
+    """
+    if len(data) < INPUT_MASK_BYTES:
+        return before
+    turned = input_masks_from_bytes(data)
+    if hw_version in VENDING_HW_VERSIONS and inputs_mask & 0x80:
+        # A vending machine answers for output 8 what it has just answered for
+        # input 8 (VEND_mbd_19.asm:9452-9468): with a 1 there nothing is said.
+        turned = turned & ~0x80 | before & 0x80
+    return turned
 
 
 def bytes_to_num(data: str, start: int, digits: int):
