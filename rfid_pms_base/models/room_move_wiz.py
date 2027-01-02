@@ -9,11 +9,9 @@ class RoomMoveWiz(models.TransientModel):
         return self.env['rfid_pms_base.room'].browse(self._context.get("active_id", []))
 
     def _get_free_room_id(self):
-        free_ids = self.env['rfid_pms_base.room'].search([
-            ('reservation', '=', 'False')
-        ]).filtered(lambda i: i.id != self._get_room_id().id).mapped('id')
-        res = "[('id', 'in', {})]".format(free_ids)
-        return res
+        # The reservation is worked out, not stored: the database cannot search by it.
+        rooms = self.env['rfid_pms_base.room'].search([('id', '!=', self._get_room_id().id)])
+        return [('id', 'in', rooms.filtered(lambda room: not room.reservation).ids)]
 
     room_from_id = fields.Many2one(comodel_name='rfid_pms_base.room', default=_get_room_id)
     room_to_id = fields.Many2one(comodel_name='rfid_pms_base.room', domain=_get_free_room_id, required=True)
